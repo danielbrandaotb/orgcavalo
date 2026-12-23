@@ -1,0 +1,52 @@
+/* ============================================================
+   css/painel.css  —  APARÊNCIA DO PAINEL DE EDIÇÃO
+   Versão 2.0 — 22/12/2026 às 20:52
+   As cores vêm de css/estilo.css (bloco 1).
+   ============================================================ */
+.tela-painel main { padding-block: 24px 72px; }
+.escolhas { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--linha); margin-bottom: 24px; }
+.escolhas button { background: none; border: 0; border-bottom: 2px solid transparent; min-height: 48px; padding: 0 16px; color: var(--apoio); font-weight: 500; }
+.escolhas button[aria-pressed="true"] { color: var(--texto); border-color: var(--ouro); }
+.mesa { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: start; }
+.coluna-lista .botao { width: 100%; justify-content: center; }
+#itens { margin-top: 16px; }
+#itens button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--linha); padding: 12px; min-height: 44px; }
+#itens button:hover { background: var(--caixa-alta); }
+#itens button[aria-pressed="true"] { background: var(--ouro-fraco); }
+#itens span { display: block; font-size: 0.8125rem; color: var(--discreto); }
+.coluna-ficha h2 { margin-top: 0; }
+#ficha { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.campo.inteiro { grid-column: 1 / -1; }
+.campo > label, .campo > .rotulo { font-weight: 600; font-size: 0.9375rem; }
+.campo small { color: var(--discreto); font-size: 0.8125rem; }
+.campo input:not([type="checkbox"]), .campo select { width: 100%; min-height: 44px; padding: 0 12px; background: var(--caixa); border: 1px solid #4a4a54; border-radius: 8px; }
+.campo input[type="file"] { padding: 9px 12px; }
+.campo input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--ouro); }
+.previa { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.previa img { width: 112px; height: 112px; object-fit: cover; border-radius: 8px; background: #000; }
+.previa p { flex: 1; min-width: 200px; font-size: 0.875rem; color: var(--apoio); }
+.excluir { color: var(--derrota); align-self: flex-start; }
+.origem-dados { margin-bottom: 24px; }
+.texto-botao:disabled { opacity: .5; }
+.saida { margin-top: 40px; padding: 24px; background: var(--caixa); border: 1px solid var(--linha); border-radius: var(--raio); }
+.saida h2 { margin-top: 0; }
+.passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: passo; }
+.passos li { counter-increment: passo; }
+.passos li::before { content: counter(passo) "."; display: block; font: 800 1.25rem "Montserrat", sans-serif; color: var(--ouro); margin-bottom: 8px; }
+.passos p { margin-top: 8px; font-size: 0.875rem; color: var(--apoio); }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; color: var(--texto); overflow-wrap: anywhere; }
+.saida details { margin-top: 20px; }
+.saida summary { cursor: pointer; font-weight: 600; }
+textarea { width: 100%; margin-top: 12px; padding: 14px; background: var(--fundo); border: 1px solid var(--linha); border-radius: 8px; font: 0.8125rem/1.6 ui-monospace, Consolas, monospace; }
+#problemas:not(:empty) { margin-bottom: 20px; }
+#problemas li, .conferencia li { padding: 10px 0; border-bottom: 1px solid var(--linha); }
+#problemas li::before, .conferencia li::before { font-weight: 700; margin-right: 10px; }
+.erro::before { content: "Corrigir"; color: var(--derrota); }
+.aviso::before { content: "Conferir"; color: var(--ouro); }
+.ok::before { content: "Certo"; color: var(--vitoria); }
+.conferencia { margin: 16px 0 20px; }
+@media (max-width: 760px) {
+  .mesa, #ficha, .passos { grid-template-columns: 1fr; }
+  .topo .botao { min-height: 40px; padding: 0 14px; }
+}

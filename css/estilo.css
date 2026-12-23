@@ -1,0 +1,271 @@
+/* ============================================================
+   css/estilo.css  —  APARÊNCIA DO SITE
+   ------------------------------------------------------------
+   Versão 2.0 — 22/12/2026 às 20:52
+   PARA MUDAR AS CORES DO SITE INTEIRO: edite só o bloco 1.
+   ÍNDICE
+     1. Cores e medidas      6. Torneios
+     2. Fontes e base        7. Membros e perfil
+     3. Cabeçalho e menu     8. Ranking
+     4. Botões               9. Formatos, regras e rodapé
+     5. Início              10. Celular
+   ============================================================ */
+
+/* ===== 1. CORES E MEDIDAS ===== */
+:root {
+  --fundo: #09090b;          /* preto do clube            */
+  --caixa: #121215;          /* fundo dos cartões         */
+  --caixa-alta: #1a1a1f;     /* cartão com o mouse em cima */
+  --linha: #28282e;          /* bordas                    */
+  --texto: #fafafa;
+  --apoio: #b4b4bd;          /* textos secundários        */
+  --discreto: #8d8d98;       /* datas e observações       */
+  --ouro: #facc15;           /* cor de destaque           */
+  --ouro-fraco: #2a2510;
+  --vitoria: #4ade80;
+  --empate: #9ca3af;
+  --derrota: #f87171;
+  --pioneiro: #b7a1ff;
+  --raio: 10px;              /* cantos arredondados       */
+  --largura: 1080px;         /* largura máxima do site    */
+}
+
+/* ===== 2. FONTES E BASE ===== */
+@font-face { font-family: "Inter"; src: url("fontes/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Montserrat"; src: url("fontes/montserrat.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--fundo); color: var(--texto);
+  font: 400 1rem/1.6 "Inter", system-ui, sans-serif;
+  min-height: 100vh; display: flex; flex-direction: column;
+}
+main { flex: 1; outline: none; }
+h1, h2, h3 { font-family: "Montserrat", system-ui, sans-serif; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; font-weight: 700; margin: 3rem 0 1rem; }
+h3 { font-size: 1.0625rem; font-weight: 700; }
+p { text-wrap: pretty; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+ol, ul { padding: 0; list-style: none; }
+dd { margin: 0; }
+:focus-visible { outline: 2px solid var(--ouro); outline-offset: 3px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+.largura { width: 100%; max-width: var(--largura); margin-inline: auto; padding-inline: 24px; }
+.apoio { color: var(--apoio); font-size: 0.9375rem; }
+.vazio { color: var(--apoio); padding: 20px 0; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pular { position: absolute; left: 16px; top: -60px; background: var(--ouro); color: #000; padding: 8px 16px; z-index: 30; }
+.pular:focus { top: 8px; }
+.aba { padding-bottom: 72px; }
+
+/* ===== 3. CABEÇALHO E MENU ===== */
+.topo { position: sticky; top: 0; z-index: 20; background: var(--fundo); border-bottom: 1px solid var(--linha); }
+.topo .largura { display: flex; align-items: center; justify-content: space-between; min-height: 72px; }
+.marca { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 500 1.0625rem "Montserrat", sans-serif; white-space: nowrap; }
+.marca b { font-weight: 800; }
+#menu { display: flex; gap: 4px; align-self: stretch; }
+#menu a { display: flex; align-items: center; padding: 0 16px; text-decoration: none; font-weight: 500; font-size: 0.9375rem; color: var(--apoio); border-bottom: 2px solid transparent; border-top: 2px solid transparent; }
+#menu a:hover { color: var(--texto); }
+#menu a[aria-current] { color: var(--texto); border-bottom-color: var(--ouro); }
+
+/* ===== 4. BOTÕES ===== */
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.botao { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--texto); border-radius: var(--raio); background: var(--texto); color: #09090b; font-weight: 600; font-size: 0.9375rem; text-decoration: none; white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s; }
+.botao:hover { background: var(--ouro); border-color: var(--ouro); }
+.botao.contorno { background: transparent; color: var(--texto); border-color: #4a4a54; }
+.botao.contorno:hover { border-color: var(--ouro); color: var(--ouro); }
+.botao:disabled { opacity: .5; cursor: wait; }
+.texto-botao, .seguir { background: none; border: 0; padding: 6px 0; color: var(--ouro); font-weight: 600; font-size: 0.9375rem; text-underline-offset: 4px; }
+.seguir { display: inline-block; margin-top: 12px; }
+
+/* ===== 5. INÍCIO ===== */
+.abertura { display: grid; grid-template-columns: 1fr minmax(0, 400px); gap: 64px; align-items: center; padding-block: 56px 24px; }
+.abertura h1 { font-size: clamp(2.5rem, 6vw, 4.25rem); font-weight: 500; line-height: 1; letter-spacing: -0.035em; }
+.abertura h1 span { display: block; font-weight: 900; font-size: 1.32em; }
+.apresentacao { margin-top: 24px; font-size: 1.125rem; color: #d9d9de; max-width: 34rem; }
+.origem { margin-top: 12px; color: var(--discreto); font-size: 0.9375rem; }
+
+/* Tabuleiro do desafio */
+#tabuleiro { display: grid; grid-template-columns: repeat(6, 1fr); aspect-ratio: 1; border: 1px solid #3a3a42; border-radius: 6px; overflow: hidden; }
+.casa { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 0; border-radius: 0; background: #2e2e35; }
+.casa.escura { background: #151519; }
+.casa.visitada { background: #6b5a12; }
+.casa.visitada.escura { background: #4d410f; }
+.casa.livre::after { content: ""; width: 28%; aspect-ratio: 1; border-radius: 50%; background: var(--ouro); transition: transform .15s; }
+.casa.livre:hover::after { transform: scale(1.5); }
+.casa.livre:focus-visible { outline-offset: -3px; }
+.casa.atual { background: #8d7510; }
+.casa.atual img { width: 84%; }
+.desafio-rodape { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 8px; color: var(--apoio); font-size: 0.9375rem; }
+
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.painel { background: var(--caixa); border: 1px solid var(--linha); border-radius: var(--raio); padding: 24px; display: flex; flex-direction: column; align-items: flex-start; }
+.painel h2 { margin: 0 0 12px; font-size: 1.0625rem; }
+.painel .seguir { margin-top: auto; padding-top: 16px; }
+.lideres { width: 100%; }
+.lideres li:not(.vazio) { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+.lideres .pos { width: 28px; font-weight: 700; color: var(--apoio); }
+.lideres .nome { flex: 1; min-width: 0; }
+.campeao { display: flex; align-items: center; gap: 20px; padding: 12px 0; }
+.campeao strong { font: 800 1.375rem/1.2 "Montserrat", sans-serif; }
+.historia p { max-width: 68ch; color: #d9d9de; }
+.historia p + p { margin-top: 1em; }
+
+.plataformas { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; }
+.plataformas a { display: flex; align-items: center; gap: 14px; padding: 20px 24px; text-decoration: none; transition: background-color .15s, color .15s; }
+.plataformas a + a { border-left: 1px solid var(--linha); }
+.plataformas a:hover { background: var(--texto); color: #09090b; }
+.plataformas a:focus-visible { outline-offset: -4px; }
+.plataformas svg { width: 26px; height: 26px; fill: currentColor; flex: none; }
+.plataformas span { font-size: 0.875rem; line-height: 1.4; }
+.plataformas b { display: block; font-size: 1rem; }
+
+/* ===== 6. TORNEIOS ===== */
+.cabeca { padding-top: 48px; }
+.cabeca p { margin-top: 8px; color: var(--apoio); }
+.torneio { display: grid; grid-template-columns: 176px 1fr; gap: 28px; align-items: center; padding: 20px; background: var(--caixa); border: 1px solid var(--linha); border-radius: var(--raio); }
+.torneio + .torneio { margin-top: 16px; }
+.torneio.destaque { border-color: #6d5c14; }
+.torneio h3 { font-size: 1.25rem; margin: 6px 0 4px; }
+.arte { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: #000; display: grid; place-items: center; }
+.arte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.arte-reserva { font-size: 4rem; color: #3a3a42; }
+.situacao { font-size: 0.9375rem; color: var(--apoio); }
+.situacao.embreve { color: var(--ouro); }
+.situacao.aovivo { color: var(--vitoria); font-weight: 600; }
+.situacao.aovivo::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: currentColor; }
+.lista-podio { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; }
+.relogio { display: flex; gap: 24px; margin-top: 16px; }
+.relogio b { display: block; font: 700 1.75rem/1.1 "Montserrat", sans-serif; font-variant-numeric: tabular-nums; }
+.relogio span { font-size: 0.8125rem; color: var(--discreto); }
+
+/* ===== 7. MEMBROS E PERFIL ===== */
+.foto { position: relative; flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #2a2a31; overflow: hidden; box-shadow: 0 0 0 2px #3f3f48; }
+.foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.foto .iniciais { font: 700 1.125rem "Montserrat", sans-serif; color: var(--apoio); }
+.foto.pequena { width: 34px; height: 34px; }
+.foto.pequena .iniciais { font-size: 0.75rem; }
+.foto.grande { width: 84px; height: 84px; }
+.foto.grande .iniciais { font-size: 1.5rem; }
+.foto.cargo-founder { box-shadow: 0 0 0 2px #e11d48; }
+.foto.cargo-superadmin { box-shadow: 0 0 0 2px #38bdf8; }
+.foto.cargo-admin { box-shadow: 0 0 0 2px var(--ouro); }
+
+.grade-membros { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.membro { position: relative; display: flex; gap: 16px; padding: 20px; background: var(--caixa); border: 1px solid var(--linha); border-radius: var(--raio); transition: background-color .15s, border-color .15s; }
+.membro:hover { background: var(--caixa-alta); border-color: #44444e; }
+.membro-info { min-width: 0; }
+.abrir-perfil { background: none; border: 0; padding: 0; font: inherit; text-align: left; }
+.membro .abrir-perfil::after { content: ""; position: absolute; inset: 0; border-radius: var(--raio); } /* cartão inteiro clicável */
+.cargo { font-size: 0.8125rem; font-weight: 600; }
+span.cargo-founder:not(.foto) { color: #fb7185; }
+span.cargo-superadmin:not(.foto) { color: #38bdf8; }
+span.cargo-admin:not(.foto) { color: var(--ouro); }
+.pioneiro { color: var(--pioneiro); font-weight: 400; }
+.usuario { position: relative; z-index: 1; color: var(--apoio); font-size: 0.9375rem; text-decoration: none; overflow-wrap: anywhere; }
+.usuario:hover { color: var(--ouro); text-decoration: underline; }
+.desde { color: var(--discreto); font-size: 0.8125rem; }
+.medalhas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.medalha { font-size: 0.8125rem; font-weight: 600; padding: 3px 10px; border: 1px solid #3a3a42; border-radius: 6px; }
+.rodape-lista { margin-top: 24px; color: var(--discreto); font-size: 0.875rem; }
+
+dialog { width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 28px; overflow: auto; background: var(--caixa); color: var(--texto); border: 1px solid #44444e; border-radius: 14px; }
+dialog::backdrop { background: rgb(0 0 0 / .75); }
+.fechar { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; background: none; border: 0; font-size: 1.75rem; line-height: 1; color: var(--apoio); }
+.perfil-topo { display: flex; align-items: center; gap: 20px; padding-right: 32px; }
+.perfil-topo h2 { margin: 0; font-size: 1.5rem; }
+.dados-perfil { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; margin-top: 24px; }
+.dados-perfil:empty { display: none; }
+.dados-perfil dt { color: var(--discreto); font-size: 0.8125rem; }
+.dados-perfil dd { font: 700 1.25rem "Montserrat", sans-serif; }
+dialog > .apoio { margin-top: 20px; }
+
+/* ===== 8. RANKING ===== */
+.podio:not(:empty) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; max-width: 640px; margin: 32px auto 0; }
+.degrau { display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; text-align: center; }
+.degrau strong { margin-top: 12px; line-height: 1.3; }
+.degrau-pontos { color: var(--apoio); font-size: 0.9375rem; }
+.degrau-base { width: 100%; margin-top: 12px; padding-top: 12px; height: 64px; font: 800 1.5rem/1 "Montserrat", sans-serif; background: var(--caixa-alta); border-radius: 6px 6px 0 0; border-top: 3px solid #d4d4d8; }
+.lugar-1 .degrau-base { height: 104px; background: var(--ouro-fraco); border-color: var(--ouro); color: var(--ouro); }
+.lugar-3 .degrau-base { height: 48px; border-color: #d97706; color: #f0a04b; }
+.ferramentas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 24px 0 16px; border-top: 1px solid var(--linha); }
+.ferramentas p { margin-left: auto; color: var(--discreto); font-size: 0.875rem; }
+.ferramentas p.alerta { color: var(--ouro); }
+input[type="search"] { height: 44px; width: 240px; padding: 0 14px; background: var(--caixa); border: 1px solid #4a4a54; border-radius: var(--raio); }
+input::placeholder { color: var(--discreto); }
+
+.caixa-tabela { border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; background: var(--caixa); }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px 14px; text-align: center; font-variant-numeric: tabular-nums; }
+th { font-size: 0.875rem; font-weight: 600; color: var(--apoio); border-bottom: 1px solid var(--linha); padding-block: 4px; }
+th button { background: none; border: 0; padding: 8px 0; font: inherit; white-space: nowrap; }
+th button::after { content: "↕"; margin-left: 6px; opacity: .35; }
+th[aria-sort] button { color: var(--texto); }
+th[aria-sort="ascending"] button::after { content: "↑"; opacity: 1; color: var(--ouro); }
+th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; color: var(--ouro); }
+tbody tr + tr { border-top: 1px solid var(--linha); }
+tbody tr:hover { background: var(--caixa-alta); }
+.jogador { text-align: left; }
+td.jogador > div { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.jogador .abrir-perfil:hover { text-decoration: underline; text-underline-offset: 3px; }
+td.pos { font-weight: 700; color: var(--apoio); }
+tr.lugar-1 .pos, tr.lugar-1 .pontos { color: var(--ouro); }
+tr.lugar-3 .pos { color: #f0a04b; }
+td.pontos { font-weight: 700; font-size: 1.125rem; }
+.v { color: var(--vitoria); } .e { color: var(--empate); } .d { color: var(--derrota); }
+.placar { display: inline-grid; gap: 6px; min-width: 120px; font-weight: 600; font-size: 0.9375rem; }
+.barra { display: flex; gap: 2px; height: 4px; background: var(--linha); }
+.barra i { background: currentColor; }
+.so-celular { display: none; }
+
+/* ===== 9. FORMATOS, REGRAS E RODAPÉ ===== */
+.grade-formatos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.formato { padding: 20px; background: var(--caixa); border: 1px solid var(--linha); border-radius: var(--raio); }
+.formato .sigla { font: 800 0.9375rem "Montserrat", sans-serif; color: var(--ouro); }
+.formato h3 { margin: 2px 0 8px; }
+.formato p { color: var(--apoio); font-size: 0.9375rem; }
+.formato details { margin-top: 12px; border-top: 1px solid var(--linha); padding-top: 12px; font-size: 0.9375rem; }
+.formato summary { cursor: pointer; font-weight: 600; }
+.formato li { color: var(--apoio); padding-top: 4px; }
+.formato .legenda { margin-top: 12px; font-size: 0.8125rem; color: var(--discreto); }
+.regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; }
+.regras dt { font-weight: 600; }
+.regras dd { color: var(--apoio); font-size: 0.9375rem; }
+.rodape { border-top: 1px solid var(--linha); color: var(--discreto); font-size: 0.875rem; }
+.rodape .largura { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding-block: 24px; }
+
+/* ===== 10. CELULAR (telas de até 760 px) ===== */
+@media (max-width: 760px) {
+  .largura { padding-inline: 16px; }
+  .topo .largura { min-height: 60px; }
+  .marca img { width: 36px; height: 36px; }
+  /* O menu vira uma barra fixa embaixo, ao alcance do polegar */
+  #menu { position: fixed; inset: auto 0 0 0; z-index: 20; height: calc(60px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--fundo); border-top: 1px solid var(--linha); gap: 0; }
+  #menu a { flex: 1; justify-content: center; padding: 0 4px; border-bottom: 0; }
+  #menu a[aria-current] { border-top-color: var(--ouro); }
+  .rodape { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .abertura { grid-template-columns: 1fr; gap: 40px; padding-block: 36px 8px; }
+  .duas-colunas, .plataformas { grid-template-columns: 1fr; }
+  .plataformas a + a { border-left: 0; border-top: 1px solid var(--linha); }
+  .torneio { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+  .arte { width: 120px; }
+  .relogio { gap: 20px; }
+  .podio:not(:empty) { gap: 8px; }
+  .degrau strong { font-size: 0.875rem; }
+  .podio .foto.grande { width: 64px; height: 64px; }
+  .ferramentas label { flex: 1; }
+  input[type="search"] { width: 100%; }
+  .ferramentas p { margin: 0; width: 100%; }
+  .so-computador { display: none; }
+  .so-celular { display: block; font-size: 0.8125rem; }
+  th, td { padding-inline: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
