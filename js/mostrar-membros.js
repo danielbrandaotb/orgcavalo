@@ -1,0 +1,102 @@
+/* ============================================================
+   js/mostrar-membros.js  —  DESENHA OS MEMBROS E O PERFIL
+   Atualizado em 23/12/2026 às 09:32
+   Lê dados/membros.js. A cor do aro vem do cargo, definido em
+   dados/config.js. As medalhas vêm do pódio dos torneios.
+   ============================================================ */
+
+// Procura o nome nos pódios. A dica explica a sigla ali mesmo.
+function medalhasDe(nome) {
+  const lugar = ["Campeão", "Vice-campeão", "Terceiro lugar"];
+  return torneiosAnteriores().flatMap(t => (t.podio || []).map((p, i) => {
+    if (!p || simplificar(p) !== simplificar(nome)) return null;
+    const formato = LISTA_FORMATOS.find(f => f.sigla === t.formato);
+    return criar("button", { type: "button", classe: "medalha", "data-dica": `${lugar[i]}: ${t.nome}. ${t.formato} é o formato ${formato ? formato.nome : "do torneio"}, em ritmo ${t.ritmo}.` },
+      `${MEDALHAS[i]} ${t.formato} ${t.ritmo}`.trim());
+  })).filter(Boolean);
+}
+
+function linkChesscom(m) {
+  return m.usuario && linkExterno(`https://www.chess.com/member/${encodeURIComponent(m.usuario.toLowerCase())}`, "usuario", "@" + m.usuario);
+}
+
+// Nome do cargo na cor da pedra. Membro comum não leva rótulo.
+function rotuloCargo(m) {
+  const c = cargoDe(m);
+  return m.cargo && criar("span", { classe: "cargo", style: `--cor:${c.cor}`, texto: c.nome });
+}
+
+function seloPioneiro(m) {
+  return m.pioneiro && criar("button", { type: "button", classe: "pioneiro", "aria-label": "Pioneiro", "data-dica": "Pioneiro: fez parte da formação original do clube." }, "♞\uFE0E");
+}
+
+function cartaoMembro(m, tamanho) {
+  const medalhas = medalhasDe(m.nome);
+  return criar("article", { classe: "membro " + tamanho },
+    criar("button", { type: "button", classe: "abrir-foto", tabindex: "-1", "aria-hidden": "true", aoClicar: () => abrirPerfil(m) }, fotoMembro(m, tamanho)),
+    criar("div", { classe: "membro-info" },
+      rotuloCargo(m),
+      criar("h3", {}, criar("button", { type: "button", classe: "abrir-perfil", "aria-label": `Ver perfil de ${m.nome}`, aoClicar: () => abrirPerfil(m) }, m.nome), seloPioneiro(m)),
+      linkChesscom(m),
+      m.desde && criar("p", { classe: "desde", texto: "Desde " + m.desde }),
+      medalhas.length > 0 && criar("div", { classe: "medalhas" }, medalhas)));
+}
+
+function mostrarMembros() {
+  const vazio = criar("p", { classe: "vazio", texto: "A lista de membros não carregou. Tente recarregar a página." });
+  preencher("lista-equipe", LISTA_MEMBROS.length ? LISTA_MEMBROS.filter(m => m.cargo).map(m => cartaoMembro(m, "enorme")) : vazio);
+  preencher("lista-membros", LISTA_MEMBROS.filter(m => !m.cargo).map(m => cartaoMembro(m, "grande")));
+  if (LISTA_MEMBROS.length) {
+    preencher("frase-membros", `São ${LISTA_MEMBROS.length} jogadores no elenco. Toque em um nome para ver campanha, títulos e rating.`);
+    preencher("total-membros", `${LISTA_MEMBROS.length} membros`);
+  }
+  // Legenda das pedras: mostra só os cargos que alguém ocupa.
+  preencher("legenda-cargos", (CONFIG.cargos || []).filter(c => LISTA_MEMBROS.some(m => cargoDe(m) === c)).map(c =>
+    criar("li", { style: `--cor:${c.cor}` }, criar("span", { classe: "foto amostra" }, criar("span", { classe: "miolo" })), criar("b", { texto: c.pedra || c.nome }), criar("span", { texto: c.pedra ? c.nome : "" }))));
+}
+
+// ---------- Janela de perfil ----------
+function abrirPerfil(m) {
+  const janela = document.getElementById("perfil");
+  const linha = RANKING.linhas.find(l => simplificar(l.jogador) === simplificar(m.nome));
+  const medalhas = medalhasDe(m.nome);
+  const dado = (rotulo, valor) => criar("div", {}, criar("dt", { texto: rotulo }), criar("dd", { texto: valor }));
+  const foto = fotoMembro(m, "enorme");
+  const ratings = criar("dl", { classe: "dados-perfil" });
+
+  janela.replaceChildren(
+    criar("button", { type: "button", classe: "fechar", "aria-label": "Fechar perfil", aoClicar: () => janela.close() }, "×"),
+    criar("div", { classe: "perfil-topo" }, foto,
+      criar("div", {},
+        rotuloCargo(m),
+        criar("h2", { id: "perfil-nome" }, m.nome, seloPioneiro(m)),
+        linkChesscom(m),
+        m.desde && criar("p", { classe: "desde", texto: "No clube desde " + m.desde }))),
+    linha && linha.partidas > 0
+      ? criar("dl", { classe: "dados-perfil" },
+          dado("Posição", linha.posicao ? linha.posicao + "º" : "—"), dado("Pontos", numeroBr(linha.pontos)),
+          dado("Aproveitamento", numeroBr(linha.aproveitamento) + "%"),
+          dado("Vitórias", linha.vitorias), dado("Empates", linha.empates), dado("Derrotas", linha.derrotas))
+      : criar("p", { classe: "apoio", texto: "Ainda não disputou partidas oficiais do clube." }),
+    medalhas.length > 0 && criar("div", { classe: "medalhas" }, medalhas),
+    ratings);
+  janela.showModal();
+  if (CONFIG.usarChesscom && m.usuario) completarComChesscom(m, foto, ratings, dado);
+}
+
+// Extra: rating atual e foto do Chess.com. Se não responder, o perfil
+// continua normal, sem mensagem de erro.
+async function completarComChesscom(m, foto, ratings, dado) {
+  const base = "https://api.chess.com/pub/player/" + encodeURIComponent(m.usuario.toLowerCase());
+  try {
+    const notas = await (await fetch(base + "/stats")).json();
+    for (const [nome, chave] of [["Rapid", "chess_rapid"], ["Blitz", "chess_blitz"], ["Bullet", "chess_bullet"]]) {
+      const rating = notas[chave]?.last?.rating;
+      if (rating) ratings.append(dado(nome + " no Chess.com", rating));
+    }
+    if (!m.foto) {
+      const perfil = await (await fetch(base)).json();
+      if (/^https:\/\//.test(perfil.avatar || "")) foto.firstChild.append(criar("img", { src: perfil.avatar, alt: "" }));
+    }
+  } catch { /* sem resposta do Chess.com */ }
+}

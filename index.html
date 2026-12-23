@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Organização Cavalo — Clube de Xadrez Online</title>
+  <meta name="description" content="Clube virtual de xadrez fundado em Parnaíba (PI) em 2026 para enxadristas de todos os níveis.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://danielbrandaotb.github.io/orgcavalo/">
+  <link rel="icon" type="image/svg+xml" href="img/logo/favicon.svg">
+  <link rel="alternate icon" type="image/png" href="img/logo/favicon-96.png">
+  <link rel="apple-touch-icon" href="img/logo/icone-180.png">
+
+  <!-- Cartão que aparece ao compartilhar o link -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://danielbrandaotb.github.io/orgcavalo/">
+  <meta property="og:title" content="Organização Cavalo — Clube de Xadrez Online">
+  <meta property="og:description" content="Torneios internos, ranking oficial e comunidade de xadrez fundada em Parnaíba (PI) em 2026.">
+  <meta property="og:image" content="https://danielbrandaotb.github.io/orgcavalo/img/logo/banner-compartilhar.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="css/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/estilo.css">
+  <!-- Estes dois vêm antes de tudo para o tema certo aparecer sem piscar -->
+  <script src="dados/config.js"></script>
+  <script src="js/tema.js"></script>
+</head>
+<body>
+
+<!-- Os trechos marcados com data-texto="..." são os textos editáveis do site -->
+
+<a class="pular" href="#conteudo" onclick="document.getElementById('conteudo').focus(); return false">Pular para o conteúdo</a>
+<div id="aviso" class="aviso" role="status" hidden></div>
+
+<header class="topo">
+  <a class="marca" href="#inicio">
+    <img src="img/logo/cavalo.svg" alt="" width="46" height="46">
+    <span>Organização Cavalo</span>
+  </a>
+  <!-- No celular este menu desce para o rodapé da tela -->
+  <nav id="menu" aria-label="Principal">
+    <a href="#inicio">Início</a>
+    <a href="#membros">Membros</a>
+    <a href="#ranking">Ranking</a>
+    <a href="#torneios">Torneios</a>
+  </nav>
+  <button type="button" class="botao-tema" aria-label="Mudar o tema">
+    <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.900l2.1 2.100M17 17l2.1 2.100M4.9 19.100L7 17M17 7l2.1-2.1"/></svg>
+    <svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.500z"/></svg>
+  </button>
+</header>
+
+<main id="conteudo" tabindex="-1">
+  <noscript><p class="vazio largura">Ative o JavaScript do navegador para ver torneios, membros e ranking.</p></noscript>
+
+  <!-- ===================== INÍCIO ===================== -->
+  <section class="aba" id="aba-inicio">
+    <div class="abertura">
+      <div class="abertura-texto">
+        <h1 data-texto="titulo">Organização Cavalo</h1>
+        <p class="apresentacao" data-texto="apresentacao">Um clube online de xadrez aberto a jogadores de todos os níveis, focado em disputar torneios internos, analisar partidas em grupo e evoluir juntos em um ambiente leve e acolhedor.</p>
+        <p class="origem" data-texto="origem">Parnaíba, Piauí. Desde 2026.</p>
+        <div class="acoes">
+          <a class="botao" data-link="inscricao" target="_blank" rel="noopener noreferrer" data-texto="botao-inscricao">Quero ser membro</a>
+          <a class="botao contorno" href="#torneios" data-texto="botao-torneios">Ver torneios</a>
+        </div>
+        <ul class="numeros" data-secao="numeros">
+          <li id="total-membros"></li>
+          <li id="total-torneios"></li>
+          <li id="total-partidas"></li>
+        </ul>
+      </div>
+      <div class="desafio" data-secao="desafio">
+        <div id="tabuleiro" role="group" aria-label="Desafio do cavalo"></div>
+        <div class="desafio-rodape">
+          <p id="tabuleiro-aviso" aria-live="polite"></p>
+          <button type="button" class="seguir" id="tabuleiro-recomecar">Recomeçar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="faixa inverso"><div class="largura">
+      <h2 data-texto="titulo-proximo">Próximo torneio</h2>
+      <div id="inicio-torneio"></div>
+    </div></div>
+
+    <div class="largura bloco" id="secao-partida" data-secao="partida">
+      <h2 data-texto="titulo-partida">Partida em destaque</h2>
+      <div id="partida-escolha" class="escolha"></div>
+      <div class="partida">
+        <div>
+          <div id="partida-tabuleiro" class="tabuleiro-partida" role="img" aria-label="Tabuleiro da partida"></div>
+          <div class="controles">
+            <button type="button" id="partida-inicio" aria-label="Ir para o começo">«</button>
+            <button type="button" id="partida-voltar" aria-label="Lance anterior">‹</button>
+            <button type="button" id="partida-avancar" aria-label="Próximo lance">›</button>
+            <button type="button" id="partida-fim" aria-label="Ir para o fim">»</button>
+            <p id="partida-situacao" role="status"></p>
+            <button type="button" id="partida-virar" class="virar">Virar</button>
+          </div>
+        </div>
+        <div>
+          <div id="partida-texto"></div>
+          <ol id="partida-lances" class="lances" aria-label="Lances"></ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="largura duas-colunas" data-secao="lideres">
+      <div>
+        <h2>Líderes do ranking</h2>
+        <ol id="inicio-lideres" class="lideres"></ol>
+        <a class="seguir" href="#ranking">Ver ranking completo</a>
+      </div>
+      <div>
+        <h2>Último campeão</h2>
+        <div id="ultimo-campeao" class="campeao"></div>
+        <a class="seguir" href="#torneios">Ver todos os torneios</a>
+      </div>
+    </div>
+
+    <div class="faixa suave"><div class="largura historia">
+      <h2 data-texto="titulo-historia">O que é a Organização Cavalo?</h2>
+      <div>
+        <p data-texto="historia-1">Fundado por Daniel Brandão em Parnaíba (PI) em 2026, somos um clube virtual de xadrez criado para quem cansou da solidão das filas online. Aqui não existe mestre dando aula formal nem cobrança excessiva: é um espaço feito para amigos e enxadristas de todos os níveis — de iniciantes dando os primeiros passos a jogadores avançados — com um único objetivo: jogar, aprender e evoluir juntos.</p>
+        <p data-texto="historia-2">Nosso foco é a prática real, com torneios internos, resenha e revisões de partidas em grupo para entender onde errar menos.</p>
+      </div>
+    </div></div>
+
+    <div class="largura bloco">
+      <h2 data-texto="titulo-entrar">Como entrar no clube</h2>
+      <ol class="caminho">
+        <li>
+          <h3 data-texto="passo-1">Preencha o formulário</h3>
+          <p data-texto="passo-1-texto">Leva poucos minutos e avisa a organização que você quer jogar.</p>
+          <a class="seguir" data-link="inscricao" target="_blank" rel="noopener noreferrer">Abrir o formulário</a>
+        </li>
+        <li>
+          <h3 data-texto="passo-2">Entre nos grupos</h3>
+          <p data-texto="passo-2-texto">É por lá que saem as datas, os emparceiramentos e a resenha.</p>
+          <p class="plataformas">
+            <a data-link="whatsapp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.69 8.23-8.23 8.23Z"/><path d="M16.56 14.37c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.17-.48-.29Z"/></svg>WhatsApp</a>
+            <a data-link="discord" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg>Discord</a>
+            <a data-link="chesscom" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c-1.7 0-3.1 1.38-3.1 3.08 0 1.04.52 1.96 1.31 2.52-.62.3-1.1.83-1.33 1.49-.16.46.18.95.67.95h.25l-.88 4.46H7.9c-.66 0-1.2.54-1.2 1.2v.45c0 .44.24.84.62 1.05l.28.15v1.65H6.1c-.66 0-1.2.54-1.2 1.2v.4c0 .44.36.8.8.8h12.6c.44 0 .8-.36.8-.8v-.4c0-.66-.54-1.2-1.2-1.2h-1.5v-1.65l.28-.15c.38-.21.62-.61.62-1.05v-.45c0-.66-.54-1.2-1.2-1.2h-1.02l-.88-4.46h.25c.49 0 .83-.49.67-.95-.23-.66-.71-1.19-1.33-1.49.79-.56 1.31-1.48 1.31-2.52 0-1.7-1.4-3.08-3.1-3.08Z"/></svg>Chess.com</a>
+          </p>
+        </li>
+        <li>
+          <h3 data-texto="passo-3">Jogue o próximo torneio</h3>
+          <p data-texto="passo-3-texto">Confira a data, ponha na agenda e apareça na hora marcada.</p>
+          <a class="seguir" href="#torneios">Ver torneios</a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== MEMBROS ===================== -->
+  <section class="aba largura" id="aba-membros" hidden>
+    <div class="cabeca">
+      <h1>Membros</h1>
+      <p id="frase-membros">Conheça os jogadores do clube.</p>
+    </div>
+    <h2 data-texto="titulo-equipe">Organização</h2>
+    <div class="grade-equipe" id="lista-equipe"></div>
+    <h2 data-texto="titulo-membros">Membros ativos</h2>
+    <div class="grade-membros" id="lista-membros"></div>
+    <ul class="legenda-cargos" id="legenda-cargos" aria-label="Cor do aro de cada cargo"></ul>
+  </section>
+
+  <!-- ===================== RANKING ===================== -->
+  <section class="aba largura" id="aba-ranking" hidden>
+    <div class="cabeca">
+      <h1>Ranking oficial</h1>
+      <p data-texto="ranking-texto">Lido direto da planilha de resultados do clube.</p>
+    </div>
+    <div class="podio" id="ranking-podio"></div>
+    <div class="ferramentas">
+      <label><span class="oculto">Buscar jogador</span><input type="search" id="ranking-busca" placeholder="Buscar jogador" autocomplete="off"></label>
+      <button type="button" class="botao contorno" id="ranking-atualizar">Atualizar</button>
+      <p id="ranking-aviso" role="status">Buscando na planilha…</p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <!-- data-campo diz por qual informação a coluna ordena -->
+          <th data-campo="ordem" class="pos"><button type="button">Pos.</button></th>
+          <th data-campo="jogador" class="jogador"><button type="button">Jogador</button></th>
+          <th data-campo="titulos" class="so-computador"><button type="button">Títulos</button></th>
+          <th data-campo="pontos"><button type="button">Pontos</button></th>
+          <th data-campo="aproveitamento" class="so-computador"><button type="button">Aproveit.</button></th>
+          <th data-campo="vitorias" class="so-computador"><button type="button">Desempenho</button></th>
+          <th data-campo="partidas" class="so-computador"><button type="button">Jogos</button></th>
+        </tr>
+      </thead>
+      <tbody id="ranking-corpo"></tbody>
+    </table>
+    <h2>Como a classificação funciona</h2>
+    <dl class="regras" id="regras-ranking"></dl>
+  </section>
+
+  <!-- ===================== TORNEIOS ===================== -->
+  <section class="aba" id="aba-torneios" hidden>
+    <div class="largura cabeca">
+      <h1>Torneios</h1>
+      <p data-texto="torneios-texto">Próximas edições, pódios anteriores e os formatos oficiais da O.C.</p>
+    </div>
+    <div class="faixa inverso"><div class="largura">
+      <h2>Próximos</h2>
+      <div id="lista-proximos"></div>
+    </div></div>
+    <div class="largura">
+      <h2>Anteriores</h2>
+      <div id="lista-anteriores"></div>
+      <h2>Formatos oficiais</h2>
+      <div class="grade-formatos" id="lista-formatos"></div>
+      <h2>Pontuação e regras</h2>
+      <dl class="regras" id="regras-torneios"></dl>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <img src="img/logo/cavalo.svg" alt="" width="40" height="40">
+  <p data-texto="rodape">© 2026 Organização Cavalo, Parnaíba (PI)</p>
+  <p id="rodape-data"></p>
+</footer>
+
+<dialog id="perfil" aria-labelledby="perfil-nome"></dialog>
+
+<!-- A ordem importa: primeiro os dados, depois o funcionamento -->
+<script src="dados/torneios.js"></script>
+<script src="dados/membros.js"></script>
+<script src="dados/partidas.js"></script>
+<script src="dados/formatos.js"></script>
+<script src="dados/ranking-reserva.js"></script>
+<script src="js/base.js"></script>
+<script src="js/planilha.js"></script>
+<script src="js/xadrez.js"></script>
+<script src="js/mostrar-torneios.js"></script>
+<script src="js/mostrar-membros.js"></script>
+<script src="js/mostrar-ranking.js"></script>
+<script src="js/mostrar-partida.js"></script>
+<script src="js/tabuleiro.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
