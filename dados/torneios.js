@@ -1,11 +1,11 @@
 /* ============================================================
    dados/torneios.js  —  TORNEIOS, DATAS E PÓDIOS
-   Última alteração: 23/12/2026 às 10:17
+   Última alteração: 23/12/2026 às 10:22
    ============================================================ */
 
 const TORNEIOS = [
   {
-    nome: "2ª Edição Torneio OC Rapid/10+5 - Double Elimination",
+    nome: "2ª Edição Torneio OC Rapid/10+5 - Double Eliminatio",
     formato: "OCK",
     ritmo: "10+5",
     inicio: "26/12/2026 15:00",
