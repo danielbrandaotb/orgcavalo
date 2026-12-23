@@ -1,6 +1,6 @@
 /* ============================================================
    dados/formatos.js  —  FORMATOS DE TORNEIO E REGRAS
-   Última alteração: 23/12/2026 às 09:32
+   Última alteração: 23/12/2026 às 10:45
    ============================================================ */
 
 const FORMATOS = [
@@ -33,10 +33,10 @@ const FORMATOS = [
           "J6 (Repescagem): DJ2 × DJ3",
           "J7 (Sobrevivência I): DJ1 × VJ6",
           "J8 (Sobrevivência II): DJ4 × DJ5",
-          "J9 (Final Superior): VJ4 × VJ5",
-          "J10 (Sobrevivência III): VJ7 × VJ8",
-          "J11 (Final Lower / 3º lugar): DJ9 × VJ10",
-          "J12 (Grande Final): VJ9 × VJ11"
+          "J9 (Sobrevivência III): VJ7 × VJ8",
+          "J10 (Final Superior): VJ4 × VJ5",
+          "J11 (Final Lower / 3º lugar): DJ10 × VJ9",
+          "J12 (Grande Final): VJ10 × VJ11"
         ]
       }
     ],
