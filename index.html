@@ -171,13 +171,13 @@
   <section class="aba largura" id="aba-ranking" hidden>
     <div class="cabeca">
       <h1>Ranking oficial</h1>
-      <p data-texto="ranking-texto">Lido direto da planilha de resultados do clube.</p>
+      <p data-texto="ranking-texto">Calculado a partir dos resultados dos torneios do clube.</p>
     </div>
     <div class="podio" id="ranking-podio"></div>
     <div class="ferramentas">
       <label><span class="oculto">Buscar jogador</span><input type="search" id="ranking-busca" placeholder="Buscar jogador" autocomplete="off"></label>
       <button type="button" class="botao contorno" id="ranking-atualizar">Atualizar</button>
-      <p id="ranking-aviso" role="status">Buscando na planilha…</p>
+      <p id="ranking-aviso" role="status"></p>
     </div>
     <table>
       <thead>
@@ -197,6 +197,9 @@
     <h2>Como a classificação funciona</h2>
     <dl class="regras" id="regras-ranking"></dl>
   </section>
+
+  <!-- ===================== PÁGINA DE UM TORNEIO ===================== -->
+  <section class="aba" id="aba-torneio" hidden></section>
 
   <!-- ===================== TORNEIOS ===================== -->
   <section class="aba" id="aba-torneios" hidden>
@@ -232,15 +235,18 @@
 <script src="dados/membros.js"></script>
 <script src="dados/partidas.js"></script>
 <script src="dados/formatos.js"></script>
-<script src="dados/ranking-reserva.js"></script>
+<script src="dados/ranking.js"></script>
 <script src="js/base.js"></script>
-<script src="js/planilha.js"></script>
+<script src="js/chaves.js"></script>
+<script src="js/formulas.js"></script>
 <script src="js/xadrez.js"></script>
 <script src="js/mostrar-torneios.js"></script>
+<script src="js/mostrar-chaves.js"></script>
 <script src="js/mostrar-membros.js"></script>
 <script src="js/mostrar-ranking.js"></script>
 <script src="js/mostrar-partida.js"></script>
 <script src="js/tabuleiro.js"></script>
+<script src="js/novidades.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>

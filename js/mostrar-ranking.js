@@ -1,12 +1,12 @@
 /* ============================================================
    js/mostrar-ranking.js  —  DESENHA O RANKING
-   Atualizado em 23/12/2026 às 09:32
+   Atualizado em 24/12/2026 às 15:27
    Monta pódio, tabela, busca, ordenação e o resumo do Início.
-   Os números se mudam na planilha do Google, nunca aqui.
+   Os números vêm de dados/ranking.js, editado pelo painel.
    ============================================================ */
 
 // Memória do ranking enquanto o site está aberto.
-const RANKING = { linhas: [], quando: "", ordenarPor: "ordem", crescente: true, busca: "" };
+const RANKING = { linhas: [], ordenarPor: "ordem", crescente: true, busca: "" };
 
 const numeroBr = n => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const jogou = l => l.partidas > 0;
@@ -17,28 +17,17 @@ function valorTitulos(texto) {
   return contar("🥇") * 10000 + contar("🥈") * 100 + contar("🥉");
 }
 
-async function atualizarRanking() {
-  const botao = document.getElementById("ranking-atualizar"), aviso = document.getElementById("ranking-aviso");
-  const dizer = (texto, alerta) => { aviso.textContent = texto; aviso.classList.toggle("alerta", alerta); };
-  // 1. Mostra na hora a última cópia guardada.
-  if (!RANKING.linhas.length) {
-    const g = rankingGuardado();
-    RANKING.linhas = g.linhas; RANKING.quando = g.quando;
-    mostrarRanking();
-  }
-  // 2. Busca a planilha e troca os números.
-  botao.disabled = true;
-  dizer(RANKING.quando ? `Dados de ${RANKING.quando}. Conferindo a planilha…` : "Buscando na planilha…", false);
+// Calcula a tabela de dados/ranking.js e desenha.
+function atualizarRanking() {
+  const aviso = document.getElementById("ranking-aviso");
   try {
-    const p = await buscarPlanilha();
-    RANKING.linhas = p.linhas; RANKING.quando = p.quando;
-    mostrarRanking();
-    dizer(`Sincronizado com a planilha em ${p.quando}`, false);
+    RANKING.linhas = linhasDoRanking(DADOS.ranking, LISTA_TORNEIOS);
+    aviso.textContent = "Atualizado em " + DADOS.ranking.atualizadoEm;
   } catch (erro) {
-    console.warn("Ranking ao vivo indisponível:", erro.message);
-    dizer(RANKING.linhas.length ? `A planilha não respondeu. Dados de ${RANKING.quando}` : "O ranking não carregou. Tente de novo em alguns minutos.", true);
+    console.warn("Ranking:", erro.message);
+    aviso.textContent = "O ranking não carregou. Tente recarregar a página.";
   }
-  botao.disabled = false;
+  mostrarRanking();
 }
 
 function abrirDoRanking(l) { abrirPerfil(acharMembro(l.jogador) || { nome: l.jogador }); }
@@ -84,11 +73,9 @@ function mostrarRanking() {
     else th.removeAttribute("aria-sort");
   });
 
-  // 5. Total de partidas no Início. Cada partida conta para dois
-  //    jogadores; se a soma der ímpar, a planilha tem erro e o número
-  //    não aparece até ser corrigido.
-  const participacoes = RANKING.linhas.reduce((t, l) => t + l.partidas, 0);
-  preencher("total-partidas", participacoes && participacoes % 2 === 0 ? `${participacoes / 2} partidas oficiais` : "");
+  // 5. Total de partidas no Início, somado de todos os chaveamentos.
+  const total = estatisticas(LISTA_TORNEIOS).partidas;
+  preencher("total-partidas", total ? `${total} partidas oficiais` : "");
 
   // 6. Resumo dos líderes no Início.
   const lideres = RANKING.linhas.filter(jogou).slice(0, 3);
@@ -101,7 +88,7 @@ function mostrarRanking() {
 // Liga a busca, os títulos das colunas e o botão de atualizar.
 function prepararRanking() {
   document.getElementById("ranking-busca").addEventListener("input", e => { RANKING.busca = e.target.value; mostrarRanking(); });
-  document.getElementById("ranking-atualizar").addEventListener("click", atualizarRanking);
+  document.getElementById("ranking-atualizar").addEventListener("click", () => buscarNovidades(true));
   document.querySelectorAll("#aba-ranking th[data-campo] button").forEach(b => b.addEventListener("click", () => {
     const campo = b.parentElement.dataset.campo;
     const mesmaColuna = RANKING.ordenarPor === campo;
@@ -111,6 +98,4 @@ function prepararRanking() {
     if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(mostrarRanking);
     else mostrarRanking();
   }));
-  // Com o site aberto e visível, confere a planilha a cada 5 minutos.
-  setInterval(() => { if (!document.hidden) atualizarRanking(); }, 5 * 60 * 1000);
 }

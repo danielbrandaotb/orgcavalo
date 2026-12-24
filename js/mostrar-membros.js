@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-membros.js  —  DESENHA OS MEMBROS E O PERFIL
-   Atualizado em 23/12/2026 às 09:32
+   Atualizado em 24/12/2026 às 15:27
    Lê dados/membros.js. A cor do aro vem do cargo, definido em
    dados/config.js. As medalhas vêm do pódio dos torneios.
    ============================================================ */
@@ -60,6 +60,9 @@ function abrirPerfil(m) {
   const janela = document.getElementById("perfil");
   const linha = RANKING.linhas.find(l => simplificar(l.jogador) === simplificar(m.nome));
   const medalhas = medalhasDe(m.nome);
+  // Campanha em todos os torneios, contem ou não no ranking.
+  const x = estatisticas(LISTA_TORNEIOS).de(m.nome), jogos = x.v + x.e + x.d, total = r => r.v + r.e + r.d;
+  const rivais = [...x.contra].sort((a, b) => total(b[1]) - total(a[1])).slice(0, 3);
   const dado = (rotulo, valor) => criar("div", {}, criar("dt", { texto: rotulo }), criar("dd", { texto: valor }));
   const foto = fotoMembro(m, "enorme");
   const ratings = criar("dl", { classe: "dados-perfil" });
@@ -72,12 +75,12 @@ function abrirPerfil(m) {
         criar("h2", { id: "perfil-nome" }, m.nome, seloPioneiro(m)),
         linkChesscom(m),
         m.desde && criar("p", { classe: "desde", texto: "No clube desde " + m.desde }))),
-    linha && linha.partidas > 0
+    jogos > 0
       ? criar("dl", { classe: "dados-perfil" },
-          dado("Posição", linha.posicao ? linha.posicao + "º" : "—"), dado("Pontos", numeroBr(linha.pontos)),
-          dado("Aproveitamento", numeroBr(linha.aproveitamento) + "%"),
-          dado("Vitórias", linha.vitorias), dado("Empates", linha.empates), dado("Derrotas", linha.derrotas))
+          dado("Vitórias", x.v), dado("Empates", x.e), dado("Derrotas", x.d),
+          dado("Torneios", x.torneios), dado("Aproveitamento", numeroBr((x.v + x.e / 2) / jogos * 100) + "%"), dado("No ranking", linha && linha.posicao ? linha.posicao + "º" : "—"))
       : criar("p", { classe: "apoio", texto: "Ainda não disputou partidas oficiais do clube." }),
+    rivais.length > 0 && criar("div", { classe: "rivais" }, criar("h3", { texto: "Rivais mais enfrentados" }), criar("ul", {}, rivais.map(([nome, r]) => criar("li", {}, criar("span", { texto: nome }), criar("b", {}, criar("span", { classe: "v", texto: r.v + "V " }), criar("span", { classe: "e", texto: r.e + "E " }), criar("span", { classe: "d", texto: r.d + "D" })))))),
     medalhas.length > 0 && criar("div", { classe: "medalhas" }, medalhas),
     ratings);
   janela.showModal();

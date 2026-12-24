@@ -1,17 +1,14 @@
 /* ============================================================
    dados/config.js  —  AJUSTES GERAIS DO SITE
-   Última alteração: 23/12/2026 às 09:32
+   Última alteração: 24/12/2026 às 15:34
    ============================================================ */
 
 const CONFIG = {
   // Data mostrada no rodapé.
-  atualizadoEm: "23/12/2026",
+  atualizadoEm: "24/12/2026",
 
   // Usuário e nome do repositório no GitHub.
   repositorio: "danielbrandaotb/orgcavalo",
-
-  // Endereço da planilha do ranking, publicada em formato CSV.
-  planilhaCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRqg1sjDxSQIlgs79Ee41O_mejwH_D7E_XG1CNBvHHxPm2n9jAXvaVRw0syeJKB7B1vjb0ILPg75rFB/pub?gid=9294416&single=true&output=csv",
 
   // Botões do site. Vazio esconde o botão.
   links: {

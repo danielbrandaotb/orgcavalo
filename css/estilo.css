@@ -1,6 +1,6 @@
 /* ============================================================
    css/estilo.css  —  APARÊNCIA DO SITE
-   Atualizado em 23/12/2026 às 09:32
+   Atualizado em 24/12/2026 às 15:27
    ÍNDICE
      1. Temas e cores        6. Partida em destaque
      2. Fonte e base         7. Membros, aro e perfil
@@ -246,6 +246,7 @@ dialog > .apoio, dialog > .medalhas { margin-top: 24px; }
 .lugar-1 .degrau-base { height: 136px; background: var(--destaque); color: #000; }
 .lugar-3 .degrau-base { height: 60px; padding-top: 14px; background: var(--casa-escura); color: var(--bronze); }
 .ferramentas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 24px 0; border-top: 1px solid var(--linha); }
+.podio:empty + .ferramentas { margin-top: 36px; }
 .ferramentas p { margin-left: auto; color: var(--discreto); font-size: 0.9375rem; }
 .ferramentas p.alerta { color: var(--ouro); }
 input[type="search"] { height: 48px; width: 260px; padding: 0 16px; background: transparent; border: 2px solid var(--borda); border-radius: 4px; }
@@ -287,6 +288,48 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
 .rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 28px var(--margem); border-top: 1px solid var(--linha); color: var(--discreto); font-size: 0.9375rem; }
 .rodape p:last-child { margin-left: auto; }
 
+/* ===== 9B. PÁGINA DO TORNEIO ===== */
+.pagina-torneio h1 { font-size: clamp(1.875rem, 4.4vw, 3.25rem); margin-top: 12px; max-width: 20ch; }
+.pagina-torneio .acoes:empty { display: none; }
+.faixa-podio { margin-top: 48px; padding-block: 36px; }
+.faixa-podio ol { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 56px; }
+.faixa-podio li { display: flex; align-items: center; gap: 18px; }
+.faixa-podio strong { display: block; font-size: 1.25rem; line-height: 1.2; font-stretch: 118%; }
+.faixa-podio li:first-child strong { font-size: 1.75rem; font-weight: 800; }
+.faixa-podio li div span { color: var(--apoio); }
+.etapas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(196px, 1fr); gap: 16px; margin-top: 24px; padding-bottom: 12px; overflow-x: auto; }
+.etapas.rodadas { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.etapas h3 { min-height: 2.4em; display: flex; align-items: flex-end; padding-bottom: 10px; font-size: 1.0625rem; }
+.etapas.rodadas h3 { min-height: 0; }
+.jogo { padding: 12px 14px; margin-bottom: 14px; background: var(--suave); border-top: 3px solid var(--linha); }
+.jogo.aberto { border-color: var(--destaque); }
+.jogo h4 { display: flex; gap: 8px; margin-bottom: 6px; font-size: 0.9375rem; font-weight: 700; }
+.jogo h4 span { font-weight: 400; color: var(--apoio); }
+.lado { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.lado b { margin-left: auto; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.lado .nome { text-align: left; font-weight: 500; line-height: 1.25; }
+.lado button.nome { min-height: 32px; }
+.lado button.nome:hover { text-decoration: underline; text-underline-offset: 4px; }
+.lado .vago { color: var(--discreto); font-weight: 400; }
+.lado.venceu .nome, .lado.venceu b { font-weight: 800; }
+.lado.perdeu { color: var(--discreto); }
+.cor-peca { flex: none; width: 14px; height: 14px; border: 1px solid var(--borda); background: #fff; }
+.cor-peca.pretas { background: #000; }
+.jogo .nota { margin-top: 6px; font-size: 0.875rem; line-height: 1.4; color: var(--ouro); }
+.jogo .destino { margin-top: 6px; font-size: 0.875rem; line-height: 1.4; color: var(--discreto); }
+.com-caminho .jogo:not(.aceso) { opacity: .35; }
+.com-caminho .jogo.aceso { border-color: var(--destaque); }
+.lado.aceso .nome { box-shadow: inset 0 -3px var(--destaque); }
+.classificacao td.jogador > div { font-weight: 600; }
+.classificacao .avanca td.pos { color: var(--ouro); }
+.classificacao [data-dica] { text-decoration: underline dotted; text-underline-offset: 4px; }
+.rola { overflow-x: auto; }
+.participantes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 24px; }
+.participantes button { display: flex; align-items: center; gap: 12px; min-height: 56px; text-align: left; font-weight: 500; }
+.participantes button:hover span:last-child { text-decoration: underline; text-underline-offset: 4px; }
+.rivais { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--linha); }
+.rivais li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; }
+
 /* ===== 10. CELULAR ===== */
 @media (max-width: 1040px) {
   .torneio.destaque { grid-template-columns: 180px 1fr; }
@@ -318,6 +361,11 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
   .controles button { min-width: 40px; }
   .controles p { white-space: nowrap; padding: 0 4px; }
   .lances { max-width: none; }
+  /* No celular as etapas ficam uma embaixo da outra */
+  .etapas, .etapas.rodadas { grid-auto-flow: row; grid-template-columns: 1fr; overflow: visible; }
+  .etapas h3 { min-height: 0; }
+  .classificacao th:last-child, .classificacao td:last-child { display: none; }
+  .faixa-podio ol { flex-direction: column; align-items: flex-start; }
   .historia { gap: 20px; }
   .historia h2 { margin-bottom: 0; }
   .caminho { gap: 32px; }

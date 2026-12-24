@@ -1,6 +1,6 @@
 /* ============================================================
    js/site.js  —  LIGA O SITE (último arquivo a rodar)
-   Atualizado em 23/12/2026 às 09:32
+   Atualizado em 24/12/2026 às 15:27
    Controla as abas, os links e o aviso, e chama os outros
    arquivos na ordem certa.
    ============================================================ */
@@ -15,12 +15,13 @@ const ABAS = {
 // O endereço decide a aba: .../orgcavalo/#ranking abre o Ranking.
 function abrirAba() {
   const pedida = location.hash.slice(1);
-  const aba = ABAS[pedida] ? pedida : "inicio";
+  const pagina = pedida.startsWith("torneio-");
+  const aba = pagina ? "torneio" : ABAS[pedida] ? pedida : "inicio";
   document.querySelectorAll(".aba").forEach(s => { s.hidden = s.id !== "aba-" + aba; });
   document.querySelectorAll("#menu a").forEach(a => {
-    if (a.hash === "#" + aba) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    if (a.hash === "#" + (pagina ? "torneios" : aba)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  document.title = ABAS[aba];
+  document.title = pagina ? mostrarChaveamento() : ABAS[aba];
   window.scrollTo(0, 0);
 }
 
@@ -65,5 +66,6 @@ document.getElementById("tabuleiro-recomecar").addEventListener("click", recomec
 prepararPartida();                                   // 6. partida em destaque
 prepararDicas();                                     // 7. dicas das medalhas
 prepararRanking();                                   // 8. busca e ordenação
-atualizarRanking();                                  // 9. planilha, por último
+atualizarRanking();                                  // 9. ranking
 setInterval(atualizarRelogios, 1000);
+prepararNovidades();                                 // 10. resultados novos, sem recarregar

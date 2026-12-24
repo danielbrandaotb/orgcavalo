@@ -1,6 +1,6 @@
 /* ============================================================
    js/base.js  —  FERRAMENTAS USADAS PELOS OUTROS ARQUIVOS
-   Atualizado em 23/12/2026 às 09:32
+   Atualizado em 24/12/2026 às 15:27
    Cria elementos, lê datas, monta as fotos com o aro do cargo e
    descobre se um torneio já aconteceu.
    ============================================================ */
@@ -16,8 +16,8 @@ const LISTA_REGRAS   = typeof REGRAS   !== "undefined" ? REGRAS   : [];
 
 // ---------- 2. Criar elementos da página ----------
 // Exemplo: criar("p", { classe: "nota", texto: "Olá" })
-// "texto" entra sempre como texto puro: nenhum código escondido na
-// planilha consegue ser executado no site.
+// "texto" entra sempre como texto puro: nenhum código escondido em um
+// arquivo de dados consegue ser executado no site.
 function criar(tag, opcoes = {}, ...filhos) {
   const el = document.createElement(tag);
   for (const [chave, valor] of Object.entries(opcoes)) {
@@ -84,6 +84,11 @@ function situacaoTorneio(t, agora = Date.now()) {
   const inicio = lerData(t.inicio);
   if (!inicio) return "semdata";
   if (agora < inicio.getTime()) return "embreve";
+  // Com chaveamento, fica ao vivo até o último resultado (no máximo 24 horas).
+  if ((t.jogos || []).length || t.formato === "OCA" && (t.jogadores || []).length) {
+    if (resolverTorneio(t).completo) return "finalizado";
+    if (!lerData(t.fim)) return agora < inicio.getTime() + 24 * 3600000 ? "aovivo" : "finalizado";
+  }
   if (agora < fimDoTorneio(t).getTime()) return "aovivo";
   return "finalizado";
 }
