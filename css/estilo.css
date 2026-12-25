@@ -1,6 +1,6 @@
 /* ============================================================
    css/estilo.css  —  APARÊNCIA DO SITE
-   Atualizado em 25/12/2026 às 10:06
+   Atualizado em 25/12/2026 às 20:18
    ÍNDICE
      1. Temas e cores        6. Partida em destaque
      2. Fonte e base         7. Membros, aro e perfil
@@ -135,10 +135,10 @@ dd { margin: 0; }
 /* ===== 6. PARTIDA EM DESTAQUE ===== */
 .partida { display: grid; grid-template-columns: minmax(0, 480px) 1fr; gap: 56px; align-items: start; }
 .tabuleiro-partida { display: grid; grid-template-columns: repeat(8, 1fr); }
-.tabuleiro-partida .casa { background: #b9b9b3; }
-.tabuleiro-partida .casa.escura { background: #6b6b67; }
-.tabuleiro-partida .casa.ultima { background: color-mix(in srgb, var(--destaque) 62%, #b9b9b3); }
-.tabuleiro-partida .casa.ultima.escura { background: color-mix(in srgb, var(--destaque) 62%, #6b6b67); }
+.tabuleiro-partida .casa { background: #e6d9b0; }
+.tabuleiro-partida .casa.escura { background: #55524a; }
+.tabuleiro-partida .casa.ultima { background: color-mix(in srgb, var(--destaque) 72%, #e6d9b0); }
+.tabuleiro-partida .casa.ultima.escura { background: color-mix(in srgb, var(--destaque) 70%, #55524a); }
 .peca { width: 92%; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
 .peca.branca { fill: #fff; stroke: #111; }
 .peca.preta { fill: #111; stroke: #f0f0f0; stroke-width: 1.1; }
@@ -155,9 +155,19 @@ dd { margin: 0; }
 .avaliacao .medidor span { display: block; height: 100%; background: #fff; transition: width .2s; }
 .avaliacao p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin-top: 8px; font-size: 0.9375rem; }
 .avaliacao button { text-decoration: underline; text-underline-offset: 4px; color: var(--apoio); }
-.marca-lance { display: none; margin-left: 2px; font-style: normal; font-weight: 700; color: var(--ouro); }
-.com-avaliacao .marca-lance { display: inline; }
-.lances button[aria-current] .marca-lance { color: inherit; }
+.avaliacao .selo { display: inline-block; width: 22px; height: 22px; margin-right: 8px; vertical-align: -5px; }
+/* Selos dos lances: na lista, no canto da casa e no resumo de cada jogador */
+.selo { flex: none; width: 20px; height: 20px; }
+.lances .selo { display: none; margin-left: 8px; vertical-align: -4px; }
+.com-avaliacao .lances .selo { display: inline-block; }
+.lances .selo.discreto { opacity: .6; }
+.lances button[aria-current] .selo.discreto { opacity: 1; }
+.selo.na-casa { position: absolute; z-index: 2; top: -12%; right: -12%; width: 44%; height: 44%; pointer-events: none; }
+.selo.na-direita { right: 0; } .selo.no-topo { top: 0; }
+.resumo-selos { display: none; max-width: 360px; margin-top: 16px; }
+.com-avaliacao .resumo-selos { display: grid; gap: 12px; }
+.resumo-selos p { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
+.resumo-selos p span { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 #partida-texto h3 { font-size: 1.5rem; }
 .jogadores { margin-top: 12px; font-weight: 600; }
 .jogadores span { display: flex; align-items: center; gap: 10px; }
@@ -401,7 +411,7 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
   .controles { padding-inline: var(--margem); }
   .controles button { min-width: 40px; }
   .controles p { min-width: 0; padding: 0 4px; line-height: 1.2; font-size: 0.9375rem; }
-  .lances { max-width: none; }
+  .lances, .resumo-selos { max-width: none; }
   /* No celular as etapas ficam uma embaixo da outra */
   .etapas, .etapas.rodadas { grid-auto-flow: row; grid-template-columns: 1fr; overflow: visible; }
   .etapas h3 { min-height: 0; }

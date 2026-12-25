@@ -1,27 +1,27 @@
 /* ============================================================
    js/mostrar-partida.js  —  PARTIDA EM DESTAQUE (Início)
-   Atualizado em 25/12/2026 às 10:06
+   Atualizado em 25/12/2026 às 20:18
    Lê dados/partidas.js e monta um tabuleiro para rever a partida
    lance a lance. A primeira da lista abre primeiro.
    ============================================================ */
 
-const REVISAO = { quadros: [], atual: 0, virado: false, notas: [], mostrar: true };
+const REVISAO = { quadros: [], atual: 0, virado: false, notas: [], selos: [], empate: false, mostrar: true };
 try { REVISAO.mostrar = localStorage.getItem("orgcavalo-avaliacao") !== "nao"; } catch { /* sem armazenamento */ }
 
-// Avaliações já salvas no PGN. Nenhum motor roda aqui: só lê e desenha.
+// Avaliações e selos já salvos no PGN. Nenhum motor roda aqui: só lê e desenha.
 function mostrarAvaliacao() {
   let lugar = document.getElementById("partida-avaliacao");
   if (!lugar) { lugar = criar("div", { id: "partida-avaliacao", classe: "avaliacao" }); document.getElementById("partida-tabuleiro").after(lugar); }
-  const tem = REVISAO.notas.some(Boolean), ligada = tem && REVISAO.mostrar, n = REVISAO.atual, nota = REVISAO.notas[n - 1], lance = REVISAO.quadros[n]?.lance || "";
+  const comNotas = REVISAO.notas.some(Boolean), tem = comNotas || REVISAO.selos.some(Boolean), selo = REVISAO.selos[REVISAO.atual - 1], ligada = tem && REVISAO.mostrar, n = REVISAO.atual, nota = REVISAO.notas[n - 1], lance = REVISAO.quadros[n]?.lance || "";
   lugar.hidden = !tem;
-  document.getElementById("partida-lances").classList.toggle("com-avaliacao", ligada);
+  document.getElementById("secao-partida").classList.toggle("com-avaliacao", ligada);
   if (!tem) return;
   const chance = nota ? chanceBrancas(nota) : /#$/.test(lance) ? (n % 2 ? 100 : 0) : 50;
   const lado = !nota ? "" : nota.mate !== null ? (nota.mate > 0 ? "Brancas: " : "Pretas: ") : Math.abs(nota.valor) < 0.3 ? "Equilíbrio: " : nota.valor > 0 ? "Brancas melhor: " : "Pretas melhor: ";
   preencher("partida-avaliacao",
-    ligada && criar("div", { classe: "medidor", "aria-hidden": "true" }, criar("span", { style: `width:${chance.toFixed(1)}%` })),
-    criar("p", {}, ligada && criar("span", { texto: nota ? lado + textoAvaliacao(nota) + (nota.melhor ? `. Melhor era ${nota.melhor}` : "") : /#$/.test(lance) ? "Xeque-mate" : n ? "Sem avaliação neste lance" : "Avaliação do Stockfish" }),
-      criar("button", { type: "button", "aria-pressed": String(ligada), aoClicar: () => { REVISAO.mostrar = !REVISAO.mostrar; try { localStorage.setItem("orgcavalo-avaliacao", REVISAO.mostrar ? "sim" : "nao"); } catch { /* sem armazenamento */ } mostrarAvaliacao(); } }, ligada ? "Esconder avaliação" : "Mostrar avaliação")));
+    ligada && comNotas && criar("div", { classe: "medidor", "aria-hidden": "true" }, criar("span", { style: `width:${chance.toFixed(1)}%` })),
+    criar("p", {}, ligada && criar("span", {}, selo && desenharSelo(selo.id), selo && criar("b", { texto: SELOS[selo.id].nome + ". " }), nota ? lado + textoAvaliacao(nota) + (nota.melhor ? `. Melhor era ${nota.melhor}` : "") : /#$/.test(lance) ? "Xeque-mate" : !comNotas ? (n ? "" : "Lances marcados") : n ? (selo ? "" : "Sem avaliação neste lance") : "Avaliação do Stockfish"),
+      criar("button", { type: "button", "aria-pressed": String(ligada), aoClicar: () => { REVISAO.mostrar = !REVISAO.mostrar; try { localStorage.setItem("orgcavalo-avaliacao", REVISAO.mostrar ? "sim" : "nao"); } catch { /* sem armazenamento */ } irPara(REVISAO.atual); } }, ligada ? "Esconder avaliação" : "Mostrar avaliação")));
 }
 
 function abrirPartida(indice) {
@@ -31,6 +31,8 @@ function abrirPartida(indice) {
   catch (erro) { console.warn(p.titulo + ":", erro.message); quadros = [{ casas: posicaoInicial(), lance: "", de: -1, para: -1 }]; }
   REVISAO.quadros = quadros;
   REVISAO.notas = avaliacoesDoPgn(p.pgn).slice(0, quadros.length - 1);
+  REVISAO.selos = selosDoPgn(p.pgn).slice(0, quadros.length - 1);
+  REVISAO.empate = /(1\/2-1\/2)\s*$/.test(p.pgn || "");
   REVISAO.atual = Math.min(Number(p.abrirNoLance) || 0, quadros.length - 1);
   REVISAO.virado = false;
 
@@ -45,18 +47,37 @@ function abrirPartida(indice) {
     linkExterno(p.link, "seguir", "Abrir a partida original"));
   preencher("partida-lances", quadros.slice(1).map((q, i) => criar("li", { classe: i % 2 ? "" : "brancas" },
     i % 2 === 0 && criar("span", { classe: "numero", texto: i / 2 + 1 + "." }),
-    criar("button", { type: "button", aoClicar: () => irPara(i + 1) }, q.lance, marcaDoLance(REVISAO.notas[i - 1], REVISAO.notas[i], i) && criar("i", { classe: "marca-lance", texto: marcaDoLance(REVISAO.notas[i - 1], REVISAO.notas[i], i) })))));
+    criar("button", { type: "button", aoClicar: () => irPara(i + 1) }, q.lance, REVISAO.selos[i] && desenharSelo(REVISAO.selos[i].id)))));
+  mostrarResumo(p);
   document.querySelectorAll("#partida-escolha button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === indice)));
   irPara(REVISAO.atual);
+}
+
+// Embaixo dos lances: quantos selos cada jogador fez.
+function mostrarResumo(p) {
+  let lugar = document.getElementById("partida-resumo");
+  if (!lugar) { lugar = criar("div", { id: "partida-resumo", classe: "resumo-selos" }); document.getElementById("partida-lances").after(lugar); }
+  preencher("partida-resumo", REVISAO.selos.some(Boolean) && contarSelos(REVISAO.selos).map((lista, lado) => criar("div", {}, criar("b", { classe: lado ? "lado-pretas" : "lado-brancas", texto: lado ? p.pretas : p.brancas }),
+    criar("p", {}, lista.length ? lista.map(([id, n]) => criar("span", {}, desenharSelo(id), String(n))) : "Nenhum selo"))));
+}
+
+// O selo no canto da casa. Nas bordas ele fica para dentro do tabuleiro.
+function seloNaCasa(id, posicao) {
+  return desenharSelo(id, `na-casa ${posicao % 8 === 7 ? "na-direita" : ""} ${posicao < 8 ? "no-topo" : ""}`);
 }
 
 function irPara(n) {
   REVISAO.atual = Math.max(0, Math.min(n, REVISAO.quadros.length - 1));
   const q = REVISAO.quadros[REVISAO.atual], ordem = [...Array(64).keys()];
   if (REVISAO.virado) ordem.reverse();
-  preencher("partida-tabuleiro", ordem.map(i => {
+  // No fim, o rei recebe o selo de xeque-mate, ou os dois reis o de empate.
+  const fim = REVISAO.atual > 0 && REVISAO.atual === REVISAO.quadros.length - 1, selo = REVISAO.selos[REVISAO.atual - 1];
+  const reis = !fim ? [] : /#$/.test(q.lance) ? [REVISAO.atual % 2 ? "k" : "K"] : REVISAO.empate ? ["K", "k"] : [];
+  preencher("partida-tabuleiro", ordem.map((i, posicao) => {
     const casa = criar("span", { classe: ["casa", (Math.floor(i / 8) + i) % 2 ? "escura" : "", i === q.de || i === q.para ? "ultima" : ""].join(" ") });
     if (q.casas[i]) casa.append(desenharPeca(q.casas[i]));
+    if (REVISAO.mostrar && i === q.para && selo) casa.append(seloNaCasa(selo.id, posicao));
+    else if (REVISAO.mostrar && reis.includes(q.casas[i])) casa.append(seloNaCasa(REVISAO.empate ? "empate" : "mate", posicao));
     return casa;
   }));
   const total = REVISAO.quadros.length - 1, vez = Math.ceil(REVISAO.atual / 2);
