@@ -1,6 +1,6 @@
 /* ============================================================
    js/formulas.js  —  FÓRMULAS DA TABELA DO RANKING
-   Atualizado em 24/12/2026 às 15:27
+   Atualizado em 24/12/2026 às 16:04
    Funciona como no Google Planilhas em português: =SOMA(E2:E9),
    =SE(I2=0;0;D2/I2), =D2*2+1. Separe com ponto e vírgula.
 
@@ -168,7 +168,7 @@ const COLUNAS = {
 function linhasDoRanking(tabela, torneios) {
   const celulas = tabela.celulas, titulos = (celulas[0] || []).map(simplificar), onde = {};
   for (const [campo, nomes] of Object.entries(COLUNAS)) onde[campo] = titulos.findIndex(t => nomes.includes(t));
-  const viva = criarTabela(celulas, estatisticas(torneios, t => t.contaNoRanking !== false));
+  const viva = criarTabela(celulas, estatisticas(torneios, contaAgora));
   const pegar = (l, campo) => { const v = onde[campo] < 0 ? "" : viva.valor(l, onde[campo]); return v instanceof Error ? "" : v; };
   const n = (l, campo) => { const v = pegar(l, campo); return typeof v === "number" ? v : 0; };
   return celulas.slice(1).map((_, i) => i + 1).filter(l => String(pegar(l, "jogador")).trim()).map(l => {

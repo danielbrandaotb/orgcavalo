@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-torneios.js  —  DESENHA OS TORNEIOS
-   Atualizado em 24/12/2026 às 15:27
+   Atualizado em 24/12/2026 às 16:04
    Lê dados/torneios.js e monta o destaque do Início, os próximos,
    os anteriores, os formatos e as regras.
    ============================================================ */
@@ -65,6 +65,7 @@ function cartaoTorneio(t, destaque) {
       criar("p", { classe: `situacao ${situacao}`, texto: `${NOME_SITUACAO[situacao]}, ${textoQuando(t)}` }),
       criar("h3", { texto: t.nome }),
       t.descricao && criar("p", { classe: "apoio", texto: t.descricao }),
+      (t.jogos || []).length > 0 && resumoPartidas(resolverTorneio(t)) && criar("p", { classe: "apoio", texto: resumoPartidas(resolverTorneio(t)) + "." }),
       podio.length > 0 && criar("ol", { classe: "lista-podio" }, t.podio.map((nome, i) => nome && criar("li", { texto: `${MEDALHAS[i]} ${nome}` }))),
       situacao === "finalizado" && podio.length === 0 && criar("p", { classe: "apoio", texto: "Resultado oficial em breve." }),
       criar("div", { classe: "acoes" },

@@ -1,6 +1,6 @@
 /* ============================================================
    css/estilo.css  —  APARÊNCIA DO SITE
-   Atualizado em 24/12/2026 às 15:27
+   Atualizado em 24/12/2026 às 16:04
    ÍNDICE
      1. Temas e cores        6. Partida em destaque
      2. Fonte e base         7. Membros, aro e perfil
@@ -323,6 +323,8 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
 .classificacao td.jogador > div { font-weight: 600; }
 .classificacao .avanca td.pos { color: var(--ouro); }
 .classificacao [data-dica] { text-decoration: underline dotted; text-underline-offset: 4px; }
+.empates { max-width: 860px; margin-top: 16px; }
+.empates li { display: grid; grid-template-columns: 200px 1fr; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--linha); }
 .rola { overflow-x: auto; }
 .participantes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 24px; }
 .participantes button { display: flex; align-items: center; gap: 12px; min-height: 56px; text-align: left; font-weight: 500; }
@@ -365,6 +367,7 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
   .etapas, .etapas.rodadas { grid-auto-flow: row; grid-template-columns: 1fr; overflow: visible; }
   .etapas h3 { min-height: 0; }
   .classificacao th:last-child, .classificacao td:last-child { display: none; }
+  .empates li { grid-template-columns: 1fr; }
   .faixa-podio ol { flex-direction: column; align-items: flex-start; }
   .historia { gap: 20px; }
   .historia h2 { margin-bottom: 0; }

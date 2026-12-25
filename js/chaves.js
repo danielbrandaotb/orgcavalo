@@ -1,6 +1,6 @@
 /* ============================================================
    js/chaves.js  —  MOTOR DO CHAVEAMENTO
-   Atualizado em 24/12/2026 às 15:27
+   Atualizado em 24/12/2026 às 16:04
    Monta os jogos de cada formato, faz o vencedor avançar, decide
    as cores, pede revanche no empate e calcula classificação e pódio.
    O site e o painel usam este mesmo arquivo.
@@ -86,7 +86,8 @@ function montarChaveamento(t, formatos) {
   if (t.formato === "OCA") return [];
   if (t.formato === "OCRR") return pontosCorridos(quantos, t.idaEVolta);
   if (t.formato === "OCS" || t.formato === "OCSK") {
-    if (t.formato === "OCSK" && quantos < 5) throw new Error("o Swiss-Knockout precisa de pelo menos 5 jogadores, porque 4 avançam");
+    const avancam = t.avancam || 4;
+    if (t.formato === "OCSK" && quantos <= avancam) throw new Error(`o Swiss-Knockout precisa de pelo menos ${avancam + 1} jogadores, porque ${avancam} avançam`);
     return emparceirarRodada({ ...t, jogos: [] }, 1);
   }
   const pronta = estruturaDoFormato(formatos, t.formato, quantos);
@@ -154,7 +155,7 @@ function podioDe(jogos, mata, tabela) {
   const segue = terceiro && mata.some(j => [j.a, j.b].includes("VJ" + terceiro.n));
   // Com 3 jogadores não há disputa de 3º: é quem perdeu a semifinal.
   const semi = mata.filter(j => !j.folga && [final.a, final.b].includes("VJ" + j.n));
-  return [final.vencedor, final.perdedor, terceiro ? (segue ? terceiro.perdedor : terceiro.vencedor) : semi.length === 1 ? semi[0].perdedor : ""];
+  return [final.vencedor, final.perdedor, terceiro ? (segue ? terceiro.perdedor : terceiro.vencedor) : semi.length === 1 ? semi[0].perdedor : tabela.find(x => x.jogos && ![final.vencedor, final.perdedor].includes(x.nome))?.nome || ""];
 }
 
 // Pontos, depois força dos adversários, vitórias e ordem da lista.
@@ -215,10 +216,29 @@ function avancarTorneio(t) {
   while (ultima > 1 && !t.jogos.some(j => !j.rodada) && !temResultado(daRodada(ultima)) && !daRodada(ultima).some(j => j.manual)) { t.jogos = t.jogos.filter(j => j.rodada !== ultima); ultima--; }
   if (ultima < limite && pronta(ultima)) t.jogos.push(...emparceirarRodada(t, ultima + 1));
   else if (t.formato === "OCSK" && ultima >= limite && pronta(ultima) && !t.jogos.some(j => !j.rodada))
-    t.jogos.push(...eliminatoria(4, Math.max(...t.jogos.map(j => j.n)) + 1, i => "C" + i));
+    t.jogos.push(...eliminatoria(t.avancam || 4, Math.max(...t.jogos.map(j => j.n)) + 1, i => "C" + i));
 }
 
 // ---------- 4. ESTATÍSTICAS ----------
+// O ranking só soma torneio terminado e com a permissão dada no painel.
+const contaAgora = t => t.contaNoRanking !== false && Boolean(t.somadoEm) && resolverTorneio(t).completo;
+
+// Jogos que tiveram empate, com a frase que aparece no site e no painel.
+function empatesDe(r) {
+  return r.jogos.filter(j => !j.folga && j.pronto && j.partidas.some(p => p[0] === 0.5)).map(j => {
+    const quantos = j.partidas.filter(p => p[0] === 0.5).length, vezes = quantos === 1 ? "1 empate" : `${quantos} empates`;
+    const frase = j.rodada ? "Empate, meio ponto para cada um."
+      : j.revanche ? `${vezes}. Falta a revanche.`
+      : `${vezes}, e ${j.vencedor} venceu ${quantos === 1 ? "a revanche" : "a última revanche"}.`;
+    return { n: j.n, fase: j.fase, quantos, jogo: `${j.A.nome} × ${j.B.nome}`, frase, revanche: j.revanche };
+  });
+}
+// "10 partidas, 2 empates"
+function resumoPartidas(r) {
+  const n = r.jogos.filter(j => !j.folga).reduce((s, j) => s + j.partidas.length, 0), e = empatesDe(r).reduce((s, x) => s + x.quantos, 0);
+  return n ? `${n} ${n === 1 ? "partida" : "partidas"}, ${e ? `${e} ${e === 1 ? "empate" : "empates"}` : "nenhum empate"}` : "";
+}
+
 // Soma vitórias, empates e derrotas de cada jogador. Folga não conta.
 function estatisticas(torneios, servem = () => true) {
   const m = new Map(), pegar = nome => { const k = simplificar(nome); if (!m.has(k)) m.set(k, { v: 0, e: 0, d: 0, torneios: 0, titulos: "", contra: new Map() }); return m.get(k); };
@@ -244,8 +264,12 @@ function estatisticas(torneios, servem = () => true) {
 function etapasDe(jogos) {
   const tipo = f => /abertura/i.test(f) ? "Abertura" : /sobreviv/i.test(f) ? "Sobrevivência" : /final (superior|inferior|lower|upper)|^final|grande final|3º lugar/i.test(f) ? "Finais" : /semi|repesc/i.test(f) ? "meio" : f.replace(/\s*\S+$/, "") || f;
   const grupos = [];
-  jogos.forEach(j => { const q = j.rodada ? j.fase : tipo(j.fase), g = grupos.at(-1); if (g && g.tipo === q) g.jogos.push(j); else grupos.push({ tipo: q, jogos: [j] }); });
+  // Em chaves grandes, um jogo que depende de outro da mesma coluna abre uma coluna nova.
+  const depende = (j, g) => jogos.length > 12 && !j.rodada && g.tipo !== "Finais" && g.jogos.some(x => [j.a, j.b].some(ref => ref === "VJ" + x.n || ref === "DJ" + x.n));
+  jogos.forEach(j => { const q = j.rodada ? j.fase : tipo(j.fase), g = grupos.at(-1); if (g && g.tipo === q && !depende(j, g)) g.jogos.push(j); else grupos.push({ tipo: q, jogos: [j] }); });
+  const partes = {}, iguais = q => grupos.filter(g => g.tipo === q).length;
   return grupos.map(g => {
+    if (g.tipo !== "meio" && iguais(g.tipo) > 1) { partes[g.tipo] = (partes[g.tipo] || 0) + 1; return { jogos: g.jogos, titulo: `${g.tipo}, ${partes[g.tipo]}ª parte` }; }
     const semi = g.jogos.some(j => /semi/i.test(j.fase)), rep = g.jogos.some(j => /repesc/i.test(j.fase));
     return { jogos: g.jogos, titulo: g.tipo === "meio" ? (semi && rep ? "Semifinais e repescagem" : semi ? "Semifinais" : "Repescagem") : g.tipo };
   });
