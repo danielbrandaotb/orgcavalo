@@ -1,11 +1,28 @@
 /* ============================================================
    js/mostrar-partida.js  —  PARTIDA EM DESTAQUE (Início)
-   Atualizado em 23/12/2026 às 09:32
+   Atualizado em 25/12/2026 às 10:06
    Lê dados/partidas.js e monta um tabuleiro para rever a partida
    lance a lance. A primeira da lista abre primeiro.
    ============================================================ */
 
-const REVISAO = { quadros: [], atual: 0, virado: false };
+const REVISAO = { quadros: [], atual: 0, virado: false, notas: [], mostrar: true };
+try { REVISAO.mostrar = localStorage.getItem("orgcavalo-avaliacao") !== "nao"; } catch { /* sem armazenamento */ }
+
+// Avaliações já salvas no PGN. Nenhum motor roda aqui: só lê e desenha.
+function mostrarAvaliacao() {
+  let lugar = document.getElementById("partida-avaliacao");
+  if (!lugar) { lugar = criar("div", { id: "partida-avaliacao", classe: "avaliacao" }); document.getElementById("partida-tabuleiro").after(lugar); }
+  const tem = REVISAO.notas.some(Boolean), ligada = tem && REVISAO.mostrar, n = REVISAO.atual, nota = REVISAO.notas[n - 1], lance = REVISAO.quadros[n]?.lance || "";
+  lugar.hidden = !tem;
+  document.getElementById("partida-lances").classList.toggle("com-avaliacao", ligada);
+  if (!tem) return;
+  const chance = nota ? chanceBrancas(nota) : /#$/.test(lance) ? (n % 2 ? 100 : 0) : 50;
+  const lado = !nota ? "" : nota.mate !== null ? (nota.mate > 0 ? "Brancas: " : "Pretas: ") : Math.abs(nota.valor) < 0.3 ? "Equilíbrio: " : nota.valor > 0 ? "Brancas melhor: " : "Pretas melhor: ";
+  preencher("partida-avaliacao",
+    ligada && criar("div", { classe: "medidor", "aria-hidden": "true" }, criar("span", { style: `width:${chance.toFixed(1)}%` })),
+    criar("p", {}, ligada && criar("span", { texto: nota ? lado + textoAvaliacao(nota) + (nota.melhor ? `. Melhor era ${nota.melhor}` : "") : /#$/.test(lance) ? "Xeque-mate" : n ? "Sem avaliação neste lance" : "Avaliação do Stockfish" }),
+      criar("button", { type: "button", "aria-pressed": String(ligada), aoClicar: () => { REVISAO.mostrar = !REVISAO.mostrar; try { localStorage.setItem("orgcavalo-avaliacao", REVISAO.mostrar ? "sim" : "nao"); } catch { /* sem armazenamento */ } mostrarAvaliacao(); } }, ligada ? "Esconder avaliação" : "Mostrar avaliação")));
+}
 
 function abrirPartida(indice) {
   const p = LISTA_PARTIDAS[indice];
@@ -13,10 +30,14 @@ function abrirPartida(indice) {
   try { quadros = montarPartida(p.pgn); }
   catch (erro) { console.warn(p.titulo + ":", erro.message); quadros = [{ casas: posicaoInicial(), lance: "", de: -1, para: -1 }]; }
   REVISAO.quadros = quadros;
+  REVISAO.notas = avaliacoesDoPgn(p.pgn).slice(0, quadros.length - 1);
   REVISAO.atual = Math.min(Number(p.abrirNoLance) || 0, quadros.length - 1);
   REVISAO.virado = false;
 
+  // A partida pode ter ganhado o prêmio de Melhor Partida do torneio.
+  const premio = lancesDoPgn(p.pgn).length > 0 && LISTA_TORNEIOS.find(t => { const m = melhorPartidaDe(t); return m && m.pgn && mesmosLances(m.pgn, p.pgn); });
   preencher("partida-texto",
+    premio && criar("p", { classe: "premio" }, insignia(3), criar("b", { texto: `Melhor Partida da ${nomeCurto(premio)}` })),
     criar("h3", { texto: p.titulo }),
     criar("p", { classe: "jogadores" }, criar("span", { classe: "lado-brancas", texto: p.brancas }), criar("span", { classe: "lado-pretas", texto: p.pretas })),
     (p.local || p.data) && criar("p", { classe: "desde", texto: [p.local, p.data].filter(Boolean).join(", ") }),
@@ -24,7 +45,7 @@ function abrirPartida(indice) {
     linkExterno(p.link, "seguir", "Abrir a partida original"));
   preencher("partida-lances", quadros.slice(1).map((q, i) => criar("li", { classe: i % 2 ? "" : "brancas" },
     i % 2 === 0 && criar("span", { classe: "numero", texto: i / 2 + 1 + "." }),
-    criar("button", { type: "button", aoClicar: () => irPara(i + 1) }, q.lance))));
+    criar("button", { type: "button", aoClicar: () => irPara(i + 1) }, q.lance, marcaDoLance(REVISAO.notas[i - 1], REVISAO.notas[i], i) && criar("i", { classe: "marca-lance", texto: marcaDoLance(REVISAO.notas[i - 1], REVISAO.notas[i], i) })))));
   document.querySelectorAll("#partida-escolha button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === indice)));
   irPara(REVISAO.atual);
 }
@@ -47,6 +68,7 @@ function irPara(n) {
     // Rola só a lista de lances, nunca a página.
     if (ativo) { const lista = b.closest("ol"); lista.scrollTop = b.offsetTop - lista.clientHeight / 2; }
   });
+  mostrarAvaliacao();
   document.getElementById("partida-voltar").disabled = document.getElementById("partida-inicio").disabled = REVISAO.atual === 0;
   document.getElementById("partida-avancar").disabled = document.getElementById("partida-fim").disabled = REVISAO.atual === total;
 }

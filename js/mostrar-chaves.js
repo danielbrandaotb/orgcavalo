@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-chaves.js  —  PÁGINA DE UM TORNEIO
-   Atualizado em 24/12/2026 às 16:04
+   Atualizado em 25/12/2026 às 10:06
    Endereço: .../orgcavalo/#torneio-2a-edicao
    Mostra o chaveamento em etapas, a classificação (nos formatos com
    rodadas) e os participantes. Tocar em um nome acende o caminho dele.
@@ -68,6 +68,29 @@ function acenderCaminho(nome) {
   pagina.querySelectorAll(".jogo").forEach(x => x.classList.toggle("aceso", Boolean(x.querySelector(".lado.aceso"))));
 }
 
+// Prêmio de honra, logo abaixo do pódio.
+function blocoMelhor(m) {
+  const pessoa = nome => acharMembro(nome) || { nome }, i = m.pgn ? LISTA_PARTIDAS.findIndex(p => mesmosLances(p.pgn, m.pgn)) : -1;
+  // Só dá para rever a partida que está em destaque no Início.
+  const rever = () => { window.addEventListener("hashchange", () => { abrirPartida(i); document.getElementById("secao-partida").scrollIntoView(); }, { once: true }); location.hash = "#inicio"; };
+  return criar("div", { classe: "largura melhor-partida" }, insignia(3), criar("div", {}, criar("h2", { texto: "Melhor Partida" }),
+    criar("p", {}, m.premiados.flatMap((nome, k) => [k > 0 && " e ", criar("button", { type: "button", aoClicar: () => abrirPerfil(pessoa(nome)) }, nome)])),
+    criar("p", { classe: "desde", texto: `${m.brancas} × ${m.pretas}, J${m.jogo.n}, ${m.jogo.fase}` }),
+    i >= 0 && CONFIG.secoes?.partida !== false && criar("button", { type: "button", classe: "seguir", aoClicar: rever }, "Rever a partida")));
+}
+
+// Pódio em degraus e, ao lado, quem ficou do 4º lugar em diante.
+function blocoPodio(podio, outros, melhor) {
+  const pessoa = nome => acharMembro(nome) || { nome };
+  return criar("section", { classe: "faixa inverso faixa-podio", "aria-label": "Pódio" }, criar("div", { classe: "largura podio-completo" + (outros.length ? "" : " sozinho") },
+    criar("ol", { classe: "degraus" }, podio.map((nome, i) => nome && criar("li", { classe: "degrau-" + (i + 1) },
+      criar("button", { type: "button", aoClicar: () => abrirPerfil(pessoa(nome)) }, fotoMembro(pessoa(nome), i ? "grande" : "enorme"), criar("strong", { texto: nome })),
+      criar("div", { classe: "degrau" }, insignia(i), criar("b", { texto: i + 1 + "º" }), criar("span", { texto: ["Campeão", "Vice", "3º lugar"][i] }))))),
+    outros.length > 0 && criar("div", { classe: "outros-colocados" }, criar("h2", { texto: "Outros colocados" }),
+      criar("ol", {}, outros.map(x => criar("li", {}, criar("b", { texto: x.lugar + "º" }), criar("button", { type: "button", aoClicar: () => abrirPerfil(pessoa(x.nome)) }, fotoMembro(pessoa(x.nome), "pequena"), criar("span", { texto: x.nome }))))))),
+    melhor && blocoMelhor(melhor));
+}
+
 // Desenha a página pedida no endereço e devolve o título da aba.
 function mostrarChaveamento() {
   const id = location.hash.replace("#torneio-", ""), t = LISTA_TORNEIOS.find(x => idTorneio(x) === id);
@@ -86,7 +109,7 @@ function mostrarChaveamento() {
       criar("p", {}, criar("span", { classe: `situacao ${situacao}`, texto: `${NOME_SITUACAO[situacao]}, ${textoQuando(t)}` })),
       criar("p", { texto: [formato && `Formato ${formato.nome} (${t.formato})`, t.ritmo && `ritmo ${t.ritmo}`, total && `${feitos} de ${total} jogos decididos`, resumoPartidas(r)].filter(Boolean).join(", ") + "." }),
       criar("div", { classe: "acoes" }, situacao === "embreve" && linkExterno(linkAgenda(t), "botao contorno", "Pôr na agenda"))),
-    podio && podio[0] && criar("div", { classe: "faixa inverso faixa-podio" }, criar("ol", { classe: "largura" }, podio.map((nome, i) => nome && criar("li", {}, fotoMembro(acharMembro(nome) || { nome }, i ? "grande" : "enorme"), criar("div", {}, criar("span", { texto: ["Campeão", "Vice", "3º lugar"][i] }), criar("strong", { texto: nome })))))),
+    podio && podio[0] && blocoPodio(podio, demaisColocados(t, r, podio), melhorPartidaDe(t, r)),
     criar("div", { classe: "largura" },
       mata.length > 0 && [criar("h2", { texto: rodada.length ? "Mata-mata" : "Chaveamento" }), !rodada.length && criar("p", { classe: "apoio", texto: "Toque em um nome para acender o caminho dele." }), colunas(mata)],
       (rodada.length > 0 || t.formato === "OCA") && [criar("h2", { texto: "Classificação" }), tabelaClassificacao(r, t), t.formato === "OCSK" && criar("p", { classe: "desde", texto: `Os ${t.avancam || 4} primeiros vão ao mata-mata.` })],

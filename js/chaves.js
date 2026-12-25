@@ -1,6 +1,6 @@
 /* ============================================================
    js/chaves.js  —  MOTOR DO CHAVEAMENTO
-   Atualizado em 24/12/2026 às 16:04
+   Atualizado em 25/12/2026 às 10:06
    Monta os jogos de cada formato, faz o vencedor avançar, decide
    as cores, pede revanche no empate e calcula classificação e pódio.
    O site e o painel usam este mesmo arquivo.
@@ -219,6 +219,23 @@ function avancarTorneio(t) {
     t.jogos.push(...eliminatoria(t.avancam || 4, Math.max(...t.jogos.map(j => j.n)) + 1, i => "C" + i));
 }
 
+// Do 4º lugar em diante, quando o torneio termina. No mata-mata, quem caiu
+// na mesma altura divide a colocação. Nas rodadas, vale a classificação.
+function demaisColocados(t, r, podio) {
+  if (!r.completo) return [];
+  const nomes = [], juntar = n => { if (n && !nomes.some(x => simplificar(x) === simplificar(n))) nomes.push(n); };
+  (t.jogadores || []).forEach(juntar);
+  r.jogos.forEach(j => { juntar(j.A.nome); juntar(j.B.nome); });
+  const altura = new Map(), mata = r.jogos.filter(j => !j.rodada);
+  mata.forEach(j => altura.set(j.n, 1 + Math.max(0, ...[j.a, j.b].map(x => altura.get(Number((/^[VD]J(\d+)$/.exec(x) || [])[1])) || 0))));
+  const noPodio = (podio || []).filter(Boolean), lista = nomes.filter(n => !noPodio.some(p => simplificar(p) === simplificar(n))).map(nome => {
+    const queda = mata.filter(j => j.perdedor === nome).at(-1), i = r.classificacao.findIndex(x => x.nome === nome);
+    return { nome, nota: queda ? 1000 + altura.get(queda.n) : r.jogos.some(j => j.rodada) ? 999 - i : 0 };
+  }).sort((a, b) => b.nota - a.nota);
+  lista.forEach((x, i) => { x.lugar = i && lista[i - 1].nota === x.nota ? lista[i - 1].lugar : noPodio.length + 1 + i; });
+  return lista;
+}
+
 // ---------- 4. ESTATÍSTICAS ----------
 // O ranking só soma torneio terminado e com a permissão dada no painel.
 const contaAgora = t => t.contaNoRanking !== false && Boolean(t.somadoEm) && resolverTorneio(t).completo;
@@ -273,4 +290,14 @@ function etapasDe(jogos) {
     const semi = g.jogos.some(j => /semi/i.test(j.fase)), rep = g.jogos.some(j => /repesc/i.test(j.fase));
     return { jogos: g.jogos, titulo: g.tipo === "meio" ? (semi && rep ? "Semifinais e repescagem" : semi ? "Semifinais" : "Repescagem") : g.tipo };
   });
+}
+
+// ---------- Melhor Partida ----------
+// Prêmio de honra: não conta no ranking nem na colocação. O torneio guarda
+// só o jogo e a partida; quem ganha sai do resultado (em empate, os dois).
+function melhorPartidaDe(t, r = resolverTorneio(t)) {
+  const m = t.melhorPartida, j = m && r.jogos.find(x => x.n === m.jogo), pontos = j && j.partidas[m.partida - 1];
+  if (!pontos) return null;
+  const [a, b] = pontos, brancasA = j.brancasPorPartida[m.partida - 1] === "a", pgns = t.jogos.find(x => x.n === j.n).pgns || [];
+  return { jogo: j, premiados: a === b ? [j.A.nome, j.B.nome] : [a > b ? j.A.nome : j.B.nome], brancas: (brancasA ? j.A : j.B).nome, pretas: (brancasA ? j.B : j.A).nome, pgn: pgns[m.partida - 1] || "" };
 }

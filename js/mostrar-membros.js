@@ -1,19 +1,42 @@
 /* ============================================================
    js/mostrar-membros.js  —  DESENHA OS MEMBROS E O PERFIL
-   Atualizado em 24/12/2026 às 15:27
+   Atualizado em 25/12/2026 às 10:06
    Lê dados/membros.js. A cor do aro vem do cargo, definido em
-   dados/config.js. As medalhas vêm do pódio dos torneios.
+   dados/config.js. As insígnias vêm do pódio e da Melhor Partida
+   de cada torneio.
    ============================================================ */
 
-// Procura o nome nos pódios. A dica explica a sigla ali mesmo.
+// As insígnias do clube, na ordem: pódio e, por último, o prêmio de honra.
+const INSIGNIAS = [["campeao.webp", "Campeão"], ["vice.webp", "Vice-campeão"], ["terceiro.webp", "3º lugar"], ["melhor-partida.webp", "Melhor Partida"]];
+function insignia(i, classe = "") {
+  const img = criar("img", { classe: "insignia " + classe, src: caminhoImagem("insignias", INSIGNIAS[i][0]), alt: "", width: 400, height: 400, loading: "lazy" });
+  img.addEventListener("error", () => img.remove());   // sem a imagem, fica só o texto
+  return img;
+}
+// "2ª Edição Torneio OC Rapid..." vira "2ª Edição".
+const nomeCurto = t => (/^\d+ª edição/i.exec(t.nome) || [t.nome])[0];
+
+// Tudo que a pessoa ganhou, do torneio mais novo ao mais antigo.
+function conquistasDe(nome) {
+  const eu = n => n && simplificar(n) === simplificar(nome);
+  return torneiosAnteriores().flatMap(t => {
+    const melhor = melhorPartidaDe(t), lista = (t.podio || []).map((p, i) => eu(p) ? { i, t } : null);
+    return [...lista, melhor && melhor.premiados.some(eu) ? { i: 3, t } : null].filter(Boolean);
+  });
+}
+// No cartão do membro: selo pequeno. A dica explica a sigla ali mesmo.
 function medalhasDe(nome) {
-  const lugar = ["Campeão", "Vice-campeão", "Terceiro lugar"];
-  return torneiosAnteriores().flatMap(t => (t.podio || []).map((p, i) => {
-    if (!p || simplificar(p) !== simplificar(nome)) return null;
+  return conquistasDe(nome).map(({ i, t }) => {
     const formato = LISTA_FORMATOS.find(f => f.sigla === t.formato);
-    return criar("button", { type: "button", classe: "medalha", "data-dica": `${lugar[i]}: ${t.nome}. ${t.formato} é o formato ${formato ? formato.nome : "do torneio"}, em ritmo ${t.ritmo}.` },
-      `${MEDALHAS[i]} ${t.formato} ${t.ritmo}`.trim());
-  })).filter(Boolean);
+    return criar("button", { type: "button", classe: "medalha", "data-dica": `${INSIGNIAS[i][1]}: ${t.nome}. ${t.formato} é o formato ${formato ? formato.nome : "do torneio"}, em ritmo ${t.ritmo}.` },
+      insignia(i, "mini"), i === 3 ? "Melhor Partida" : `${t.formato} ${t.ritmo}`.trim());
+  });
+}
+// No perfil: a coleção em tamanho grande.
+function colecaoDe(nome) {
+  const lista = conquistasDe(nome);
+  return lista.length > 0 && criar("div", { classe: "colecao" }, criar("h3", { texto: "Insígnias" }),
+    criar("ul", {}, lista.map(({ i, t }) => criar("li", {}, insignia(i), criar("b", { texto: INSIGNIAS[i][1] }), criar("span", { texto: nomeCurto(t) })))));
 }
 
 function linkChesscom(m) {
@@ -59,7 +82,6 @@ function mostrarMembros() {
 function abrirPerfil(m) {
   const janela = document.getElementById("perfil");
   const linha = RANKING.linhas.find(l => simplificar(l.jogador) === simplificar(m.nome));
-  const medalhas = medalhasDe(m.nome);
   // Campanha em todos os torneios, contem ou não no ranking.
   const x = estatisticas(LISTA_TORNEIOS).de(m.nome), jogos = x.v + x.e + x.d, total = r => r.v + r.e + r.d;
   const rivais = [...x.contra].sort((a, b) => total(b[1]) - total(a[1])).slice(0, 3);
@@ -81,7 +103,7 @@ function abrirPerfil(m) {
           dado("Torneios", x.torneios), dado("Aproveitamento", numeroBr((x.v + x.e / 2) / jogos * 100) + "%"), dado("No ranking", linha && linha.posicao ? linha.posicao + "º" : "—"))
       : criar("p", { classe: "apoio", texto: "Ainda não disputou partidas oficiais do clube." }),
     rivais.length > 0 && criar("div", { classe: "rivais" }, criar("h3", { texto: "Rivais mais enfrentados" }), criar("ul", {}, rivais.map(([nome, r]) => criar("li", {}, criar("span", { texto: nome }), criar("b", {}, criar("span", { classe: "v", texto: r.v + "V " }), criar("span", { classe: "e", texto: r.e + "E " }), criar("span", { classe: "d", texto: r.d + "D" })))))),
-    medalhas.length > 0 && criar("div", { classe: "medalhas" }, medalhas),
+    colecaoDe(m.nome),
     ratings);
   janela.showModal();
   if (CONFIG.usarChesscom && m.usuario) completarComChesscom(m, foto, ratings, dado);

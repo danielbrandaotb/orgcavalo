@@ -1,6 +1,6 @@
 /* ============================================================
    js/xadrez.js  —  LÊ UMA PARTIDA (PGN) E DESENHA AS PEÇAS
-   Atualizado em 23/12/2026 às 09:32
+   Atualizado em 25/12/2026 às 10:06
    Entende a notação do Chess.com e do Lichess: roque, promoção,
    captura en passant, xeque, comentários e variantes.
    ============================================================ */
@@ -29,6 +29,32 @@ function lancesDoPgn(pgn) {
   return t.replace(/\$\d+/g, " ").replace(/\d+\.(\.\.)?/g, " ").split(/\s+/)
     .filter(x => x && !/^(1-0|0-1|1\/2-1\/2|\*|\.+)$/.test(x)).map(x => x.replace(/[!?]+$/, "").replace(/0-0-0/, "O-O-O").replace(/0-0/, "O-O"));
 }
+
+// Lê as avaliações guardadas no PGN, uma por lance: { valor, mate, melhor }.
+// Aceita o formato do Lichess ([%eval 0.35] e [%eval #-3]).
+function avaliacoesDoPgn(pgn) {
+  const corpo = String(pgn || "").replace(/^\s*\[[A-Z][^\n]*\]\s*$/gm, " "), lista = [];
+  let fundo = 0;
+  for (const [x] of corpo.matchAll(/\{[^}]*\}|;[^\n]*|[()]|\$\d+|\d+\.(?:\.\.)?|[^\s(){};]+/g)) {
+    if (x === "(") fundo++; else if (x === ")") fundo--;
+    else if (fundo || /^(\$|\d+\.|\.)/.test(x) || /^(1-0|0-1|1\/2-1\/2|\*)$/.test(x)) continue;
+    else if (x[0] !== "{" && x[0] !== ";") lista.push(null);
+    else if (lista.length) {
+      const m = /\[%eval\s+(#?)([+-]?[\d.]+)/.exec(x), melhor = /Melhor: ([^\s.}]+)/.exec(x);
+      if (m) lista[lista.length - 1] = { valor: m[1] ? null : Number(m[2]), mate: m[1] ? Number(m[2]) : null, melhor: melhor ? melhor[1] : "" };
+    }
+  }
+  return lista;
+}
+// Chance das brancas, de 0 a 100, a partir da avaliação.
+const chanceBrancas = a => a.mate !== null ? (a.mate > 0 ? 100 : 0) : 100 / (1 + Math.exp(-0.368208 * a.valor));
+// Quanto o lance piorou a posição de quem jogou: "", "?!", "?" ou "??".
+function marcaDoLance(antes, depois, i) {
+  if (!depois) return "";
+  const a = antes ? chanceBrancas(antes) : 53, b = chanceBrancas(depois), perda = i % 2 ? b - a : a - b;
+  return perda >= 30 ? "??" : perda >= 20 ? "?" : perda >= 10 ? "?!" : "";
+}
+const textoAvaliacao = a => a.mate !== null ? `mate em ${Math.abs(a.mate)}` : (a.valor > 0 ? "+" : a.valor < 0 ? "−" : "") + Math.abs(a.valor).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // A peça que está em "de" alcança a casa "para"?
 function alcanca(casas, de, para, passagem) {
@@ -97,3 +123,6 @@ function desenharPeca(p) {
   molde.innerHTML = `<svg viewBox="0 0 45 45" class="peca ${ehBranca(p) ? "branca" : "preta"}" aria-hidden="true">${PECAS[p.toUpperCase()]}</svg>`;
   return molde.content.firstChild;
 }
+
+// Duas partidas são a mesma quando os lances são iguais.
+const mesmosLances = (a, b) => lancesDoPgn(a).join(" ") === lancesDoPgn(b).join(" ");
