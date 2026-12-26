@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-chaves.js  —  PÁGINA DE UM TORNEIO
-   Atualizado em 25/12/2026 às 10:06
+   Atualizado em 26/12/2026 às 14:57
    Endereço: .../orgcavalo/#torneio-2a-edicao
    Mostra o chaveamento em etapas, a classificação (nos formatos com
    rodadas) e os participantes. Tocar em um nome acende o caminho dele.
@@ -14,22 +14,25 @@ function linhaJogador(j, qual, t) {
   // Mostra a partida decisiva; em ida e volta e nas rodadas, a soma.
   const pontos = !j.partidas.length ? "" : t.idaEVolta || j.rodada ? (qual === "a" ? j.pontosA : j.pontosB) : ultima[1 - outra];
   const cor = j.brancasPorPartida[j.decidido || !j.partidas.length ? (t.idaEVolta ? 0 : Math.max(0, j.partidas.length - 1)) : j.partidas.length] || j.brancasPorPartida.at(-1);
+  const faltou = j.wo && j.venceu !== qual;
   return criar("div", { classe: `lado ${j.venceu === qual ? "venceu" : j.venceu ? "perdeu" : ""}`, "data-jogador": L.nome ? simplificar(L.nome) : "" },
     // Cor por alternância só aparece quando os dois lados são conhecidos.
-    !j.folga && (j.pronto || j.brancas) && corDaCasa(cor === qual),
+    !j.folga && !j.wo && (j.pronto || j.brancas) && corDaCasa(cor === qual),
     L.nome ? criar("button", { type: "button", classe: "nome", aoClicar: () => acenderCaminho(L.nome) }, L.nome) : criar("span", { classe: "nome vago", texto: L.texto }),
-    criar("b", { texto: pontos === "" ? "" : pontos === 0.5 ? "½" : String(pontos).replace(".5", "½").replace(/^0½$/, "½") }));
+    criar("b", { texto: faltou ? "W.O." : pontos === "" ? "" : pontos === 0.5 ? "½" : String(pontos).replace(".5", "½").replace(/^0½$/, "½") }));
 }
 
 function cartaoJogo(j, t, jogos) {
   const vai = tipo => jogos.find(x => x.a === tipo + j.n || x.b === tipo + j.n);
   const [v, d] = [vai("VJ"), vai("DJ")], empates = j.partidas.filter(p => p[0] === 0.5).length;
-  const nota = j.folga ? "Folga: ganha o ponto sem jogar"
+  const nota = j.passou ? (j.vencedor ? `${j.vencedor} passa direto, sem adversário` : "Não acontece: ninguém chegou aqui")
+    : j.wo ? (j.wo === "duplo" ? "W.O. duplo: nenhum dos dois compareceu" : `${j.perdedor} não compareceu`)
+    : j.folga ? "Folga: ganha o ponto sem jogar"
     : j.revanche ? (empates === 1 ? "Empate. Falta a revanche" : `${empates} empates. Falta a revanche`)
     : !j.rodada && !t.idaEVolta && j.decidido && empates ? `Decidido na revanche, após ${empates} ${empates === 1 ? "empate" : "empates"}` : "";
   return criar("article", { classe: "jogo" + (j.pronto && !j.decidido ? " aberto" : "") },
     criar("h4", {}, nomePartida(j), !j.rodada && criar("span", { texto: j.fase })),
-    linhaJogador(j, "a", t), !j.folga && linhaJogador(j, "b", t),
+    linhaJogador(j, "a", t), (!j.folga || j.passou) && linhaJogador(j, "b", t),
     nota && criar("p", { classe: "nota", texto: nota }),
     (v || d) && criar("p", { classe: "destino", texto: [v && `Vencedor vai ao J${v.n}`, d && `derrotado vai ao J${d.n}`].filter(Boolean).join(", ") }));
 }

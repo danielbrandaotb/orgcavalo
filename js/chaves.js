@@ -1,6 +1,6 @@
 /* ============================================================
    js/chaves.js  —  MOTOR DO CHAVEAMENTO
-   Atualizado em 25/12/2026 às 10:06
+   Atualizado em 26/12/2026 às 14:57
    Monta os jogos de cada formato, faz o vencedor avançar, decide
    as cores, pede revanche no empate e calcula classificação e pódio.
    O site e o painel usam este mesmo arquivo.
@@ -10,12 +10,14 @@
                  DJ1 = derrotado do J1, C1 = 1º da fase suíça,
                  BYE = folga. Também aceita um nome direto.
      brancas     "a", "b" ou "" (alternância automática)
-     resultados  na ordem a × b: "1-0", "0-1" ou "1/2"
+     resultados  na ordem a × b: "1-0", "0-1" ou "1/2". Quando alguém
+                 falta: "1-0 WO", "0-1 WO" ou "WO" (faltaram os dois)
      rodada      só em suíço, pontos corridos e arena: o empate vale
    ============================================================ */
 
 const PONTOS_RODADA = ["OCRR", "OCS", "OCSK", "OCA"];
-const placarDe = r => r === "1-0" ? [1, 0] : r === "0-1" ? [0, 1] : [0.5, 0.5];
+const ehWo = r => /WO$/.test(r || "");
+const placarDe = r => /^1-0/.test(r) ? [1, 0] : /^0-1/.test(r) ? [0, 1] : r === "WO" ? [0, 0] : [0.5, 0.5];
 
 // Endereço da página do torneio: .../#torneio-2a-edicao
 function idTorneio(t) {
@@ -115,14 +117,19 @@ function resolverTorneio(t) {
     if (m[1] === "P") return { nome: jogadores[n - 1] || "", texto: jogadores[n - 1] || `Jogador ${n}` };
     if (m[1] === "C") { const f = daFase(), q = f.pronta && f.tabela[n - 1]; return { nome: q ? q.nome : "", texto: q ? q.nome : `${n}º da fase suíça` }; }
     const j = feitos.get(n), nome = j && (m[1] === "VJ" ? j.vencedor : j.perdedor);
+    // W.O. duplo: ninguém sai deste jogo, e quem viria enfrentar passa direto.
+    if (j && j.decidido && !nome) return { nome: "", texto: "Ninguém", vazio: true };
     return { nome: nome || "", texto: nome || `${m[1] === "VJ" ? "Vencedor" : "Derrotado"} do J${n}` };
   };
   for (const j of lista) {
-    const A = lado(j.a), B = lado(j.b), folga = Boolean(A.folga || B.folga);
+    const A = lado(j.a), B = lado(j.b);
+    // Sem adversário, passa direto. Se faltam os dois lados, o jogo não acontece.
+    const passou = (A.vazio && (B.vazio || B.nome)) || (B.vazio && A.nome) ? (A.vazio && B.vazio ? "ninguem" : A.vazio ? "b" : "a") : "";
+    const folga = Boolean(A.folga || B.folga || passou), wo = ehWo((j.resultados || []).at(-1)), duplo = wo && j.resultados.at(-1) === "WO";
     const partidas = (j.resultados || []).map(placarDe), soma = i => partidas.reduce((s, p) => s + p[i], 0);
     const minimo = !j.rodada && t.idaEVolta ? 2 : 1, a = soma(0), b = soma(1);
-    const decidido = partidas.length >= minimo && (Boolean(j.rodada) || a !== b);
-    const revanche = !j.rodada && partidas.length >= minimo && a === b;
+    const decidido = Boolean(passou) || wo || partidas.length >= minimo && (Boolean(j.rodada) || a !== b);
+    const revanche = !decidido && !j.rodada && partidas.length >= minimo && a === b;
     // Cor da 1ª partida: marcada à mão ou por alternância. Nas seguintes, inverte.
     let primeira = j.brancas;
     if (!primeira) {
@@ -131,10 +138,10 @@ function resolverTorneio(t) {
     }
     const total = Math.max(partidas.length + (decidido ? 0 : 1), 1);
     const brancasPorPartida = Array.from({ length: total }, (_, i) => i % 2 ? (primeira === "a" ? "b" : "a") : primeira);
-    if (!folga) brancasPorPartida.forEach(c => { if (A.nome) historico(A.nome).push(c === "a" ? "b" : "p"); if (B.nome) historico(B.nome).push(c === "b" ? "b" : "p"); });
-    const venceu = decidido && a !== b ? (a > b ? "a" : "b") : "";
+    if (!folga && !wo) brancasPorPartida.forEach(c => { if (A.nome) historico(A.nome).push(c === "a" ? "b" : "p"); if (B.nome) historico(B.nome).push(c === "b" ? "b" : "p"); });
+    const venceu = passou ? (passou === "ninguem" ? "" : passou) : decidido && a !== b ? (a > b ? "a" : "b") : "";
     feitos.set(j.n, {
-      ...j, A, B, folga, partidas, pontosA: a, pontosB: b, decidido, revanche, brancasPorPartida, venceu,
+      ...j, A, B, folga, passou, wo: wo ? (duplo ? "duplo" : "simples") : "", partidas, pontosA: a, pontosB: b, decidido, revanche, brancasPorPartida, venceu,
       pronto: Boolean(A.nome && B.nome) && !folga,
       vencedor: venceu ? (venceu === "a" ? A.nome : B.nome) : "", perdedor: venceu ? (venceu === "a" ? B.nome : A.nome) : ""
     });
@@ -155,7 +162,13 @@ function podioDe(jogos, mata, tabela) {
   const segue = terceiro && mata.some(j => [j.a, j.b].includes("VJ" + terceiro.n));
   // Com 3 jogadores não há disputa de 3º: é quem perdeu a semifinal.
   const semi = mata.filter(j => !j.folga && [final.a, final.b].includes("VJ" + j.n));
-  return [final.vencedor, final.perdedor, terceiro ? (segue ? terceiro.perdedor : terceiro.vencedor) : semi.length === 1 ? semi[0].perdedor : tabela.find(x => x.jogos && ![final.vencedor, final.perdedor].includes(x.nome))?.nome || ""];
+  const finalistas = [final.vencedor, final.perdedor], livre = n => n && !finalistas.includes(n);
+  // Veio quem jogou alguma partida ou ganhou por W.O.
+  const veio = n => jogos.some(j => !j.folga && [j.A.nome, j.B.nome].includes(n) && (j.partidas.length > (j.wo ? 1 : 0) || j.vencedor === n));
+  const nome = terceiro ? (segue ? terceiro.perdedor : terceiro.vencedor) : semi.length === 1 ? semi[0].perdedor : tabela.find(x => x.jogos && livre(x.nome))?.nome || "";
+  // Se a vaga ficou sem dono ou com quem faltou, o 3º é o último que caiu antes.
+  const outro = () => [...mata].reverse().find(j => livre(j.perdedor) && veio(j.perdedor))?.perdedor || "";
+  return [...finalistas, jogos.some(j => j.wo) && !veio(nome) ? outro() : nome];
 }
 
 // Pontos, depois força dos adversários, vitórias e ordem da lista.
@@ -229,7 +242,7 @@ function demaisColocados(t, r, podio) {
   const altura = new Map(), mata = r.jogos.filter(j => !j.rodada);
   mata.forEach(j => altura.set(j.n, 1 + Math.max(0, ...[j.a, j.b].map(x => altura.get(Number((/^[VD]J(\d+)$/.exec(x) || [])[1])) || 0))));
   const noPodio = (podio || []).filter(Boolean), lista = nomes.filter(n => !noPodio.some(p => simplificar(p) === simplificar(n))).map(nome => {
-    const queda = mata.filter(j => j.perdedor === nome).at(-1), i = r.classificacao.findIndex(x => x.nome === nome);
+    const queda = mata.filter(j => j.perdedor === nome || (j.wo === "duplo" && [j.A.nome, j.B.nome].includes(nome))).at(-1), i = r.classificacao.findIndex(x => x.nome === nome);
     return { nome, nota: queda ? 1000 + altura.get(queda.n) : r.jogos.some(j => j.rodada) ? 999 - i : 0 };
   }).sort((a, b) => b.nota - a.nota);
   lista.forEach((x, i) => { x.lugar = i && lista[i - 1].nota === x.nota ? lista[i - 1].lugar : noPodio.length + 1 + i; });
@@ -250,13 +263,14 @@ function empatesDe(r) {
     return { n: j.n, fase: j.fase, quantos, jogo: `${j.A.nome} × ${j.B.nome}`, frase, revanche: j.revanche };
   });
 }
-// "10 partidas, 2 empates"
+// "10 partidas, 1 W.O., 2 empates"
 function resumoPartidas(r) {
-  const n = r.jogos.filter(j => !j.folga).reduce((s, j) => s + j.partidas.length, 0), e = empatesDe(r).reduce((s, x) => s + x.quantos, 0);
-  return n ? `${n} ${n === 1 ? "partida" : "partidas"}, ${e ? `${e} ${e === 1 ? "empate" : "empates"}` : "nenhum empate"}` : "";
+  const n = r.jogos.filter(j => !j.folga).reduce((s, j) => s + j.partidas.length - (j.wo ? 1 : 0), 0), wo = r.jogos.filter(j => j.wo).length, e = empatesDe(r).reduce((s, x) => s + x.quantos, 0);
+  return n || wo ? `${n} ${n === 1 ? "partida" : "partidas"}, ${wo ? `${wo} W.O., ` : ""}${e ? `${e} ${e === 1 ? "empate" : "empates"}` : "nenhum empate"}` : "";
 }
 
 // Soma vitórias, empates e derrotas de cada jogador. Folga não conta.
+// No W.O., quem veio ganha a vitória e quem faltou leva a derrota.
 function estatisticas(torneios, servem = () => true) {
   const m = new Map(), pegar = nome => { const k = simplificar(nome); if (!m.has(k)) m.set(k, { v: 0, e: 0, d: 0, torneios: 0, titulos: "", contra: new Map() }); return m.get(k); };
   let partidas = 0;
