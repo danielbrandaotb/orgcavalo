@@ -1,6 +1,6 @@
 /* ============================================================
    dados/torneios.js  —  TORNEIOS, DATAS E PÓDIOS
-   Última alteração: 24/12/2026 às 15:34
+   Última alteração: 26/12/2026 às 15:59
    ============================================================ */
 
 const TORNEIOS = [
@@ -15,8 +15,9 @@ const TORNEIOS = [
     link: "",
     arte: "2a-edicao-torneio-oc-rapid-10-5-double-elimination.webp",
     podio: ["", "", ""],
-    contaNoRanking: true,
+    melhorPartida: "",
     rodadas: 0,
+    avancam: 4,
     idaEVolta: false,
     encerrado: false,
     jogadores: [
@@ -28,15 +29,16 @@ const TORNEIOS = [
       "Lenilson Torres",
       "Tiago Mota"
     ],
+    ausentes: ["Ivan Pires", "Tiago Mota"],
     jogos: [
-      { n: 1, fase: "Abertura I", a: "P4", b: "P5", brancas: "a", resultados: [] },
-      { n: 2, fase: "Abertura II", a: "P2", b: "P7", brancas: "a", resultados: [] },
-      { n: 3, fase: "Abertura III", a: "P3", b: "P6", brancas: "a", resultados: [] },
-      { n: 4, fase: "Semifinal I", a: "P1", b: "VJ1", brancas: "a", resultados: [] },
-      { n: 5, fase: "Semifinal II", a: "VJ2", b: "VJ3", brancas: "", resultados: [] },
-      { n: 6, fase: "Repescagem", a: "DJ2", b: "DJ3", brancas: "", resultados: [] },
+      { n: 1, fase: "Abertura I", a: "P4", b: "P5", brancas: "a", resultados: ["1-0"] },
+      { n: 2, fase: "Abertura II", a: "P2", b: "P7", brancas: "a", resultados: ["1-0 WO"] },
+      { n: 3, fase: "Abertura III", a: "P3", b: "P6", brancas: "a", resultados: ["0-1 WO"] },
+      { n: 4, fase: "Semifinal I", a: "P1", b: "VJ1", brancas: "a", resultados: ["1/2", "0-1"] },
+      { n: 5, fase: "Semifinal II", a: "VJ2", b: "VJ3", brancas: "", resultados: ["1-0"] },
+      { n: 6, fase: "Repescagem", a: "DJ2", b: "DJ3", brancas: "", resultados: ["WO"] },
       { n: 7, fase: "Sobrevivência I", a: "DJ1", b: "VJ6", brancas: "", resultados: [] },
-      { n: 8, fase: "Sobrevivência II", a: "DJ4", b: "DJ5", brancas: "", resultados: [] },
+      { n: 8, fase: "Sobrevivência II", a: "DJ4", b: "DJ5", brancas: "", resultados: ["1-0"] },
       { n: 9, fase: "Sobrevivência III", a: "VJ7", b: "VJ8", brancas: "", resultados: [] },
       { n: 10, fase: "Final Superior", a: "VJ4", b: "VJ5", brancas: "", resultados: [] },
       { n: 11, fase: "Final Inferior / 3º lugar", a: "DJ10", b: "VJ9", brancas: "", resultados: [] },
@@ -54,11 +56,13 @@ const TORNEIOS = [
     link: "",
     arte: "1a-edicao-double-elimination.webp",
     podio: ["Daniel Brandão", "Tiago Mota", "Paulo Pinheiro"],
-    contaNoRanking: false,
+    melhorPartida: "",
     rodadas: 0,
+    avancam: 4,
     idaEVolta: false,
     encerrado: false,
     jogadores: ["Daniel Brandão", "Ivan Pires", "Tiago Mota", "Paulo Pinheiro", "Lenilson Torres"],
+    ausentes: [],
     jogos: [
       { n: 1, fase: "Abertura I", a: "P2", b: "P5", brancas: "a", resultados: ["1-0"] },
       { n: 2, fase: "Abertura II", a: "P3", b: "P4", brancas: "a", resultados: ["1-0"] },
