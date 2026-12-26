@@ -1,6 +1,6 @@
 /* ============================================================
    dados/torneios.js  —  TORNEIOS, DATAS E PÓDIOS
-   Última alteração: 26/12/2026 às 16:37
+   Última alteração: 26/12/2026 às 16:58
    ============================================================ */
 
 const TORNEIOS = [
@@ -10,11 +10,11 @@ const TORNEIOS = [
     formato: "OCDE",
     ritmo: "10+5",
     inicio: "26/12/2026 15:00",
-    fim: "",
+    fim: "26/12/2026 16:57",
     descricao: "Dupla eliminação com 7 jogadores. Quem empata joga a revanche.",
     link: "",
     arte: "2a-edicao-torneio-oc-rapid-10-5-double-elimination.webp",
-    podio: ["", "", ""],
+    podio: ["Chender Guimarães", "Daniel Brandão", "Caio Coutinho"],
     melhorPartida: "",
     rodadas: 0,
     avancam: 4,
@@ -42,7 +42,7 @@ const TORNEIOS = [
       { n: 9, fase: "Sobrevivência III", a: "VJ7", b: "VJ8", brancas: "", resultados: ["0-1"] },
       { n: 10, fase: "Final Superior", a: "VJ4", b: "VJ5", brancas: "", resultados: ["0-1"] },
       { n: 11, fase: "Final Inferior / 3º lugar", a: "DJ10", b: "VJ9", brancas: "", resultados: ["0-1"] },
-      { n: 12, fase: "Grande Final", a: "VJ10", b: "VJ11", brancas: "", resultados: [] }
+      { n: 12, fase: "Grande Final", a: "VJ10", b: "VJ11", brancas: "", resultados: ["0-1"] }
     ]
   },
   {
