@@ -1,11 +1,11 @@
 /* ============================================================
    dados/ranking.js  —  TABELA DO RANKING
-   Última alteração: 26/12/2026 às 16:31
+   Última alteração: 26/12/2026 às 16:37
    ============================================================ */
 
 // celulas: o que o site mostra. envios: resultados de cada torneio. jogadores: ajustes feitos à mão.
 const RANKING_TABELA = {
-  atualizadoEm: "26/12/2026 às 16:31",
+  atualizadoEm: "26/12/2026 às 16:37",
   formatos: ["", "", "", "", "", "", "", "", "", "%"],
   celulas: [
     ["Posição", "Jogador", "Títulos", "Pontos", "Vitórias", "Empates", "Derrotas", "Torneios", "Partidas", "Aproveitamento"],

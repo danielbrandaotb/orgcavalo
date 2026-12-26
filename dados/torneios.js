@@ -1,6 +1,6 @@
 /* ============================================================
    dados/torneios.js  —  TORNEIOS, DATAS E PÓDIOS
-   Última alteração: 26/12/2026 às 16:31
+   Última alteração: 26/12/2026 às 16:37
    ============================================================ */
 
 const TORNEIOS = [
@@ -41,7 +41,7 @@ const TORNEIOS = [
       { n: 8, fase: "Sobrevivência II", a: "DJ4", b: "DJ5", brancas: "", resultados: ["1-0"] },
       { n: 9, fase: "Sobrevivência III", a: "VJ7", b: "VJ8", brancas: "", resultados: ["0-1"] },
       { n: 10, fase: "Final Superior", a: "VJ4", b: "VJ5", brancas: "", resultados: ["0-1"] },
-      { n: 11, fase: "Final Inferior / 3º lugar", a: "DJ10", b: "VJ9", brancas: "", resultados: [] },
+      { n: 11, fase: "Final Inferior / 3º lugar", a: "DJ10", b: "VJ9", brancas: "", resultados: ["0-1"] },
       { n: 12, fase: "Grande Final", a: "VJ10", b: "VJ11", brancas: "", resultados: [] }
     ]
   },
