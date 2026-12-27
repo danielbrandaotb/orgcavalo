@@ -10,7 +10,7 @@ const MEMBROS = [
     cargo: "Founder",
     desde: "03/09/2026",
     pioneiro: true,
-    foto: ""
+    foto: "daniel-brandao.webp"
   },
   {
     nome: "Lenilson Torres",
