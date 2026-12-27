@@ -1,6 +1,6 @@
 /* ============================================================
    js/xadrez.js  —  LÊ UMA PARTIDA (PGN) E DESENHA AS PEÇAS
-   Atualizado em 25/12/2026 às 20:18
+   Atualizado em 26/12/2026 às 21:37
    Entende a notação do Chess.com e do Lichess: roque, promoção,
    captura en passant, xeque, comentários e variantes.
    ============================================================ */
@@ -61,11 +61,13 @@ function perdaDoLance(antes, depois, i) {
   const a = antes ? chanceBrancas(antes) : 53, b = chanceBrancas(depois);
   return i % 2 ? b - a : a - b;
 }
+// O nome do lance pelo tanto que ele piorou a posição.
+const seloDaPerda = perda => perda >= 20 ? "capivarada" : perda >= 10 ? "erro" : perda >= 5 ? "imprecisao" : perda >= 2 ? "bom" : "otimo";
 // Quanto o lance piorou a posição de quem jogou: "", "?!", "?" ou "??".
 function marcaDoLance(antes, depois, i) {
   if (!depois) return "";
   const perda = perdaDoLance(antes, depois, i);
-  return perda >= 30 ? "??" : perda >= 20 ? "?" : perda >= 10 ? "?!" : "";
+  return { capivarada: "??", erro: "?", imprecisao: "?!" }[seloDaPerda(perda)] || "";
 }
 const textoAvaliacao = a => a.mate !== null ? `mate em ${Math.abs(a.mate)}` : (a.valor > 0 ? "+" : a.valor < 0 ? "−" : "") + Math.abs(a.valor).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -183,6 +185,8 @@ function selosDoPgn(pgn) {
     const deLa = seloChesscom((texto.match(/\[%c_effect[^\]]*\]/g) || []).join(" ")) || SINAIS[sinal];
     if (mao) return SELOS[mao] ? { id: mao, origem: "mao" } : null;
     if (deLa) return { id: deLa, origem: "chesscom" };
+    // Estes saem da conta de agora, mesmo em análise antiga guardada no PGN.
+    if (["otimo", "bom", "imprecisao", "erro", "capivarada"].includes(auto) && notas[i]) return { id: seloDaPerda(perdaDoLance(notas[i - 1], notas[i], i)), origem: "auto" };
     const id = SELOS[auto] ? auto : { "?!": "imprecisao", "?": "erro", "??": "capivarada" }[marcaDoLance(notas[i - 1], notas[i], i)];
     return id ? { id, origem: "auto" } : null;
   });
