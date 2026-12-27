@@ -1,6 +1,6 @@
 /* ============================================================
    dados/membros.js  —  ELENCO DO CLUBE
-   Última alteração: 23/12/2026 às 09:32
+   Última alteração: 27/12/2026 às 09:14
    ============================================================ */
 
 const MEMBROS = [
@@ -10,7 +10,7 @@ const MEMBROS = [
     cargo: "Founder",
     desde: "03/09/2026",
     pioneiro: true,
-    foto: "daniel-brandao.webp"
+    foto: ""
   },
   {
     nome: "Lenilson Torres",
