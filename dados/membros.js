@@ -1,6 +1,6 @@
 /* ============================================================
    dados/membros.js  —  ELENCO DO CLUBE
-   Última alteração: 27/12/2026 às 09:14
+   Última alteração: 28/12/2026 às 14:27
    ============================================================ */
 
 const MEMBROS = [
@@ -67,5 +67,13 @@ const MEMBROS = [
     desde: "19/12/2026",
     pioneiro: false,
     foto: "alex-guarita.webp"
+  },
+  {
+    nome: "João Felipe Rossi",
+    usuario: "naoeojaoo",
+    cargo: "",
+    desde: "28/12/2026",
+    pioneiro: false,
+    foto: "joao-felipe-rossi.webp"
   }
 ];
