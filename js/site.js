@@ -1,6 +1,6 @@
 /* ============================================================
    js/site.js  —  LIGA O SITE (último arquivo a rodar)
-   Atualizado em 24/12/2026 às 15:27
+   Atualizado em 27/12/2026 às 21:04
    Controla as abas, os links e o aviso, e chama os outros
    arquivos na ordem certa.
    ============================================================ */
@@ -35,13 +35,13 @@ function aplicarAjustes() {
   document.getElementById("rodape-data").textContent = "Atualizado em " + CONFIG.atualizadoEm;
 }
 
-// Recado no topo. Some depois da data ou quando o visitante fecha.
+// Recado no topo. Pode ter data para aparecer. Some depois da data ou quando o visitante fecha.
 function mostrarAviso() {
-  const { texto, link, ate } = CONFIG.aviso || {}, caixa = document.getElementById("aviso");
-  const fim = lerData(ate);
+  const { texto, link, desde, ate } = CONFIG.aviso || {}, caixa = document.getElementById("aviso");
+  const comeco = lerData(desde), fim = lerData(ate);
   let fechado = "";
   try { fechado = localStorage.getItem("orgcavalo-aviso"); } catch { /* segue sem lembrar */ }
-  if (!texto || fechado === texto || (fim && Date.now() > fim.getTime() + (/\d:\d/.test(ate) ? 0 : 86400000))) return;
+  if (!texto || fechado === texto || (comeco && Date.now() < comeco.getTime()) || (fim && Date.now() > fim.getTime() + (/\d:\d/.test(ate) ? 0 : 86400000))) return;
   caixa.replaceChildren(criar("p", {}, texto + " ", linkExterno(link, "", "Saiba mais") || ""),
     criar("button", { type: "button", "aria-label": "Fechar aviso", aoClicar: () => {
       caixa.hidden = true;

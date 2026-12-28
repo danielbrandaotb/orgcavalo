@@ -1,11 +1,11 @@
 /* ============================================================
    js/mostrar-partida.js  —  PARTIDA EM DESTAQUE (Início)
-   Atualizado em 25/12/2026 às 20:18
+   Atualizado em 27/12/2026 às 21:04
    Lê dados/partidas.js e monta um tabuleiro para rever a partida
    lance a lance. A primeira da lista abre primeiro.
    ============================================================ */
 
-const REVISAO = { quadros: [], atual: 0, virado: false, notas: [], selos: [], empate: false, mostrar: true };
+const REVISAO = { quadros: [], atual: 0, virado: false, notas: [], selos: [], comentarios: [], empate: false, mostrar: true };
 try { REVISAO.mostrar = localStorage.getItem("orgcavalo-avaliacao") !== "nao"; } catch { /* sem armazenamento */ }
 
 // Avaliações e selos já salvos no PGN. Nenhum motor roda aqui: só lê e desenha.
@@ -32,6 +32,8 @@ function abrirPartida(indice) {
   REVISAO.quadros = quadros;
   REVISAO.notas = avaliacoesDoPgn(p.pgn).slice(0, quadros.length - 1);
   REVISAO.selos = selosDoPgn(p.pgn).slice(0, quadros.length - 1);
+  // Comentários escritos para um lance, sem as marcas do computador.
+  REVISAO.comentarios = comentariosDoPgn(p.pgn).map(c => c.texto.replace(/[{}]/g, " ").replace(/\[%[^\]]*\]/g, "").replace(/Melhor: \S+\./g, "").replace(/\s+/g, " ").trim());
   REVISAO.empate = /(1\/2-1\/2)\s*$/.test(p.pgn || "");
   REVISAO.atual = Math.min(Number(p.abrirNoLance) || 0, quadros.length - 1);
   REVISAO.virado = false;
@@ -51,6 +53,14 @@ function abrirPartida(indice) {
   mostrarResumo(p);
   document.querySelectorAll("#partida-escolha button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === indice)));
   irPara(REVISAO.atual);
+}
+
+// O que foi escrito sobre o lance atual. Sem comentário, nada aparece.
+function mostrarComentario() {
+  let lugar = document.getElementById("partida-comentario");
+  if (!lugar) { lugar = criar("p", { id: "partida-comentario", classe: "comentario", "aria-live": "polite" }); (document.getElementById("partida-avaliacao") || document.getElementById("partida-tabuleiro")).after(lugar); }
+  const texto = REVISAO.atual ? REVISAO.comentarios[REVISAO.atual - 1] : "";
+  lugar.textContent = texto || ""; lugar.hidden = !texto;
 }
 
 // Embaixo dos lances: quantos selos cada jogador fez.
@@ -90,6 +100,7 @@ function irPara(n) {
     if (ativo) { const lista = b.closest("ol"); lista.scrollTop = b.offsetTop - lista.clientHeight / 2; }
   });
   mostrarAvaliacao();
+  mostrarComentario();
   document.getElementById("partida-voltar").disabled = document.getElementById("partida-inicio").disabled = REVISAO.atual === 0;
   document.getElementById("partida-avancar").disabled = document.getElementById("partida-fim").disabled = REVISAO.atual === total;
 }
