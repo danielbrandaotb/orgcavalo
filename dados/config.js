@@ -1,6 +1,6 @@
 /* ============================================================
    dados/config.js  —  AJUSTES GERAIS DO SITE
-   Última alteração: 30/12/2026 às 12:25
+   Última alteração: 30/12/2026 às 13:01
    ============================================================ */
 
 const CONFIG = {
@@ -19,7 +19,7 @@ const CONFIG = {
   },
 
   // Link público do formulário no Baserow. Só serve para enviar, não para ler.
-  formulario: "",
+  formulario: "https://baserow.io/form/M50LfyTzstnwSgkPQoeYmj2SfAgUciRRRpjYghGQJ7A",
 
   // Tema de quem abre o site pela primeira vez: "escuro" ou "claro".
   temaPadrao: "escuro",
