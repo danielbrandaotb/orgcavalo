@@ -1,6 +1,6 @@
 /* ============================================================
    dados/config.js  —  AJUSTES GERAIS DO SITE
-   Última alteração: 30/12/2026 às 13:01
+   Última alteração: 30/12/2026 às 13:31
    ============================================================ */
 
 const CONFIG = {
@@ -13,7 +13,7 @@ const CONFIG = {
   // Botões do site. Vazio esconde o botão.
   links: {
     whatsapp: "https://chat.whatsapp.com/IESfMXonDgUJOByGdr8qGh",
-    discord: "https://discord.com/invite/PKr8jJ3RdE",
+    discord: "https://discord.com/invite/G7MAmRv5f",
     instagram: "https://www.instagram.com/organizacaocavalo",
     chesscom: "https://www.chess.com/club/organizacao-cavalo"
   },
