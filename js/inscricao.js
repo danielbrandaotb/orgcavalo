@@ -1,6 +1,6 @@
 /* ============================================================
    js/inscricao.js  —  PEDIDO DE ENTRADA E CHECK-IN
-   Atualizado em 30/12/2026 às 12:30
+   Atualizado em 30/12/2026 às 14:05
    Os formulários são do próprio site. O que a pessoa escreve vai para
    uma tabela no Baserow, pelo endereço público que está em
    dados/config.js ("formulario"). Com esse endereço só dá para enviar:
@@ -106,6 +106,7 @@ function botaoPresenca(t) {
   return criar("button", { type: "button", classe: "botao destaque-botao", aoClicar: () => abrirPresenca(t, momento) }, momento === "checkin" ? "Fazer check-in" : "Quero jogar");
 }
 function abrirPresenca(t, momento) {
+  devolverTabuleiro();
   const j = document.getElementById("area-membro"), eu = EU.membro, checkin = momento === "checkin";
   const nome = entradaForm("pre-nome", { autocomplete: "name", readonly: Boolean(eu) }), nick = entradaForm("pre-nick", { autocapitalize: "none", autocomplete: "off", readonly: Boolean(eu), maxlength: 30 }), id = eu && entradaForm("pre-id", { readonly: true });
   if (eu) { nome.value = eu.nome; nick.value = eu.usuario; id.value = eu.id_publico; }

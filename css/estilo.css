@@ -1,6 +1,6 @@
 /* ============================================================
    css/estilo.css  —  APARÊNCIA DO SITE
-   Atualizado em 30/12/2026 às 12:30
+   Atualizado em 30/12/2026 às 14:40
    ÍNDICE
      1. Temas e cores        6. Partida em destaque
      2. Fonte e base         7. Membros, aro e perfil
@@ -74,7 +74,8 @@ dd { margin: 0; }
 .marca { display: flex; align-items: center; gap: 12px; margin-right: auto; text-decoration: none; font-weight: 700; font-stretch: 125%; letter-spacing: -0.01em; white-space: nowrap; }
 [data-tema="claro"] .marca img, [data-tema="claro"] .rodape img { filter: invert(1); }   /* cavalo preto no tema claro */
 #menu { display: flex; align-self: stretch; gap: 4px; }
-#menu a { position: relative; display: flex; align-items: center; padding: 0 14px; text-decoration: none; font-weight: 500; color: var(--apoio); }
+#menu a, #menu button { position: relative; display: flex; align-items: center; padding: 0 14px; text-decoration: none; font-weight: 500; color: var(--apoio); }
+#menu .menu-estreito { display: none; }
 #menu a:hover, #menu a[aria-current] { color: var(--texto); }
 #menu a[aria-current]::after { content: ""; position: absolute; inset: auto 14px -1px; height: 4px; background: var(--destaque); }
 .botao-tema { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
@@ -422,7 +423,7 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
 .destaque-botao:hover { background: var(--texto); border-color: var(--texto); color: var(--fundo); }
 
 #area-membro h2 { margin: 0 40px 8px 0; }
-#area-membro:has(.card-digital) { width: min(760px, calc(100vw - 24px)); }
+#area-membro:has(.abas-area) { width: min(760px, calc(100vw - 24px)); }
 .card-digital { margin: 16px 0 12px; aspect-ratio: 1600 / 1010; background: var(--suave); }
 .card-digital canvas { display: block; width: 100%; height: auto; border: 1px solid var(--linha); }
 .opcoes-card { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 16px; }
@@ -448,6 +449,80 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
 .historico-duelo li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; align-items: center; border-top: 1px solid var(--linha); }
 .historico-duelo span { color: var(--apoio); }
 
+/* ===== 9D. TREINAR, MURAL, CLUBE E HALL ===== */
+.sem-internet { padding: 8px var(--margem); background: var(--casa); font-weight: 600; }
+.app .so-site { display: none; }
+/* No aplicativo, quem já entrou não precisa da apresentação do clube */
+.app.membro-dentro .abertura, .app.membro-dentro .apresenta { display: none; }
+.botao.menor { min-height: 40px; padding: 0 16px; font-size: 0.9375rem; }
+.acoes-perfil { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 10px; }
+.mural { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 40px 72px; }
+.recados li { padding: 12px 0; border-top: 1px solid var(--linha); font-size: 1.125rem; }
+.previa-desafio { display: flex; align-items: center; gap: 24px; }
+.tabuleiro-partida.mini { flex: none; width: 176px; }
+.previa-desafio .botao { margin-top: 16px; }
+.placar-treino { grid-template-columns: repeat(4, 1fr); }
+.modos { margin-top: 32px; border-bottom: 1px solid var(--linha); }
+.modos li { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; border-top: 1px solid var(--linha); }
+.modos .botao { flex: none; }
+#treino textarea { width: 100%; padding: 12px; background: transparent; color: var(--texto); font: inherit; font-size: 0.875rem; border: 2px solid var(--borda); border-radius: 4px; overflow-wrap: anywhere; }
+.exercicio { margin-top: 12px; }
+.exercicio h2 { margin: 0 0 8px; }
+.exercicio h2:focus { outline: none; }
+.jogavel .casa { padding: 0; }
+.jogavel .casa:focus-visible { outline-offset: -4px; z-index: 1; }
+.jogavel .casa.pega { box-shadow: inset 0 0 0 5px var(--destaque); }
+.jogavel .casa.pode::after { content: ""; position: absolute; width: 30%; aspect-ratio: 1; border-radius: 50%; background: rgb(0 0 0 / .45); box-shadow: 0 0 0 2px rgb(255 255 255 / .35); }
+.jogavel .casa.dica-de, .jogavel .casa.dica-para { box-shadow: inset 0 0 0 5px #2f80ed; }
+.vez { font-weight: 600; font-size: 1.125rem; }
+.vez .cor-peca, #mural .cor-peca { display: inline-block; vertical-align: -1px; }
+.recado-treino { min-height: 1.6em; margin: 16px 0; font-size: 1.125rem; font-weight: 700; }
+.recado-treino.bom { color: var(--vitoria); } .recado-treino.ruim { color: var(--derrota); }
+.promove { width: 48px; height: 48px; margin: 0 4px; background: #b9b08c; border-radius: 4px; vertical-align: middle; } .promove .peca { margin: auto; }
+.explicacao { padding: 14px 18px; background: var(--suave); border-left: 6px solid var(--destaque); }
+.atalhos-clube { margin-top: 24px; border-bottom: 1px solid var(--linha); }
+.atalhos-clube a { display: block; padding: 16px 0; border-top: 1px solid var(--linha); text-decoration: none; }
+.atalhos-clube b { display: block; font-size: 1.1875rem; font-stretch: 112%; }
+.atalhos-clube span { color: var(--apoio); }
+[data-instalar] { margin-top: 24px; } .rodape [data-instalar] { margin: 0; }
+.passos-instalar { list-style: decimal; padding-left: 24px; margin-top: 16px; } .passos-instalar li { padding: 6px 0; }
+.campeoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 32px 48px; margin-top: 40px; }
+.campeoes > li { display: flex; align-items: center; gap: 20px; }
+.campeoes .insignia { width: 128px; height: 128px; flex: none; }
+.rosto { display: flex; align-items: center; gap: 16px; text-align: left; } .rosto strong, .rosto small { display: block; } .rosto small, .lista-hall small { color: var(--apoio); font-size: 0.9375rem; }
+.rosto:hover strong { text-decoration: underline; text-decoration-color: var(--destaque); text-underline-offset: 5px; }
+.campeoes .rosto strong { font-size: 1.375rem; line-height: 1.2; font-weight: 800; font-stretch: 118%; } .campeoes .foto { display: none; }
+.lista-hall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px 32px; }
+.lista-hall li { display: flex; align-items: center; gap: 16px; } .lista-hall .insignia.media { width: 88px; height: 88px; flex: none; } .lista-hall strong, .lista-hall small { display: block; }
+.lista-hall .medalhas-hall { font-size: 1.5rem; }
+.recordes-hall { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 48px; }
+.recordes-hall div { padding: 16px 0; border-top: 1px solid var(--linha); } .recordes-hall dt { color: var(--apoio); }
+.recordes-hall b { display: block; font-size: 1.75rem; line-height: 1.2; font-weight: 800; font-stretch: 118%; } .recordes-hall span { color: var(--apoio); }
+
+/* Área do membro */
+.abas-area { display: flex; gap: 4px; margin: 16px 0 20px; border-bottom: 1px solid var(--linha); overflow-x: auto; }
+.abas-area button { flex: none; min-height: 44px; padding: 0 14px; font-weight: 600; color: var(--apoio); border-bottom: 4px solid transparent; }
+.abas-area button:hover { color: var(--texto); }
+.abas-area button[aria-pressed="true"] { color: var(--texto); border-color: var(--destaque); }
+.conteudo-area { min-height: 300px; }
+.conteudo-area > h3:not(:first-child) { margin-top: 32px; }
+.conteudo-area > h3 { margin-bottom: 12px; }
+.conteudo-area .dados-perfil { margin-top: 0; }
+.proximo-jogo { display: flex; align-items: center; gap: 20px; padding: 16px; background: var(--suave); border-left: 6px solid var(--destaque); }
+.proximo-jogo + .proximo-jogo { margin-top: 12px; }
+.proximo-jogo strong { font-size: 1.25rem; }
+.proximo-jogo .cor-peca { display: inline-block; vertical-align: -1px; }
+.metas li { padding: 10px 0; border-top: 1px solid var(--linha); }
+.lista-area li { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 6px 0; border-top: 1px solid var(--linha); }
+.lista-area .contra { flex: 1; min-width: 0; }
+.lista-area .contra > * { display: block; }
+.lista-area small { color: var(--apoio); font-size: 0.9375rem; }
+.lista-area .resultado { width: 76px; font-weight: 700; }
+.fim-area { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--linha); gap: 24px; }
+#area-membro #secao-partida { padding: 0; }
+#area-membro #secao-partida > h2, #area-membro #partida-escolha { display: none; }
+#area-membro .partida { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; margin-top: 12px; }
+
 /* ===== 10. CELULAR ===== */
 @media (max-width: 1040px) {
   .torneio.destaque { grid-template-columns: 180px 1fr; }
@@ -460,7 +535,8 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
   .marca img { width: 40px; height: 40px; }
   /* O menu vira uma barra fixa embaixo, ao alcance do polegar */
   #menu { position: fixed; inset: auto 0 0; z-index: 20; height: calc(60px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--fundo); border-top: 1px solid var(--linha); gap: 0; }
-  #menu a { flex: 1; justify-content: center; padding: 0 4px; font-size: 0.9375rem; }
+  #menu a, #menu button { flex: 1; justify-content: center; padding: 0 4px; font-size: 0.9375rem; }
+  #menu .menu-largo { display: none; } #menu .menu-estreito { display: flex; }
   #menu a[aria-current]::after { inset: -1px 14px auto; }
   .rodape { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   .rodape p:last-child { margin: 0; }
@@ -518,6 +594,19 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
   .placar-duelo { padding-top: 22px; }
   .placar-duelo span { font-size: 0.9375rem; max-width: 14ch; }
   #inscricao { scroll-margin-top: 64px; }
+}
+@media (max-width: 800px) {
+  #area-membro .partida { grid-template-columns: minmax(0, 1fr); }
+  #area-membro .partida > div:first-child { margin-inline: 0; }
+  #area-membro .controles, #area-membro .avaliacao p { padding-inline: 0; }
+  .placar-treino { grid-template-columns: 1fr 1fr; }
+  .modos li { align-items: flex-start; flex-direction: column; gap: 10px; }
+  #aba-treinar:has(.exercicio) .cabeca { display: none; } #aba-treinar:has(.exercicio) { padding-top: 12px; }   /* o tabuleiro cabe inteiro na tela */
+  .exercicio > .tabuleiro-partida { margin-inline: calc(var(--margem) * -1); }
+  .campeoes .insignia { width: 96px; height: 96px; } .tabuleiro-partida.mini { width: 132px; }
+  .abas-area button { flex: 1 1 auto; padding: 0 4px; font-size: 0.9375rem; }
+  .proximo-jogo { gap: 14px; padding: 14px; } .proximo-jogo .foto.grande { width: 64px; height: 64px; --aro: 4px; }
+  .lista-area li { gap: 10px; } .lista-area .resultado { width: 72px; }
 }
 @media (max-width: 430px) { .marca { gap: 8px; font-size: 0.9375rem; font-stretch: 100%; } .marca img { width: 34px; height: 34px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

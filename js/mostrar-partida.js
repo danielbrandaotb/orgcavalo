@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-partida.js  —  PARTIDA EM DESTAQUE (Início)
-   Atualizado em 27/12/2026 às 21:04
+   Atualizado em 30/12/2026 às 14:05
    Lê dados/partidas.js e monta um tabuleiro para rever a partida
    lance a lance. A primeira da lista abre primeiro.
    ============================================================ */
@@ -25,7 +25,8 @@ function mostrarAvaliacao() {
 }
 
 function abrirPartida(indice) {
-  const p = LISTA_PARTIDAS[indice];
+  // Aceita a posição na lista ou uma partida avulsa, da área do membro.
+  const p = typeof indice === "object" ? indice : LISTA_PARTIDAS[indice];
   let quadros;
   try { quadros = montarPartida(p.pgn); }
   catch (erro) { console.warn(p.titulo + ":", erro.message); quadros = [{ casas: posicaoInicial(), lance: "", de: -1, para: -1 }]; }
@@ -107,7 +108,6 @@ function irPara(n) {
 
 function prepararPartida() {
   const secao = document.getElementById("secao-partida");
-  if (!LISTA_PARTIDAS.length) { secao.hidden = true; return; }
   if (LISTA_PARTIDAS.length > 1) preencher("partida-escolha", LISTA_PARTIDAS.map((p, i) => criar("button", { type: "button", aoClicar: () => abrirPartida(i) }, p.titulo)));
   const botoes = { inicio: () => 0, voltar: () => REVISAO.atual - 1, avancar: () => REVISAO.atual + 1, fim: () => Infinity };
   for (const [nome, destino] of Object.entries(botoes)) document.getElementById("partida-" + nome).addEventListener("click", () => irPara(destino()));
@@ -116,5 +116,5 @@ function prepararPartida() {
     if (e.key === "ArrowRight") irPara(REVISAO.atual + 1);
     if (e.key === "ArrowLeft") irPara(REVISAO.atual - 1);
   });
-  abrirPartida(0);
+  if (LISTA_PARTIDAS.length) abrirPartida(0); else secao.hidden = true;
 }

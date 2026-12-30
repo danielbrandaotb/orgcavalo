@@ -10,6 +10,11 @@
   <link rel="icon" type="image/svg+xml" href="img/logo/favicon.svg">
   <link rel="alternate icon" type="image/png" href="img/logo/favicon-96.png">
   <link rel="apple-touch-icon" href="img/logo/icone-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Org. Cavalo">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
   <!-- Cartão que aparece ao compartilhar o link -->
   <meta property="og:type" content="website">
@@ -41,9 +46,13 @@
   <!-- No celular este menu desce para o rodapé da tela -->
   <nav id="menu" aria-label="Principal">
     <a href="#inicio">Início</a>
-    <a href="#membros">Membros</a>
-    <a href="#ranking">Ranking</a>
+    <a href="#membros" class="menu-largo">Membros</a>
+    <a href="#ranking" class="menu-largo">Ranking</a>
+    <a href="#treinar" class="menu-estreito">Treinar</a>
     <a href="#torneios">Torneios</a>
+    <a href="#treinar" class="menu-largo">Treinar</a>
+    <a href="#clube" class="menu-estreito">Clube</a>
+    <button type="button" id="menu-eu" class="menu-estreito">Eu</button>
   </nav>
   <button type="button" class="botao-entrar" id="botao-entrar">Entrar com ID-OC</button>
   <button type="button" class="botao-tema" aria-label="Mudar o tema">
@@ -51,6 +60,8 @@
     <svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.500z"/></svg>
   </button>
 </header>
+
+<p id="sem-internet" class="sem-internet" role="status" hidden>Sem internet. Você está vendo a última cópia guardada.</p>
 
 <main id="conteudo" tabindex="-1">
   <noscript><p class="vazio largura">Ative o JavaScript do navegador para ver torneios, membros e ranking.</p></noscript>
@@ -86,6 +97,9 @@
       <div id="inicio-torneio"></div>
     </div></div>
 
+    <!-- Próximo jogo de quem entrou, recados e desafio da semana -->
+    <div class="faixa suave" id="secao-mural" hidden><div class="largura mural" id="mural"></div></div>
+
     <div class="largura bloco" id="secao-partida" data-secao="partida">
       <h2 data-texto="titulo-partida">Partida em destaque</h2>
       <div id="partida-escolha" class="escolha"></div>
@@ -117,11 +131,12 @@
       <div>
         <h2>Último campeão</h2>
         <div id="ultimo-campeao" class="campeao"></div>
-        <a class="seguir" href="#torneios">Ver todos os torneios</a>
+        <a class="seguir" href="#torneios">Ver todos os torneios</a><br>
+        <a class="seguir so-site" href="#hall">Hall da Fama</a>
       </div>
     </div>
 
-    <div class="faixa suave"><div class="largura historia">
+    <div class="faixa suave apresenta"><div class="largura historia">
       <h2 data-texto="titulo-historia">O que é a Organização Cavalo?</h2>
       <div>
         <p data-texto="historia-1">Fundado por Daniel Brandão em Parnaíba (PI) em 2026, somos um clube virtual de xadrez criado para quem cansou da solidão das filas online. Aqui não existe mestre dando aula formal nem cobrança excessiva: é um espaço feito para amigos e enxadristas de todos os níveis — de iniciantes dando os primeiros passos a jogadores avançados — com um único objetivo: jogar, aprender e evoluir juntos.</p>
@@ -129,7 +144,7 @@
       </div>
     </div></div>
 
-    <div class="largura bloco">
+    <div class="largura bloco apresenta">
       <h2 data-texto="titulo-entrar">Como entrar no clube</h2>
       <ol class="caminho">
         <li>
@@ -156,7 +171,7 @@
     </div>
 
     <!-- O formulário é desenhado por js/inscricao.js -->
-    <div class="faixa suave" id="inscricao"><div class="largura pedido">
+    <div class="faixa suave apresenta" id="inscricao"><div class="largura pedido">
       <h2 data-texto="titulo-formulario">Peça a sua entrada</h2>
       <div id="formulario-entrada"><noscript>Ative o JavaScript do navegador para abrir o formulário.</noscript></div>
     </div></div>
@@ -212,6 +227,39 @@
     <dl class="regras" id="regras-ranking"></dl>
   </section>
 
+  <!-- ===================== TREINAR ===================== -->
+  <section class="aba largura" id="aba-treinar" hidden>
+    <div class="cabeca">
+      <h1>Treinar</h1>
+      <p data-texto="treinar-texto">Aprenda com os erros das suas partidas e com exercícios no seu nível.</p>
+    </div>
+    <div id="treino"></div>
+  </section>
+
+  <!-- ===================== CLUBE (menu do celular) ===================== -->
+  <section class="aba largura" id="aba-clube" hidden>
+    <div class="cabeca"><h1>Clube</h1></div>
+    <ul class="atalhos-clube">
+      <li><a href="#ranking"><b>Ranking</b><span>Classificação e comparador de rivais</span></a></li>
+      <li><a href="#membros"><b>Membros</b><span>Perfis, campanhas e insígnias</span></a></li>
+      <li class="so-site"><a href="#hall"><b>Hall da Fama</b><span>Campeões, títulos e recordes</span></a></li>
+      <li><a data-link="whatsapp" target="_blank" rel="noopener noreferrer"><b>Grupo do WhatsApp</b><span>Datas e resenha</span></a></li>
+      <li><a data-link="discord" target="_blank" rel="noopener noreferrer"><b>Discord</b><span>Conversa e análise em grupo</span></a></li>
+      <li><a data-link="chesscom" target="_blank" rel="noopener noreferrer"><b>Clube no Chess.com</b><span>Onde as partidas acontecem</span></a></li>
+      <li><a data-link="instagram" target="_blank" rel="noopener noreferrer"><b>Instagram</b><span>Fotos e pódios</span></a></li>
+    </ul>
+    <div data-instalar></div>
+  </section>
+
+  <!-- ===================== HALL DA FAMA ===================== -->
+  <section class="aba largura" id="aba-hall" hidden>
+    <div class="cabeca">
+      <h1>Hall da Fama</h1>
+      <p data-texto="hall-texto">Quem fez história no clube.</p>
+    </div>
+    <div id="hall"></div>
+  </section>
+
   <!-- ===================== PÁGINA DE UM TORNEIO ===================== -->
   <section class="aba" id="aba-torneio" hidden></section>
 
@@ -226,6 +274,7 @@
       <div id="lista-proximos"></div>
     </div></div>
     <div class="largura">
+      <p class="so-site"><a class="seguir" href="#hall">Ver o Hall da Fama</a></p>
       <h2>Anteriores</h2>
       <div id="lista-anteriores"></div>
       <h2>Formatos oficiais</h2>
@@ -240,6 +289,7 @@
   <img src="img/logo/cavalo.svg" alt="" width="40" height="40">
   <p data-texto="rodape">© 2026 Organização Cavalo, Parnaíba (PI)</p>
   <a data-link="instagram" target="_blank" rel="noopener noreferrer">Instagram</a>
+  <div data-instalar></div>
   <p id="rodape-data"></p>
 </footer>
 
@@ -252,6 +302,9 @@
 <script src="dados/partidas.js"></script>
 <script src="dados/formatos.js"></script>
 <script src="dados/ranking.js"></script>
+<script src="dados/mural.js"></script>
+<script src="dados/escola.js"></script>
+<script src="dados/exercicios.js"></script>
 <script src="js/base.js"></script>
 <script src="js/chaves.js"></script>
 <script src="js/formulas.js"></script>
@@ -267,6 +320,11 @@
 <script src="js/mostrar-partida.js"></script>
 <script src="js/rivais.js"></script>
 <script src="js/entrar.js"></script>
+<script src="js/area.js"></script>
+<script src="js/certificado.js"></script>
+<script src="js/treino.js"></script>
+<script src="js/hall.js"></script>
+<script src="js/mural.js"></script>
 <script src="js/inscricao.js"></script>
 <script src="js/tabuleiro.js"></script>
 <script src="js/novidades.js"></script>

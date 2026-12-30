@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-membros.js  —  DESENHA OS MEMBROS E O PERFIL
-   Atualizado em 30/12/2026 às 12:30
+   Atualizado em 30/12/2026 às 14:40
    Lê dados/membros.js. A cor do aro vem do cargo, definido em
    dados/config.js. As insígnias vêm de js/conquistas.js.
    Cada perfil tem endereço próprio: .../orgcavalo/#membro-OC-001
@@ -88,7 +88,7 @@ function abrirPerfil(m) {
         criar("h2", { id: "perfil-nome" }, m.nome, seloPioneiro(m)),
         linkChesscom(m),
         (m.id_publico || m.desde) && criar("p", { classe: "desde", texto: [m.id_publico, m.desde && "no clube desde " + m.desde, !estaAtivo(m) && "inativo"].filter(Boolean).join(", ") }),
-        m.id_publico && botaoLink(m))),
+        criar("div", { classe: "acoes-perfil" }, m.usuario && !(EU.membro && mesmaPessoa(EU.membro.nome, m.nome)) && linkExterno(`https://www.chess.com/member/${encodeURIComponent(m.usuario.toLowerCase())}`, "botao contorno menor", "Chamar no Chess.com"), m.id_publico && botaoLink(m)))),
     jogos > 0
       ? criar("dl", { classe: "dados-perfil" },
           dado("Vitórias", x.v), dado("Empates", x.e), dado("Derrotas", x.d),

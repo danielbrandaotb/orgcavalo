@@ -1,6 +1,6 @@
 /* ============================================================
    js/xadrez.js  —  LÊ UMA PARTIDA (PGN) E DESENHA AS PEÇAS
-   Atualizado em 26/12/2026 às 21:37
+   Atualizado em 30/12/2026 às 14:40
    Entende a notação do Chess.com e do Lichess: roque, promoção,
    captura en passant, xeque, comentários e variantes.
    ============================================================ */
@@ -194,4 +194,39 @@ function selosDoPgn(pgn) {
 // Quantos de cada tipo: [brancas, pretas], cada um como [[id, quantidade], ...].
 function contarSelos(selos) {
   return [0, 1].map(lado => Object.keys(SELOS).map(id => [id, selos.filter((s, i) => i % 2 === lado && s && s.id === id).length]).filter(x => x[1]));
+}
+
+// ---------- Precisão ----------
+// Chance de vitória das brancas antes de cada jogada e depois da última.
+function chancesDoPgn(pgn) {
+  const lances = lancesDoPgn(pgn), n = lances.length, notas = avaliacoesDoPgn(pgn).slice(0, n), l = [chanceBrancas({ valor: 0.2, mate: null })]; let faltam = 0;
+  for (let i = 0; i < n; i++) {
+    if (notas[i]) l.push(chanceBrancas(notas[i]));
+    else if (i === n - 1 && /#$/.test(lances[i])) l.push(i % 2 ? 0 : 100);
+    else { l.push(l[i]); faltam++; }
+  }
+  return !n || faltam > n / 10 ? null : l;   // sem análise, ou só um pedaço
+}
+// O selo do Chess.com, ou o seu, limita o valor do lance: um Erro nunca vale 90.
+const TETO = { imprecisao: 70, erro: 40, chancePerdida: 40, capivarada: 10 };
+// Precisão de [brancas, pretas], de 0 a 100. Livro e lance forçado não contam,
+// porque não foram escolha do jogador. Um erro pesa mais que vários acertos, e
+// os momentos tensos pesam mais que os parados (mesma ideia usada no Lichess).
+function precisaoDoPgn(pgn) {
+  const c = chancesDoPgn(pgn); if (!c) return null;
+  const n = c.length - 1, selos = selosDoPgn(pgn), janelaDe = Math.min(8, Math.max(2, Math.floor(n / 10)));
+  return [0, 1].map(lado => {
+    let l = [];
+    for (let i = lado; i < n; i += 2) {
+      const perda = Math.max(0, lado ? c[i + 1] - c[i] : c[i] - c[i + 1]), s = selos[i], deFora = s && s.origem !== "auto";
+      let valor = Math.min(100, Math.max(0, 103.1668 * Math.exp(-0.04354 * perda) - 3.1669));
+      if (deFora) valor = ["brilhante", "excelente", "melhor"].includes(s.id) ? 100 : Math.min(valor, TETO[s.id] || 100);
+      const perto = c.slice(Math.max(0, i + 1 - janelaDe), i + 2), m = perto.reduce((a, b) => a + b, 0) / perto.length;
+      l.push({ valor, peso: Math.min(12, Math.max(0.5, Math.sqrt(perto.reduce((a, b) => a + (b - m) ** 2, 0) / perto.length))), pula: s && ["livro", "forcado"].includes(s.id) });
+    }
+    if (l.filter(x => !x.pula).length >= 3) l = l.filter(x => !x.pula);
+    if (!l.length) return 0;
+    const pesada = l.reduce((a, x) => a + x.valor * x.peso, 0) / l.reduce((a, x) => a + x.peso, 0), harmonica = l.length / l.reduce((a, x) => a + 1 / Math.max(1, x.valor), 0);
+    return (pesada + harmonica) / 2;
+  });
 }

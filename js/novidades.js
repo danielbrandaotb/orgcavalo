@@ -1,6 +1,6 @@
 /* ============================================================
    js/novidades.js  —  RESULTADOS NOVOS SEM RECARREGAR A PÁGINA
-   Atualizado em 24/12/2026 às 15:27
+   Atualizado em 30/12/2026 às 14:40
    Com um torneio ao vivo, confere os dados a cada minuto. Nos outros
    dias, a cada 10 minutos. Só redesenha quando algo mudou.
    ============================================================ */
@@ -24,7 +24,7 @@ async function buscarNovidades(avisar) {
       textoAntes[arquivo] = texto;
     }
   } catch { if (avisar) { aviso.textContent = "Sem conexão agora. Tente de novo em instantes."; return; } }
-  if (mudou) { mostrarTorneios(); mostrarMembros(); mostrarChaveamento(); }
+  if (mudou) { mostrarMural(); mostrarTorneios(); mostrarMembros(); mostrarChaveamento(); }
   if (mudou || avisar) atualizarRanking();
 }
 

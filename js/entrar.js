@@ -1,6 +1,6 @@
 /* ============================================================
-   js/entrar.js  —  ENTRAR COM ID-OC E ÁREA DO MEMBRO
-   Atualizado em 30/12/2026 às 12:30
+   js/entrar.js  —  ENTRAR COM ID-OC
+   Atualizado em 30/12/2026 às 14:40
    O ID completo (OC-001-8419) é a chave de acesso. Ele fica guardado
    só neste aparelho e é conferido de novo a cada visita: se o PIN
    mudar, a pessoa sai sozinha.
@@ -37,11 +37,13 @@ function depoisDeEntrar() {
   b.replaceChildren(...(EU.membro ? [fotoMembro(EU.membro, "minima"), criar("span", { texto: EU.membro.nome.split(" ")[0] })] : [criar("span", {}, "Entrar", criar("span", { classe: "so-largo", texto: " com ID-OC" }))]));
   b.setAttribute("aria-label", EU.membro ? `Área de ${EU.membro.nome}` : "Entrar com ID-OC");
   b.classList.toggle("dentro", Boolean(EU.membro));
-  mostrarInscricao(); mostrarTorneios(); mostrarChaveamento();
+  mostrarInscricao(); mostrarTorneios(); mostrarChaveamento(); mostrarMural();
+  if (!TREINO.ex) mostrarTreino();
+  document.documentElement.classList.toggle("membro-dentro", Boolean(EU.membro));
 }
 
 function abrirArea(depois) {
-  const j = document.getElementById("area-membro");
+  const j = document.getElementById("area-membro"); devolverTabuleiro();
   j.replaceChildren(criar("button", { type: "button", classe: "fechar", "aria-label": "Fechar", aoClicar: () => j.close() }, "×"), ...(EU.membro ? areaDoMembro(j) : telaDeEntrar(j, depois)).filter(Boolean));
   if (!j.open) j.showModal();
 }
@@ -61,26 +63,6 @@ function telaDeEntrar(j, depois) {
     criar("p", { classe: "apoio" }, "Ainda não é membro? ", criar("a", { classe: "seguir", href: "#inscricao", aoClicar: () => j.close() }, "Peça a sua entrada"))];
 }
 
-// ---------- Área do membro: card digital ----------
-function areaDoMembro(j) {
-  const m = EU.membro, o = { tema: document.documentElement.dataset.tema === "claro" ? "claro" : "escuro", completo: true }, lugar = criar("div", { classe: "card-digital" }), recado = criar("p", { classe: "apoio", role: "status" });
-  let tela = null, vez = 0;
-  const desenhar = async () => {
-    const minha = ++vez, t = await desenharCard(m, { codigo: o.completo ? EU.codigo : "", tema: o.tema, rodape: rodapeDoClube() });
-    if (minha !== vez) return;
-    t.setAttribute("role", "img"); t.setAttribute("aria-label", `Card digital de ${m.nome}, ${o.completo ? "com o ID completo" : m.id_publico}`); tela = t; lugar.replaceChildren(t);
-    recado.textContent = o.completo ? "Este card mostra o seu PIN. Guarde com você: quem tiver o código entra no seu lugar." : "Sem o PIN. Este pode ir para o grupo e para as redes.";
-  };
-  const escolha = (rotulo, itens, chave) => criar("div", { classe: "escolha", role: "group", "aria-label": rotulo }, itens.map(([v, texto]) => criar("button", { type: "button", "aria-pressed": String(o[chave] === v), aoClicar: e => { o[chave] = v; e.currentTarget.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); desenhar(); } }, texto)));
-  const arquivo = () => new Promise(ok => tela.toBlob(b => ok(new File([b], nomeDoCard(m, o.completo), { type: "image/png" })), "image/png"));
-  const baixar = async () => { if (!tela) return; const f = await arquivo(), url = URL.createObjectURL(f), a = criar("a", { href: url, download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); };
-  const pode = Boolean(navigator.canShare?.({ files: [new File(["x"], "x.png", { type: "image/png" })] }));
-  desenhar();
-  return [criar("h2", { id: "area-titulo", texto: `Olá, ${m.nome.split(" ")[0]}` }), lugar, recado,
-    criar("div", { classe: "opcoes-card" }, escolha("Tipo de card", [[true, "Completo"], [false, "Para divulgar"]], "completo"), escolha("Fundo", [["escuro", "Escuro"], ["claro", "Claro"]], "tema")),
-    criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: baixar }, "Baixar card"), pode && criar("button", { type: "button", classe: "botao contorno", aoClicar: async () => { try { await navigator.share({ files: [await arquivo()] }); } catch { /* a pessoa desistiu */ } } }, "Compartilhar"),
-      criar("button", { type: "button", classe: "botao contorno", aoClicar: () => { j.close(); abrirPerfil(m); } }, "Meu perfil"), criar("button", { type: "button", classe: "seguir", aoClicar: () => sair() }, "Sair"))];
-}
 // "danielbrandaotb.github.io/orgcavalo   @organizacaocavalo"
 const instagramDoClube = () => { const m = /instagram\.com\/([\w.]+)/.exec(CONFIG.links.instagram || ""); return m ? "@" + m[1] : ""; };
 function rodapeDoClube() {

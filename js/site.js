@@ -1,6 +1,6 @@
 /* ============================================================
    js/site.js  —  LIGA O SITE (último arquivo a rodar)
-   Atualizado em 30/12/2026 às 12:30
+   Atualizado em 30/12/2026 às 14:40
    Controla as abas, os links e o aviso, e chama os outros
    arquivos na ordem certa.
    ============================================================ */
@@ -9,7 +9,10 @@ const ABAS = {
   inicio:   "Organização Cavalo — Clube de Xadrez Online",
   membros:  "Membros — Organização Cavalo",
   ranking:  "Ranking — Organização Cavalo",
-  torneios: "Torneios — Organização Cavalo"
+  torneios: "Torneios — Organização Cavalo",
+  treinar:  "Treinar — Organização Cavalo",
+  clube:    "Clube — Organização Cavalo",
+  hall:     "Hall da Fama — Organização Cavalo"
 };
 
 // O endereço decide a aba: .../orgcavalo/#ranking abre o Ranking.
@@ -20,8 +23,11 @@ function abrirAba() {
   const aba = pagina ? "torneio" : /^membro-/i.test(pedida) ? "membros" : ABAS[pedida] ? pedida : "inicio";
   document.querySelectorAll(".aba").forEach(s => { s.hidden = s.id !== "aba-" + aba; });
   document.querySelectorAll("#menu a").forEach(a => {
-    if (a.hash === "#" + (pagina ? "torneios" : aba)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    const minha = pagina || aba === "hall" ? "torneios" : aba, doClube = a.hash === "#clube" && ["membros", "ranking"].includes(aba);
+    if (a.hash === "#" + minha || doClube) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
+  if (aba === "hall") mostrarHall();
+  if (aba === "treinar") mostrarTreino();
   document.title = pagina ? mostrarChaveamento() : ABAS[aba];
   if (pedida === "inscricao") document.getElementById("inscricao").scrollIntoView(); else window.scrollTo(0, 0);
 }
@@ -57,6 +63,7 @@ for (const id of ["perfil", "area-membro"]) document.getElementById(id).addEvent
 // Fechar um perfil aberto pelo link deixa o endereço na aba Membros.
 document.getElementById("perfil").addEventListener("close", e => { if (!e.target.open && /^#membro-/i.test(location.hash)) history.replaceState(null, "", "#membros"); });
 document.getElementById("botao-entrar").addEventListener("click", () => abrirArea());
+document.getElementById("menu-eu").addEventListener("click", () => abrirArea());
 document.getElementById("membros-busca").addEventListener("input", mostrarMembros);
 // Clicar de novo em um link que já está no endereço também leva até lá.
 document.querySelectorAll('a[href="#inscricao"]').forEach(a => a.addEventListener("click", () => { if (location.hash === "#inscricao") abrirAba(); }));
@@ -75,6 +82,8 @@ prepararDicas();                                     // 7. dicas das medalhas
 prepararRanking();                                   // 8. busca e ordenação
 atualizarRanking();                                  // 9. ranking
 setInterval(atualizarRelogios, 1000);
+if (location.hash === "#hall") mostrarHall();
 abrirMembroDoLink();                                 // 10. perfil pedido no endereço
 lembrarDeMim();                                      // 11. quem já entrou, formulário e check-in
+mostrarMural(); mostrarInstalar(); mostrarConexao(); //     mural, desafio e aplicativo
 prepararNovidades();                                 // 12. resultados novos, sem recarregar
