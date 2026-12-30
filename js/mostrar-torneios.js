@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-torneios.js  —  DESENHA OS TORNEIOS
-   Atualizado em 24/12/2026 às 16:04
+   Atualizado em 30/12/2026 às 12:30
    Lê dados/torneios.js e monta o destaque do Início, os próximos,
    os anteriores, os formatos e as regras.
    ============================================================ */
@@ -27,17 +27,6 @@ function textoQuando(t) {
 
 // Torneio com jogadores escolhidos tem página própria no site.
 const temPagina = t => (t.jogos || []).length > 0 || (t.jogadores || []).length > 1;
-
-// Link que abre o Google Agenda já preenchido.
-function linkAgenda(t) {
-  const formato = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
-  const partes = new URLSearchParams({
-    action: "TEMPLATE", text: t.nome,
-    dates: `${formato(lerData(t.inicio))}/${formato(fimDoTorneio(t))}`,
-    details: `Torneio da Organização Cavalo. Chaveamento: ${temPagina(t) ? location.href.split("#")[0] + "#torneio-" + idTorneio(t) : t.link || "a definir"}`
-  });
-  return "https://calendar.google.com/calendar/render?" + partes;
-}
 
 function arteTorneio(t) {
   const caixa = criar("div", { classe: "arte" }, criar("span", { classe: "arte-reserva", texto: "♞", "aria-hidden": "true" }));
@@ -68,10 +57,10 @@ function cartaoTorneio(t, destaque) {
       (t.jogos || []).length > 0 && resumoPartidas(resolverTorneio(t)) && criar("p", { classe: "apoio", texto: resumoPartidas(resolverTorneio(t)) + "." }),
       podio.length > 0 && criar("ol", { classe: "lista-podio" }, t.podio.map((nome, i) => nome && criar("li", { texto: `${MEDALHAS[i]} ${nome}` }))),
       situacao === "finalizado" && podio.length === 0 && criar("p", { classe: "apoio", texto: "Resultado oficial em breve." }),
-      criar("div", { classe: "acoes" },
+      criar("div", { classe: "acoes" }, botaoPresenca(t),
         temPagina(t) ? criar("a", { classe: "botao", href: "#torneio-" + idTorneio(t) }, { finalizado: "Ver resultados", aovivo: "Acompanhar partidas" }[situacao] || "Ver chaveamento")
           : linkExterno(t.link, "botao", situacao === "finalizado" ? "Ver resultados" : "Ver partidas"),
-        situacao === "embreve" && linkExterno(linkAgenda(t), "botao contorno", "Pôr na agenda"))),
+        situacao === "embreve" && botaoAgenda(t))),
     situacao === "embreve" && relogio(t));
 }
 

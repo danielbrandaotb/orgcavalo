@@ -1,42 +1,27 @@
 /* ============================================================
    js/mostrar-membros.js  —  DESENHA OS MEMBROS E O PERFIL
-   Atualizado em 25/12/2026 às 10:06
+   Atualizado em 30/12/2026 às 12:30
    Lê dados/membros.js. A cor do aro vem do cargo, definido em
-   dados/config.js. As insígnias vêm do pódio e da Melhor Partida
-   de cada torneio.
+   dados/config.js. As insígnias vêm de js/conquistas.js.
+   Cada perfil tem endereço próprio: .../orgcavalo/#membro-OC-001
    ============================================================ */
 
-// As insígnias do clube, na ordem: pódio e, por último, o prêmio de honra.
-const INSIGNIAS = [["campeao.webp", "Campeão"], ["vice.webp", "Vice-campeão"], ["terceiro.webp", "3º lugar"], ["melhor-partida.webp", "Melhor Partida"]];
-function insignia(i, classe = "") {
-  const img = criar("img", { classe: "insignia " + classe, src: caminhoImagem("insignias", INSIGNIAS[i][0]), alt: "", width: 400, height: 400, loading: "lazy" });
-  img.addEventListener("error", () => img.remove());   // sem a imagem, fica só o texto
-  return img;
-}
-// "2ª Edição Torneio OC Rapid..." vira "2ª Edição".
-const nomeCurto = t => (/^\d+ª edição/i.exec(t.nome) || [t.nome])[0];
-
-// Tudo que a pessoa ganhou, do torneio mais novo ao mais antigo.
-function conquistasDe(nome) {
-  const eu = n => n && simplificar(n) === simplificar(nome);
-  return torneiosAnteriores().flatMap(t => {
-    const melhor = melhorPartidaDe(t), lista = (t.podio || []).map((p, i) => eu(p) ? { i, t } : null);
-    return [...lista, melhor && melhor.premiados.some(eu) ? { i: 3, t } : null].filter(Boolean);
-  });
-}
 // No cartão do membro: selo pequeno. A dica explica a sigla ali mesmo.
 function medalhasDe(nome) {
-  return conquistasDe(nome).map(({ i, t }) => {
+  return conquistasDe(nome).map(({ i, t, quantas, agora }) => {
     const formato = LISTA_FORMATOS.find(f => f.sigla === t.formato);
-    return criar("button", { type: "button", classe: "medalha", "data-dica": `${INSIGNIAS[i][1]}: ${t.nome}. ${t.formato} é o formato ${formato ? formato.nome : "do torneio"}, em ritmo ${t.ritmo}.` },
-      insignia(i, "mini"), i === 3 ? "Melhor Partida" : `${t.formato} ${t.ritmo}`.trim());
+    const dica = i === SELO.sequencia ? `Sequência: ${quantas} vitórias seguidas em partidas jogadas${agora ? ", e ainda está valendo" : ""}.`
+      : i === SELO.invicto ? `Invicto: terminou sem nenhuma derrota. ${t.nome}.`
+      : `${INSIGNIAS[i][1]}: ${t.nome}. ${t.formato} é o formato ${formato ? formato.nome : "do torneio"}, em ritmo ${t.ritmo}.`;
+    return criar("button", { type: "button", classe: "medalha", "data-dica": dica },
+      insignia(i, "mini"), i === SELO.sequencia ? `${quantas} seguidas` : i >= SELO.melhor ? INSIGNIAS[i][1] : `${t.formato} ${t.ritmo}`.trim());
   });
 }
 // No perfil: a coleção em tamanho grande.
 function colecaoDe(nome) {
   const lista = conquistasDe(nome);
   return lista.length > 0 && criar("div", { classe: "colecao" }, criar("h3", { texto: "Insígnias" }),
-    criar("ul", {}, lista.map(({ i, t }) => criar("li", {}, insignia(i), criar("b", { texto: INSIGNIAS[i][1] }), criar("span", { texto: nomeCurto(t) })))));
+    criar("ul", {}, lista.map(x => { const [titulo, detalhe] = textoDaConquista(x); return criar("li", {}, insignia(x.i), criar("b", { texto: titulo }), criar("span", { texto: detalhe })); })));
 }
 
 function linkChesscom(m) {
@@ -46,7 +31,7 @@ function linkChesscom(m) {
 // Nome do cargo na cor da pedra. Membro comum não leva rótulo.
 function rotuloCargo(m) {
   const c = cargoDe(m);
-  return m.cargo && criar("span", { classe: "cargo", style: `--cor:${c.cor}`, texto: c.nome });
+  return m.cargo && simplificar(m.cargo) !== "membro" && criar("span", { classe: "cargo", style: `--cor:${c.cor}`, texto: c.nome });
 }
 
 function seloPioneiro(m) {
@@ -61,20 +46,26 @@ function cartaoMembro(m, tamanho) {
       rotuloCargo(m),
       criar("h3", {}, criar("button", { type: "button", classe: "abrir-perfil", "aria-label": `Ver perfil de ${m.nome}`, aoClicar: () => abrirPerfil(m) }, m.nome), seloPioneiro(m)),
       linkChesscom(m),
-      m.desde && criar("p", { classe: "desde", texto: "Desde " + m.desde }),
+      criar("p", { classe: "desde", texto: [m.id_publico, m.desde && "desde " + m.desde].filter(Boolean).join(", ") }),
       medalhas.length > 0 && criar("div", { classe: "medalhas" }, medalhas)));
 }
 
 function mostrarMembros() {
   const vazio = criar("p", { classe: "vazio", texto: "A lista de membros não carregou. Tente recarregar a página." });
-  preencher("lista-equipe", LISTA_MEMBROS.length ? LISTA_MEMBROS.filter(m => m.cargo).map(m => cartaoMembro(m, "enorme")) : vazio);
-  preencher("lista-membros", LISTA_MEMBROS.filter(m => !m.cargo).map(m => cartaoMembro(m, "grande")));
-  if (LISTA_MEMBROS.length) {
-    preencher("frase-membros", `São ${LISTA_MEMBROS.length} jogadores no elenco. Toque em um nome para ver campanha, títulos e rating.`);
-    preencher("total-membros", `${LISTA_MEMBROS.length} membros`);
+  const ativos = LISTA_MEMBROS.filter(estaAtivo), busca = document.getElementById("membros-busca").value, achados = ativos.filter(m => combinaBusca(m, busca));
+  const comum = m => !m.cargo || simplificar(m.cargo) === "membro", equipe = achados.filter(m => !comum(m)), outros = achados.filter(comum);
+  preencher("lista-equipe", LISTA_MEMBROS.length ? equipe.map(m => cartaoMembro(m, "enorme")) : vazio);
+  preencher("lista-membros", outros.map(m => cartaoMembro(m, "grande")));
+  // Na busca, some o título da parte que ficou sem ninguém.
+  document.querySelector('[data-texto="titulo-equipe"]').hidden = Boolean(busca) && !equipe.length;
+  document.querySelector('[data-texto="titulo-membros"]').hidden = Boolean(busca) && !outros.length;
+  preencher("membros-aviso", busca ? (achados.length ? `${achados.length} de ${ativos.length} membros` : "Ninguém com esse nome, usuário ou matrícula.") : "");
+  if (ativos.length) {
+    preencher("frase-membros", `São ${ativos.length} jogadores no elenco. Toque em um nome para ver campanha, títulos e rating.`);
+    preencher("total-membros", `${ativos.length} membros`);
   }
   // Legenda das pedras: mostra só os cargos que alguém ocupa.
-  preencher("legenda-cargos", (CONFIG.cargos || []).filter(c => LISTA_MEMBROS.some(m => cargoDe(m) === c)).map(c =>
+  preencher("legenda-cargos", (CONFIG.cargos || []).filter(c => LISTA_MEMBROS.some(m => estaAtivo(m) && cargoDe(m) === c)).map(c =>
     criar("li", { style: `--cor:${c.cor}` }, criar("span", { classe: "foto amostra" }, criar("span", { classe: "miolo" })), criar("b", { texto: c.pedra || c.nome }), criar("span", { texto: c.pedra ? c.nome : "" }))));
 }
 
@@ -96,7 +87,8 @@ function abrirPerfil(m) {
         rotuloCargo(m),
         criar("h2", { id: "perfil-nome" }, m.nome, seloPioneiro(m)),
         linkChesscom(m),
-        m.desde && criar("p", { classe: "desde", texto: "No clube desde " + m.desde }))),
+        (m.id_publico || m.desde) && criar("p", { classe: "desde", texto: [m.id_publico, m.desde && "no clube desde " + m.desde, !estaAtivo(m) && "inativo"].filter(Boolean).join(", ") }),
+        m.id_publico && botaoLink(m))),
     jogos > 0
       ? criar("dl", { classe: "dados-perfil" },
           dado("Vitórias", x.v), dado("Empates", x.e), dado("Derrotas", x.d),
@@ -109,19 +101,24 @@ function abrirPerfil(m) {
   if (CONFIG.usarChesscom && m.usuario) completarComChesscom(m, foto, ratings, dado);
 }
 
+// ---------- Endereço de cada perfil ----------
+const linkDoMembro = m => `${location.href.split("#")[0]}#membro-${m.id_publico}`;
+function botaoLink(m) {
+  const b = criar("button", { type: "button", classe: "seguir copiar-link", aoClicar: async () => {
+    try { await navigator.clipboard.writeText(linkDoMembro(m)); b.textContent = "Link copiado"; } catch { b.textContent = linkDoMembro(m); }
+  } }, "Copiar link do perfil");
+  return b;
+}
+// .../#membro-OC-001 abre a aba Membros com o perfil da pessoa.
+function abrirMembroDoLink() {
+  const id = decodeURIComponent((/^#membro-(.+)$/i.exec(location.hash) || [])[1] || ""); if (!id) return;
+  const m = acharPeloId(id); if (m) abrirPerfil(m); else preencher("membros-aviso", `Não existe membro com a matrícula ${id}.`);
+}
+
 // Extra: rating atual e foto do Chess.com. Se não responder, o perfil
 // continua normal, sem mensagem de erro.
 async function completarComChesscom(m, foto, ratings, dado) {
-  const base = "https://api.chess.com/pub/player/" + encodeURIComponent(m.usuario.toLowerCase());
-  try {
-    const notas = await (await fetch(base + "/stats")).json();
-    for (const [nome, chave] of [["Rapid", "chess_rapid"], ["Blitz", "chess_blitz"], ["Bullet", "chess_bullet"]]) {
-      const rating = notas[chave]?.last?.rating;
-      if (rating) ratings.append(dado(nome + " no Chess.com", rating));
-    }
-    if (!m.foto) {
-      const perfil = await (await fetch(base)).json();
-      if (/^https:\/\//.test(perfil.avatar || "")) foto.firstChild.append(criar("img", { src: perfil.avatar, alt: "" }));
-    }
-  } catch { /* sem resposta do Chess.com */ }
+  const x = await dadosDoChesscom(m.usuario);
+  for (const [nome, nota] of Object.entries(x.ratings)) ratings.append(dado(nome + " no Chess.com", nota));
+  if (!m.foto && x.avatar) foto.firstChild.append(criar("img", { src: x.avatar, alt: "" }));
 }

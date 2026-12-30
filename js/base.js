@@ -1,6 +1,6 @@
 /* ============================================================
    js/base.js  —  FERRAMENTAS USADAS PELOS OUTROS ARQUIVOS
-   Atualizado em 24/12/2026 às 15:27
+   Atualizado em 30/12/2026 às 12:30
    Cria elementos, lê datas, monta as fotos com o aro do cargo e
    descobre se um torneio já aconteceu.
    ============================================================ */
@@ -125,7 +125,23 @@ function acharMembro(nome) {
   return LISTA_MEMBROS.find(m => simplificar(m.nome) === simplificar(nome));
 }
 
-// ---------- 7. Dicas ----------
+// ---------- 7. Chess.com ----------
+// Dados públicos de uma conta, pela API oficial. existe: true, false ou
+// null, quando o Chess.com não respondeu.
+async function dadosDoChesscom(usuario) {
+  const base = "https://api.chess.com/pub/player/" + encodeURIComponent(usuario.toLowerCase());
+  try {
+    const r = await fetch(base, { signal: AbortSignal.timeout(10000) });
+    if (r.status === 404) return { existe: false, usuario, ratings: {} };
+    if (!r.ok) throw new Error("erro " + r.status);
+    const p = await r.json(), notas = await fetch(base + "/stats", { signal: AbortSignal.timeout(10000) }).then(x => x.ok ? x.json() : {}).catch(() => ({})), ratings = {};
+    for (const [nome, chave] of [["Rapid", "chess_rapid"], ["Blitz", "chess_blitz"], ["Bullet", "chess_bullet"]]) if (notas[chave]?.last?.rating) ratings[nome] = notas[chave].last.rating;
+    // O endereço do perfil traz o nome com maiúsculas e minúsculas certas.
+    return { existe: true, usuario: /\/member\/([^/?]+)/.exec(p.url || "")?.[1] || p.username || usuario, avatar: /^https:\/\//.test(p.avatar || "") ? p.avatar : "", fechada: /^closed/.test(p.status || ""), ratings };
+  } catch { return { existe: null, usuario, ratings: {} }; }
+}
+
+// ---------- 8. Dicas ----------
 // Todo elemento com data-dica="texto" mostra uma explicação ao passar o
 // mouse, ao tocar ou ao chegar nele pelo teclado.
 function prepararDicas() {

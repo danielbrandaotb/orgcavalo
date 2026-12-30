@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-ranking.js  —  DESENHA O RANKING
-   Atualizado em 24/12/2026 às 15:27
+   Atualizado em 30/12/2026 às 12:30
    Monta pódio, tabela, busca, ordenação e o resumo do Início.
    Os números vêm de dados/ranking.js, editado pelo painel.
    ============================================================ */
@@ -28,6 +28,7 @@ function atualizarRanking() {
     aviso.textContent = "O ranking não carregou. Tente recarregar a página.";
   }
   mostrarRanking();
+  mostrarRivais();
 }
 
 function abrirDoRanking(l) { abrirPerfil(acharMembro(l.jogador) || { nome: l.jogador }); }
@@ -46,7 +47,7 @@ function mostrarRanking() {
   const campo = RANKING.ordenarPor, sinal = RANKING.crescente ? 1 : -1;
   const valor = l => campo === "titulos" ? valorTitulos(l.titulos) : campo === "jogador" ? simplificar(l.jogador) : l[campo];
   const linhas = RANKING.linhas
-    .filter(l => simplificar(l.jogador).includes(simplificar(RANKING.busca)))
+    .filter(l => combinaBusca(acharMembro(l.jogador) || { nome: l.jogador }, RANKING.busca))
     .sort((a, b) => (valor(a) > valor(b) ? 1 : valor(a) < valor(b) ? -1 : 0) * sinal || a.ordem - b.ordem);
 
   // 3. Desenha a tabela.
@@ -65,7 +66,7 @@ function mostrarRanking() {
       criar("td", { classe: "so-computador", texto: jogou(l) ? numeroBr(l.aproveitamento) + "%" : "—" }),
       criar("td", { classe: "so-computador" }, criar("div", { classe: "placar" }, criar("span", {}, ...placar()), barra)),
       criar("td", { classe: "so-computador", texto: l.partidas }));
-  }) : criar("tr", {}, criar("td", { colspan: "7", classe: "vazio", texto: RANKING.busca ? "Nenhum jogador com esse nome." : "O ranking ainda não tem dados." })));
+  }) : criar("tr", {}, criar("td", { colspan: "7", classe: "vazio", texto: RANKING.busca ? "Ninguém com esse nome, usuário ou matrícula." : "O ranking ainda não tem dados." })));
 
   // 4. Mostra a setinha na coluna usada para ordenar.
   document.querySelectorAll("#aba-ranking th[data-campo]").forEach(th => {

@@ -1,6 +1,6 @@
 /* ============================================================
    dados/config.js  —  AJUSTES GERAIS DO SITE
-   Última alteração: 30/12/2026 às 09:44
+   Última alteração: 30/12/2026 às 12:25
    ============================================================ */
 
 const CONFIG = {
@@ -12,11 +12,14 @@ const CONFIG = {
 
   // Botões do site. Vazio esconde o botão.
   links: {
-    inscricao: "https://docs.google.com/forms/d/e/1FAIpQLSfs8mmQw71sEI_zB4R9QRJOI49qrrpepiSa3SmAZWoIm206Jw/viewform?usp=header",
     whatsapp: "https://chat.whatsapp.com/IESfMXonDgUJOByGdr8qGh",
     discord: "https://discord.com/invite/PKr8jJ3RdE",
+    instagram: "https://www.instagram.com/organizacaocavalo",
     chesscom: "https://www.chess.com/club/organizacao-cavalo"
   },
+
+  // Link público do formulário no Baserow. Só serve para enviar, não para ler.
+  formulario: "",
 
   // Tema de quem abre o site pela primeira vez: "escuro" ou "claro".
   temaPadrao: "escuro",

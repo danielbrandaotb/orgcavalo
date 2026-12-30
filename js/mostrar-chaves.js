@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-chaves.js  —  PÁGINA DE UM TORNEIO
-   Atualizado em 26/12/2026 às 14:57
+   Atualizado em 30/12/2026 às 12:30
    Endereço: .../orgcavalo/#torneio-2a-edicao
    Mostra o chaveamento em etapas, a classificação (nos formatos com
    rodadas) e os participantes. Tocar em um nome acende o caminho dele.
@@ -111,7 +111,7 @@ function mostrarChaveamento() {
       criar("h1", { texto: t.nome }),
       criar("p", {}, criar("span", { classe: `situacao ${situacao}`, texto: `${NOME_SITUACAO[situacao]}, ${textoQuando(t)}` })),
       criar("p", { texto: [formato && `Formato ${formato.nome} (${t.formato})`, t.ritmo && `ritmo ${t.ritmo}`, total && `${feitos} de ${total} jogos decididos`, resumoPartidas(r)].filter(Boolean).join(", ") + "." }),
-      criar("div", { classe: "acoes" }, situacao === "embreve" && linkExterno(linkAgenda(t), "botao contorno", "Pôr na agenda"))),
+      criar("div", { classe: "acoes" }, botaoPresenca(t), situacao === "embreve" && botaoAgenda(t))),
     podio && podio[0] && blocoPodio(podio, demaisColocados(t, r, podio), melhorPartidaDe(t, r)),
     criar("div", { classe: "largura" },
       mata.length > 0 && [criar("h2", { texto: rodada.length ? "Mata-mata" : "Chaveamento" }), !rodada.length && criar("p", { classe: "apoio", texto: "Toque em um nome para acender o caminho dele." }), colunas(mata)],

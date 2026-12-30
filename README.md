@@ -8,13 +8,17 @@ Site oficial da **Organização Cavalo**, clube de xadrez online fundado em Parn
 
 - **Torneios:** próximas datas, chaveamento de cada edição, pódio completo e classificação.
 - **Ranking:** pontos, vitórias, empates e derrotas dos torneios do clube.
-- **Membros:** perfil de cada jogador, com campanha, rivais mais enfrentados e insígnias conquistadas.
+- **Membros:** perfil de cada jogador, com matrícula, campanha, rivais mais enfrentados e insígnias. Cada perfil tem link próprio, como [#membro-OC-001](https://danielbrandaotb.github.io/orgcavalo/#membro-OC-001).
+- **Comparador de rivais:** o confronto direto entre dois jogadores, na aba Ranking.
+- **ID-OC:** quem é membro entra com o próprio código, baixa o card digital e faz o check-in dos torneios.
 - **Partida em destaque:** partidas do clube para rever lance a lance no tabuleiro.
 - **Desafio do cavalo:** passe o cavalo por todas as casas sem repetir nenhuma.
 
 ## Insígnias
 
 Cada edição premia o **Campeão**, o **Vice-campeão**, o **3º lugar** e a **Melhor Partida**. A Melhor Partida é um prêmio de honra e não conta pontos no ranking.
+
+Dois selos saem sozinhos dos resultados: **Invicto**, para quem termina um torneio sem derrota, e **Sequência**, para quem vence 3 partidas ou mais em seguida.
 
 ## Formatos de torneio
 
@@ -31,9 +35,11 @@ As regras de cada um estão na aba [Torneios](https://danielbrandaotb.github.io/
 
 ## Participe
 
+- [Peça a sua entrada](https://danielbrandaotb.github.io/orgcavalo/#inscricao). A entrada depende da aprovação do Founder.
 - [Clube no Chess.com](https://www.chess.com/club/organizacao-cavalo)
 - [Grupo do WhatsApp](https://chat.whatsapp.com/IESfMXonDgUJOByGdr8qGh)
 - [Servidor no Discord](https://discord.com/invite/PKr8jJ3RdE)
+- [Instagram](https://www.instagram.com/organizacaocavalo)
 
 ## Créditos
 

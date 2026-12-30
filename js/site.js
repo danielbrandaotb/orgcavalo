@@ -1,6 +1,6 @@
 /* ============================================================
    js/site.js  —  LIGA O SITE (último arquivo a rodar)
-   Atualizado em 27/12/2026 às 21:04
+   Atualizado em 30/12/2026 às 12:30
    Controla as abas, os links e o aviso, e chama os outros
    arquivos na ordem certa.
    ============================================================ */
@@ -16,13 +16,14 @@ const ABAS = {
 function abrirAba() {
   const pedida = location.hash.slice(1);
   const pagina = pedida.startsWith("torneio-");
-  const aba = pagina ? "torneio" : ABAS[pedida] ? pedida : "inicio";
+  // #membro-OC-001 mora na aba Membros. #inscricao é um pedaço do Início.
+  const aba = pagina ? "torneio" : /^membro-/i.test(pedida) ? "membros" : ABAS[pedida] ? pedida : "inicio";
   document.querySelectorAll(".aba").forEach(s => { s.hidden = s.id !== "aba-" + aba; });
   document.querySelectorAll("#menu a").forEach(a => {
     if (a.hash === "#" + (pagina ? "torneios" : aba)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   document.title = pagina ? mostrarChaveamento() : ABAS[aba];
-  window.scrollTo(0, 0);
+  if (pedida === "inscricao") document.getElementById("inscricao").scrollIntoView(); else window.scrollTo(0, 0);
 }
 
 // Links de dados/config.js e partes ligadas ou desligadas do Início.
@@ -51,8 +52,14 @@ function mostrarAviso() {
 }
 
 // ---------- Ordem de execução ----------
-window.addEventListener("hashchange", abrirAba);
-document.getElementById("perfil").addEventListener("click", e => { if (e.target.id === "perfil") e.target.close(); });
+window.addEventListener("hashchange", () => { document.getElementById("perfil").close(); abrirAba(); abrirMembroDoLink(); });
+for (const id of ["perfil", "area-membro"]) document.getElementById(id).addEventListener("click", e => { if (e.target.id === id) e.target.close(); });
+// Fechar um perfil aberto pelo link deixa o endereço na aba Membros.
+document.getElementById("perfil").addEventListener("close", e => { if (!e.target.open && /^#membro-/i.test(location.hash)) history.replaceState(null, "", "#membros"); });
+document.getElementById("botao-entrar").addEventListener("click", () => abrirArea());
+document.getElementById("membros-busca").addEventListener("input", mostrarMembros);
+// Clicar de novo em um link que já está no endereço também leva até lá.
+document.querySelectorAll('a[href="#inscricao"]').forEach(a => a.addEventListener("click", () => { if (location.hash === "#inscricao") abrirAba(); }));
 document.querySelector(".botao-tema").addEventListener("click", alternarTema);
 
 abrirAba();                                          // 1. mostra a aba certa
@@ -68,4 +75,6 @@ prepararDicas();                                     // 7. dicas das medalhas
 prepararRanking();                                   // 8. busca e ordenação
 atualizarRanking();                                  // 9. ranking
 setInterval(atualizarRelogios, 1000);
-prepararNovidades();                                 // 10. resultados novos, sem recarregar
+abrirMembroDoLink();                                 // 10. perfil pedido no endereço
+lembrarDeMim();                                      // 11. quem já entrou, formulário e check-in
+prepararNovidades();                                 // 12. resultados novos, sem recarregar
