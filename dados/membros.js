@@ -1,11 +1,11 @@
 /* ============================================================
    dados/membros.js  —  ELENCO DO CLUBE
-   Última alteração: 30/12/2026 às 12:25
+   Última alteração: 31/12/2026 às 15:29
    ============================================================ */
 
 // id_publico: matrícula vitalícia. pin_hash: SHA-256 do ID completo. O PIN não fica aqui.
 // ULTIMO_ID: maior matrícula já usada. Nenhum número volta, nem o de quem saiu.
-const ULTIMO_ID = 9;
+const ULTIMO_ID = 10;
 
 const MEMBROS = [
   {
@@ -106,5 +106,16 @@ const MEMBROS = [
     desde: "28/12/2026",
     pioneiro: false,
     foto: "joao-felipe-rossi.webp"
+  },
+  {
+    nome: "Arthur Brito",
+    usuario: "Arthurbarrosbrito",
+    id_publico: "OC-010",
+    status: "ativo",
+    pin_hash: "82879b2dc6d0825d2cee0c650ebeab5beb40a1d662005a265c29f9bce70dde03",
+    cargo: "",
+    desde: "31/12/2026",
+    pioneiro: false,
+    foto: "arthur-brito.webp"
   }
 ];
