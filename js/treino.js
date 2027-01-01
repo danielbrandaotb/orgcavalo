@@ -1,6 +1,6 @@
 /* ============================================================
    js/treino.js  —  ESCOLA DO CLUBE
-   Atualizado em 01/01/2027 às 13:04
+   Atualizado em 01/01/2027 às 13:30
    Exercícios em um tabuleiro que joga. Vêm de dois lugares:
      dados/escola.js       erros das partidas do clube, já conferidos
      dados/exercicios.js   exercícios prontos, por tema e nível
@@ -133,7 +133,7 @@ function mostrarTreino(vazio = "") {
       semana && linha("Desafio da semana", DADOS_ESCOLA.semana.texto || (x.feitos[semana.id] === 1 ? "Você já resolveu. O próximo sai em breve." : "O mesmo para o clube todo."), x.feitos[semana.id] === 1 ? "Rever" : "Resolver", () => treinar("semana", semana), true),
       linha("Jogar contra o Cavalo", partida ? `Partida em andamento, rating ${partida.elo}.` : "De 100 a 3200. No modo Treino, ele aponta os seus erros.", partida ? "Continuar" : "Jogar", escolherJogo, !semana, criar("div", { classe: "retrato", "aria-hidden": "true" }, desenharPeca("N"))),
       linha("Análise", "Mexa as peças dos dois lados ou cole uma partida. O computador mostra os melhores lances.", "Abrir", abrirAnalise),
-      linha("Estimar meu rating", testeAberto() ? `Você parou na posição ${TESTE.n} de ${TAMANHO_TESTE}.` : teste ? `Último: ${teste.r}, entre ${teste.de} e ${teste.ate}.` : "Um teste de 15 posições, em uns 10 minutos.", testeAberto() ? "Continuar" : teste && diasParaTeste() ? "Ver" : "Fazer", abrirTeste),
+      linha("Estimar meu rating", testeAberto() ? `Você parou na posição ${TESTE.n} de ${TAMANHO_TESTE}.` : teste ? `Último: ${teste.r}, entre ${teste.de} e ${teste.ate}.` : "Um teste de 15 posições, em uns 10 minutos.", testeAberto() ? "Continuar" : teste ? "Refazer" : "Fazer", abrirTeste),
       rev.length > 0 && linha("Revisão", rev.length === 1 ? "1 exercício que você errou voltou hoje." : `${rev.length} exercícios que você errou voltaram hoje.`, "Revisar", () => treinar("revisar")),
       linha("Meus erros", meus.length ? (falta(meus) ? `${falta(meus)} de ${meus.length} para resolver, tirados dos torneios e das partidas contra o Cavalo.` : "Todos resolvidos. Jogue contra o Cavalo para achar mais.") : "Jogue contra o Cavalo: os seus erros viram exercícios aqui.", falta(meus) > 0 && "Treinar", () => treinar("meus")),
       outros.length > 0 && linha("Erros do clube", falta(outros) ? `${falta(outros)} de ${outros.length} para resolver, das partidas ${EU.membro ? "dos outros membros" : "dos torneios"}.` : "Todos resolvidos.", falta(outros) > 0 && "Treinar", () => treinar("clube")),
