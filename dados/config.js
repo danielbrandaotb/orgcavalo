@@ -1,6 +1,6 @@
 /* ============================================================
    dados/config.js  —  AJUSTES GERAIS DO SITE
-   Última alteração: 01/01/2027 às 09:40
+   Última alteração: 01/01/2027 às 20:39
    ============================================================ */
 
 const CONFIG = {
@@ -20,6 +20,12 @@ const CONFIG = {
 
   // Link público do formulário no Baserow. Só serve para enviar, não para ler.
   formulario: "https://baserow.io/form/M50LfyTzstnwSgkPQoeYmj2SfAgUciRRRpjYghGQJ7A",
+
+  // Progresso da Escola: link do formulário de uma tabela só dela no Baserow.
+  escolaFormulario: "https://baserow.io/form/W1jyaZYVTgNJAF43WAt_07e9YlxiYjjJt4fxsr_1iqg",
+
+  // Progresso da Escola: link da lista pública da mesma tabela. O conteúdo sai do site trancado com o ID de cada membro.
+  escolaLista: "https://baserow.io/public/grid/2TuLP__PiYoaf-N0jXYL_Sn4WEQZr8ruS5JKhogBO34",
 
   // O que aparece no card digital, além da identificação.
   card: {
