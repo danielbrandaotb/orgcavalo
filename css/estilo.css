@@ -1,6 +1,6 @@
 /* ============================================================
    css/estilo.css  —  APARÊNCIA DO SITE
-   Atualizado em 01/01/2027 às 11:30
+   Atualizado em 01/01/2027 às 13:04
    ÍNDICE
      1. Temas e cores        6. Partida em destaque
      2. Fonte e base         7. Membros, aro e perfil
@@ -169,12 +169,33 @@ html:not(.membro-dentro) #menu .so-membro { display: none; }   /* Treinar só ap
 .resumo-selos { display: none; max-width: 360px; margin-top: 16px; }
 .com-avaliacao .resumo-selos { display: grid; gap: 12px; }
 .resumo-selos p { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
-.resumo-selos p span { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.resumo-selos.aberto { display: grid; gap: 12px; }
+.resumo-selos button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 4px; margin-left: -4px; border-radius: 3px; font-variant-numeric: tabular-nums; } .resumo-selos button:hover { background: var(--casa); }
+.resumo-selos p.precisao { display: block; color: var(--apoio); } .precisao b { color: var(--texto); font-size: 1.375rem; font-weight: 800; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+/* Em volta do tabuleiro: nome, peças capturadas, relógio, coordenadas */
+.faixa-jogador { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; }
+.faixa-jogador .retrato { width: 46px; border-width: 2px; }
+.quem-joga { flex: 1; min-width: 0; }
+.nome-jogador { display: flex; align-items: center; gap: 8px; line-height: 1.25; } .nome-jogador b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marca-bot { flex: none; padding: 1px 6px; border-radius: 3px; background: var(--destaque); color: #000; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; }
+.tomadas { display: flex; align-items: center; height: 20px; color: var(--apoio); font-size: 0.875rem; font-weight: 600; } .tomadas .peca { width: 20px; height: 20px; margin-right: -9px; } .tomadas .outro-tipo { margin-left: 8px; } .tomadas span { margin-left: 14px; }
+.relogio-jogo { flex: none; min-width: 104px; padding: 7px 12px; border-radius: 4px; background: var(--casa); color: var(--apoio); font-size: 1.5rem; line-height: 1.2; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.relogio-jogo.correndo { background: #fff; color: #000; box-shadow: inset 0 0 0 2px #000; } .relogio-jogo.correndo.acabando { background: #c81e1e; color: #fff; }
+.coord { position: absolute; z-index: 1; font-size: 0.75rem; line-height: 1; font-style: normal; font-weight: 700; color: #55524a; pointer-events: none; } .escura .coord { color: #e6d9b0; } .coord.fileira { top: 4px; left: 4px; } .coord.coluna { right: 4px; bottom: 4px; }
+.ultima .coord { color: #111; }
+.tabuleiro-partida { position: relative; } .setas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; } .setas path { fill: #3fae2a; stroke: #0b2b06; stroke-width: .02; opacity: .88; } .setas .outra { opacity: .5; }
+[data-icones="nao"] :is(.selo.na-casa, .lances .selo, .avaliacao p .selo, .marco) { display: none !important; }
+.peca-nota { display: inline-block; width: 1.15em; height: 1.15em; margin-right: 1px; vertical-align: -0.2em; fill: currentColor; stroke: none; } .peca-nota .traco { fill: var(--fundo); } .lance-escrito { white-space: nowrap; }
+.opcoes-mesa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; max-width: 360px; margin-top: 16px; font-size: 0.9375rem; }
+.opcao-som { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--apoio); } .opcao-som :is(.icone, .selo) { width: 22px; height: 22px; } .opcao-icones[aria-pressed="false"] .selo { opacity: .35; } .opcao-som:hover { color: var(--texto); }
+.opcao-notacao { display: flex; } .opcao-notacao button { min-width: 52px; min-height: 40px; border: 2px solid var(--linha); font-weight: 600; } .opcao-notacao button + button { margin-left: -2px; } .opcao-notacao button:first-child { border-radius: 4px 0 0 4px; } .opcao-notacao button:last-child { border-radius: 0 4px 4px 0; } .opcao-notacao button[aria-pressed="true"] { position: relative; border-color: var(--destaque); }
+.grafico-partida { position: relative; height: 84px; margin-top: 14px; background: #2b2a27; border: 1px solid var(--borda); cursor: pointer; } .grafico-partida svg { display: block; width: 100%; height: 100%; } .grafico-partida polygon { fill: #fff; } .grafico-partida path { stroke: #8a867a; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.grafico-partida .agora { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--destaque); box-shadow: 0 0 0 1px #000; } .grafico-partida .marco { position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--selo); box-shadow: 0 0 0 1.5px #000; }
+.botoes-destaque { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .avaliacao .botoes-destaque button, .botoes-destaque button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 2px solid var(--borda); border-radius: 4px; color: var(--texto); font-size: 0.9375rem; font-weight: 600; text-decoration: none; } .botoes-destaque button:hover { border-color: var(--destaque); } .botoes-destaque .icone { width: 18px; height: 18px; }
+/* Arrastar */
+.arrastavel { cursor: grab; touch-action: none; } .levando .peca { opacity: .3; } .jogavel .casa.sobre { box-shadow: inset 0 0 0 4px var(--destaque); }
+.peca-solta { position: fixed; z-index: 99; transform: translate(-50%, -50%); pointer-events: none; cursor: grabbing; }
 #partida-texto h3 { font-size: 1.5rem; }
-.jogadores { margin-top: 12px; font-weight: 600; }
-.jogadores span { display: flex; align-items: center; gap: 10px; }
-.jogadores span::before { content: ""; width: 14px; height: 14px; border: 1px solid var(--borda); background: #fff; }
-.jogadores .lado-pretas::before { background: #000; }
 .comentario { margin: 16px 0 8px; max-width: 60ch; }
 .lances { position: relative; display: grid; grid-template-columns: 1fr 1fr; max-width: 360px; max-height: 208px; margin-top: 16px; overflow-y: auto; border-block: 1px solid var(--linha); font-variant-numeric: tabular-nums; }
 .lances li { display: flex; align-items: center; }
@@ -485,7 +506,7 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
 .promove { width: 48px; height: 48px; margin: 0 4px; background: #b9b08c; border-radius: 4px; vertical-align: middle; } .promove .peca { margin: auto; }
 /* Jogar contra o Cavalo, teste de rating e finais */
 .retrato { position: relative; flex: none; width: 72px; aspect-ratio: 1; display: grid; place-items: center; background: #55524a; border: 3px solid var(--destaque); border-radius: 50%; }
-.retrato .peca { width: 76%; } .retrato .selo { position: absolute; right: -8px; bottom: -4px; width: 30px; height: 30px; }
+.retrato .peca { width: 76%; }
 .modos .retrato { width: 52px; } .modos li > div:not(.retrato) { flex: 1; }
 .seguir + .treinador { margin-top: 20px; }
 .treinador { display: flex; align-items: flex-start; gap: 18px; }
@@ -496,11 +517,12 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
 .ferramentas-jogo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .ferramenta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 92px; min-height: 64px; padding: 8px 10px; border: 2px solid var(--borda); border-radius: 4px; font-size: 0.875rem; font-weight: 600; }
 .ferramenta .icone { width: 24px; height: 24px; } .ferramenta:hover:not(:disabled), .ferramenta[aria-pressed="true"] { border-color: var(--destaque); } .ferramenta:disabled { opacity: .4; cursor: default; } .ferramenta.confirma { border-color: var(--derrota); color: var(--derrota); }
-.ferramentas-jogo.passos-jogo .ferramenta { flex-direction: row; min-height: 44px; }
+.ferramentas-jogo.passos-jogo .ferramenta { flex-direction: row; min-height: 44px; } .passos-jogo .ferramenta[data-foco="depois"] { flex-direction: row-reverse; }
 .termometro { display: flex; align-items: center; gap: 14px; margin-top: 16px; } .faixa-nivel { flex: 1; height: 12px; background: #3a3a3a; border: 1px solid var(--borda); border-radius: 3px; overflow: hidden; } .faixa-nivel i { display: block; height: 100%; background: #fff; transition: width .3s; }
 .linhas-motor { margin-top: 10px; font-variant-numeric: tabular-nums; } .linhas-motor li { padding: 4px 0; } .linhas-motor b { display: inline-block; min-width: 76px; }
 .com-selos .selo { display: inline-block; width: 20px; height: 20px; } .tela-jogo .lances button:disabled { cursor: default; opacity: 1; }
 .jogo-escolha { max-width: 760px; margin-top: 20px; }
+.opcao-jogo.ritmos > .linha-ritmo { grid-template-columns: 148px repeat(3, minmax(0, 1fr)); margin-top: 10px; } .opcao-jogo.ritmos > .sem-relogio { display: block; } .nome-ritmo { display: flex; align-items: center; gap: 10px; font-weight: 600; } .nome-ritmo .icone { width: 26px; height: 26px; color: var(--ouro); } .ritmos b { font-variant-numeric: tabular-nums; } .nota-ritmo { margin-top: 12px; font-size: 0.9375rem; }
 .opcao-jogo { width: 100%; min-width: 0; margin: 28px 0 0; padding: 0; border: 0; } .opcao-jogo legend { padding: 0; margin-bottom: 10px; font-size: 1.1875rem; font-weight: 700; font-stretch: 112%; }
 .opcao-jogo > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .opcao-jogo.larga > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } .opcao-jogo.ratings > div { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .opcao-jogo label { position: relative; cursor: pointer; } .opcao-jogo input { position: absolute; opacity: 0; } .opcao-jogo label > span { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 52px; padding: 10px 14px; border: 2px solid var(--borda); border-radius: 4px; }
@@ -593,7 +615,8 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
   .partida, .duas-colunas, .historia, .caminho { grid-template-columns: 1fr; }
   .partida { gap: 28px; grid-template-columns: minmax(0, 1fr); }
   .partida > div:first-child { margin-inline: calc(var(--margem) * -1); }
-  .avaliacao p { padding-inline: var(--margem); }
+  .avaliacao p, .faixa-jogador { padding-inline: var(--margem); } .faixa-jogador { min-height: 56px; padding-block: 5px; } .avaliacao .botoes-destaque { padding-inline: var(--margem); } .coord { font-size: 0.625rem; } .coord.fileira { top: 2px; left: 2px; } .coord.coluna { right: 2px; bottom: 2px; }
+  .opcoes-mesa { max-width: none; } .avaliacao .botoes-destaque button, .botoes-destaque button { padding: 0 4px; gap: 2px; font-size: 0.875rem; white-space: nowrap; } #partida-grafico .grafico-partida { margin-inline: var(--margem); } .opcao-jogo.ritmos > .linha-ritmo { grid-template-columns: 112px repeat(3, minmax(0, 1fr)); gap: 6px; } .nome-ritmo { gap: 6px; font-size: 0.9375rem; } .nome-ritmo .icone { width: 22px; height: 22px; }
   .controles { padding-inline: var(--margem); }
   .controles button { min-width: 40px; }
   .controles p { min-width: 0; padding: 0 4px; line-height: 1.2; font-size: 0.9375rem; }
@@ -659,3 +682,4 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
 @media (max-width: 400px) { .botao-entrar.dentro { padding: 0 4px; } .botao-entrar.dentro > span:last-child { display: none; } }   /* só a foto, para o nome do clube caber */
 @media (max-width: 350px) { :root { --margem: 14px; } .marca { gap: 6px; font-size: 0.8125rem; } .marca img { width: 28px; height: 28px; } .topo { gap: 4px; padding-right: 4px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.frase-analise { min-height: 1.6em; font-size: 1.0625rem; } .colar-partida { margin-top: 16px; }

@@ -1,6 +1,6 @@
 /* ============================================================
    js/teste.js  —  ESTIMAR MEU RATING
-   Atualizado em 01/01/2027 às 11:30
+   Atualizado em 01/01/2027 às 13:04
    São 15 posições, uma tentativa em cada. Acertou, vem uma mais difícil;
    errou, uma mais fácil. Não entra no ranking do clube.
    ============================================================ */
@@ -23,7 +23,7 @@ const testeAberto = () => TESTE.n > 0 && TESTE.n <= TAMANHO_TESTE;
 function abrirTeste() {
   if (testeAberto()) { TREINO.modo = "teste"; proximaPosicao(true); return; }
   const t = lerProgresso().testes.at(-1), falta = diasParaTeste(); TREINO.ex = null;
-  preencher("treino", voltarAosTreinos(), falaDoCavalo("São 15 posições, em uns 10 minutos. Uma tentativa em cada, sem dica. No fim eu digo o seu rating aproximado.", "", "teste-titulo", "Estimar meu rating"),
+  preencher("treino", voltarAosTreinos(), falaDoCavalo("São 15 posições, em uns 10 minutos. Uma tentativa em cada, sem dica. No fim eu digo o seu rating aproximado.", "teste-titulo", "Estimar meu rating"),
     t && blocoResultado(t), falta ? criar("p", { classe: "apoio", texto: `Você pode refazer em ${falta === 1 ? "1 dia" : `${falta} dias`}. Treine um pouco antes.` }) : criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: comecarTeste }, "Começar o teste")),
     criar("p", { classe: "apoio", texto: "Mede mais a tática do que uma partida inteira, então pode não bater com o Chess.com. Fica só neste aparelho e não entra no ranking." }));
   document.getElementById("teste-titulo").focus({ preventScroll: true });
@@ -42,7 +42,7 @@ function acabarTeste() {
   const { r, dp } = resumoDaGrade(TESTE.grade), x = lerProgresso(), t = { em: hojeTreino(), r: arredondar(r), de: Math.max(100, arredondar(r - dp)), ate: arredondar(r + dp), certos: TESTE.certos }, erros = TESTE.erros.slice();
   x.testes = [...x.testes, t].slice(-20); if (!x.dias.includes(t.em)) x.dias.push(t.em); erros.forEach(id => { x.revisar[id] ||= { passo: 0, em: t.em }; }); gravarProgresso(x); TESTE.n = 0; TREINO.ex = null;
   const temas = erros.map(id => acharExercicio(id).tema), fraco = temas.sort((a, b) => temas.filter(y => y === b).length - temas.filter(y => y === a).length)[0], elo = ratingSugerido();
-  preencher("treino", voltarAosTreinos(), falaDoCavalo(`Você acertou ${t.certos} de ${TAMANHO_TESTE}.${fraco ? ` O que mais pegou foi: ${TEMAS[fraco].toLowerCase()}.` : " Impecável!"}`, "", "teste-titulo", "Seu rating aproximado"), blocoResultado(t),
+  preencher("treino", voltarAosTreinos(), falaDoCavalo(`Você acertou ${t.certos} de ${TAMANHO_TESTE}.${fraco ? ` O que mais pegou foi: ${TEMAS[fraco].toLowerCase()}.` : " Impecável!"}`, "teste-titulo", "Seu rating aproximado"), blocoResultado(t),
     criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: () => { ESCOLHA.elo = elo; escolherJogo(); } }, `Jogar contra o Cavalo ${elo}`), erros.length > 0 && criar("button", { type: "button", classe: "botao contorno", aoClicar: () => treinar("revisar") }, "Rever o que errei")));
   document.getElementById("teste-titulo").focus({ preventScroll: true });
 }

@@ -1,6 +1,6 @@
 /* ============================================================
    js/xadrez.js  —  LÊ UMA PARTIDA (PGN) E DESENHA AS PEÇAS
-   Atualizado em 30/12/2026 às 14:40
+   Atualizado em 01/01/2027 às 13:04
    Entende a notação do Chess.com e do Lichess: roque, promoção,
    captura en passant, xeque, comentários e variantes.
    ============================================================ */
@@ -212,9 +212,9 @@ const TETO = { imprecisao: 70, erro: 40, chancePerdida: 40, capivarada: 10 };
 // Precisão de [brancas, pretas], de 0 a 100. Livro e lance forçado não contam,
 // porque não foram escolha do jogador. Um erro pesa mais que vários acertos, e
 // os momentos tensos pesam mais que os parados (mesma ideia usada no Lichess).
-function precisaoDoPgn(pgn) {
-  const c = chancesDoPgn(pgn); if (!c) return null;
-  const n = c.length - 1, selos = selosDoPgn(pgn), janelaDe = Math.min(8, Math.max(2, Math.floor(n / 10)));
+function precisaoDoPgn(pgn) { const c = chancesDoPgn(pgn); return c && precisaoDe(c, selosDoPgn(pgn)); }
+function precisaoDe(c, selos) {
+  const n = c.length - 1, janelaDe = Math.min(8, Math.max(2, Math.floor(n / 10)));
   return [0, 1].map(lado => {
     let l = [];
     for (let i = lado; i < n; i += 2) {

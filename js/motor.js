@@ -1,6 +1,6 @@
 /* ============================================================
    js/motor.js  —  O STOCKFISH NO APARELHO DE QUEM JOGA
-   Atualizado em 01/01/2027 às 11:30
+   Atualizado em 01/01/2027 às 13:04
    Só abre quando alguém começa uma partida contra o computador. Roda no
    próprio aparelho: nenhum lance sai dele.
    Stockfish 19, licença GPL-3.0: stockfish/LICENSE-STOCKFISH.txt
@@ -56,8 +56,9 @@ function escolherFraco(lista, { acaso, solta }, sorte = Math.random) {
   let r = sorte() * pesos.reduce((a, b) => a + b, 0); for (const [i, p] of pesos.entries()) { r -= p; if (r <= 0) return lista[i].uci; }
   return lista[0].uci;
 }
-async function lanceDoComputador(fen, lances, atual, elo) {
+// teto: o tempo que ele pode gastar, quando a partida tem relógio.
+async function lanceDoComputador(fen, lances, atual, elo, teto = Infinity) {
   if (FRACOS[elo]) return escolherFraco(await pedirMotor([FORCA_TOTAL, "setoption name MultiPV value 80", "position fen " + atual, "go depth " + FRACOS[elo].fundo]), FRACOS[elo]);
   const forca = elo >= 3200 ? [FORCA_TOTAL] : ["setoption name UCI_LimitStrength value true", "setoption name UCI_Elo value " + elo];
-  return (await pedirMotor([...forca, "setoption name MultiPV value 1", `position fen ${fen}${lances.length ? " moves " + lances.join(" ") : ""}`, "go movetime " + (elo >= 3200 ? 1500 : 600)])).lance;
+  return (await pedirMotor([...forca, "setoption name MultiPV value 1", `position fen ${fen}${lances.length ? " moves " + lances.join(" ") : ""}`, "go movetime " + Math.round(Math.min(elo >= 3200 ? 1500 : 600, teto))])).lance;
 }
