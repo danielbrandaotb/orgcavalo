@@ -1,6 +1,6 @@
 /* ============================================================
-   dados/curso/finais.js  —  CURSO, FINAIS
-   Atualizado em 01/01/2027 às 17:40
+   dados/curso/finais.js  —  CURSO, RETA FINAL
+   Atualizado em 01/01/2027 às 18:09
    ============================================================ */
 
 CURSO.licoes["finais"] = [

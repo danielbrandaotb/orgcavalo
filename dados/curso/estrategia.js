@@ -1,6 +1,6 @@
 /* ============================================================
-   dados/curso/estrategia.js  —  CURSO, ESTRATÉGIA
-   Atualizado em 01/01/2027 às 17:40
+   dados/curso/estrategia.js  —  CURSO, O PLANO
+   Atualizado em 01/01/2027 às 18:09
    ============================================================ */
 
 CURSO.licoes["estrategia"] = [

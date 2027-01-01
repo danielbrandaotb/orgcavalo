@@ -1,6 +1,6 @@
 /* ============================================================
-   dados/curso/mates.js  —  CURSO, PADRÕES DE MATE
-   Atualizado em 01/01/2027 às 17:40
+   dados/curso/mates.js  —  CURSO, XEQUE-MATE
+   Atualizado em 01/01/2027 às 18:09
    ============================================================ */
 
 CURSO.licoes["mates"] = [

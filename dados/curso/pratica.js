@@ -1,6 +1,6 @@
 /* ============================================================
-   dados/curso/pratica.js  —  CURSO, JOGO PRÁTICO
-   Atualizado em 01/01/2027 às 17:40
+   dados/curso/pratica.js  —  CURSO, DIA DE TORNEIO
+   Atualizado em 01/01/2027 às 18:09
    ============================================================ */
 
 CURSO.licoes["pratica"] = [

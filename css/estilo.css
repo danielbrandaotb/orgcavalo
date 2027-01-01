@@ -1,6 +1,6 @@
 /* ============================================================
    css/estilo.css  —  APARÊNCIA DO SITE
-   Atualizado em 01/01/2027 às 15:20
+   Atualizado em 01/01/2027 às 18:38
    ÍNDICE
      1. Temas e cores        6. Partida em destaque
      2. Fonte e base         7. Membros, aro e perfil
@@ -146,6 +146,8 @@ html:not(.membro-dentro) #menu .so-membro { display: none; }   /* Treinar só ap
 .peca.preta { fill: #111; stroke: #f0f0f0; stroke-width: 1.1; }
 .peca.branca .traco { fill: #111; stroke: none; }
 .peca.preta .traco { fill: #f0f0f0; stroke: none; }
+.peca.peca-madeira.branca { fill: #f0d6a4; stroke: #4a2c14; } .peca.peca-madeira.branca .traco { fill: #4a2c14; }
+.peca.peca-madeira.preta { fill: #6b3a1c; stroke: #f0dcc0; } .peca.peca-madeira.preta .traco { fill: #f0dcc0; }
 .controles { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
 .controles button { min-width: 44px; height: 44px; font-size: 1.5rem; line-height: 1; border-radius: 4px; background: var(--casa); }
 .controles button:hover { background: var(--destaque); color: #000; }

@@ -1,6 +1,6 @@
 /* ============================================================
-   dados/curso/pretas.js  —  CURSO, DEFESAS DE PRETAS
-   Atualizado em 01/01/2027 às 17:40
+   dados/curso/pretas.js  —  CURSO, DE PRETAS
+   Atualizado em 01/01/2027 às 18:09
    ============================================================ */
 
 CURSO.licoes["pretas"] = [

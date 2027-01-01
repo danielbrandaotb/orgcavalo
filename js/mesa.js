@@ -1,6 +1,6 @@
 /* ============================================================
    js/mesa.js  —  O QUE FICA EM VOLTA DO TABULEIRO
-   Atualizado em 01/01/2027 às 14:17
+   Atualizado em 01/01/2027 às 18:41
    Nomes, peças capturadas, coordenadas, notação, gráfico e destaques.
    As partidas dos torneios e as partidas contra o Cavalo usam o mesmo.
    ============================================================ */
@@ -8,7 +8,8 @@
 // ---------- 1. Preferências, neste aparelho ----------
 const NOTACOES = { icone: "peça", pt: "Cf3", en: "Nf3" }, MESA = { som: true, notacao: "icone", icones: true, tabuleiro: "clube", pecas: "clube" };
 // Cores do tabuleiro [nome, casa clara, casa escura] e desenhos das peças. Só para membros.
-const TABULEIROS = { clube: ["Clube", "#e6d9b0", "#55524a"], madeira: ["Madeira", "#ecd3a8", "#9c6840"], campo: ["Campo", "#e9ead0", "#66874f"], mar: ["Mar", "#dde6ee", "#587a9c"], pedra: ["Pedra", "#dcdcdc", "#7b7b7b"], noite: ["Noite", "#a3a7bd", "#3d4160"] }, ESTILOS_PECAS = { clube: "Clube", reta: "Retas", letra: "Letras" };
+const TABULEIROS = { clube: ["Clube", "#e6d9b0", "#55524a"], madeira: ["Madeira", "#ecd3a8", "#9c6840"], campo: ["Campo", "#e9ead0", "#66874f"], mar: ["Mar", "#dde6ee", "#587a9c"], pedra: ["Pedra", "#dcdcdc", "#7b7b7b"], noite: ["Noite", "#a3a7bd", "#3d4160"],
+  grama: ["Grama", "#f1f1da", "#6f9a52"], cafe: ["Café", "#e8d8c3", "#7d5a46"], gelo: ["Gelo", "#eef5f8", "#8fb3c6"], uva: ["Uva", "#e9e0f0", "#82699f"], coral: ["Coral", "#f8e4da", "#c9765f"], lagoa: ["Lagoa", "#dcefe9", "#3f8a83"], areia: ["Areia", "#f4ead2", "#c2a06a"], jornal: ["Jornal", "#f5f5f5", "#a6a6a6"], rosa: ["Rosa", "#fbe6ee", "#c2718f"] }, ESTILOS_PECAS = { clube: "Clube", reta: "Retas", classica: "Clássicas", cheia: "Cheias", ficha: "Fichas", madeira: "Madeira", pixel: "Pixel" };
 try { const x = JSON.parse(localStorage.getItem("orgcavalo-mesa")); if (typeof x?.som === "boolean") MESA.som = x.som; if (typeof x?.icones === "boolean") MESA.icones = x.icones; if (TABULEIROS[x?.tabuleiro]) MESA.tabuleiro = x.tabuleiro; if (ESTILOS_PECAS[x?.pecas]) MESA.pecas = x.pecas; if (NOTACOES[x?.notacao]) MESA.notacao = x.notacao; } catch { /* fica o padrão */ }
 // Com os ícones desligados, o estilo esconde os selos em todas as telas.
 const aplicarIcones = () => { document.documentElement.dataset.icones = MESA.icones ? "sim" : "nao"; }; aplicarIcones();
@@ -16,12 +17,33 @@ function mudarMesa(novo) { Object.assign(MESA, novo); aplicarIcones(); aplicarTa
 
 const ehMembro = () => typeof EU !== "undefined" && Boolean(EU.membro);
 function aplicarTabuleiro() { const [, clara, escura] = TABULEIROS[ehMembro() ? MESA.tabuleiro : "clube"], s = document.documentElement.style; s.setProperty("--casa-clara-t", clara); s.setProperty("--casa-escura-t", escura); }
-// Peças retas, feitas só com formas simples. As de letra usam R D T B C P.
+// Peças retas, feitas só com formas simples.
 const PECAS_RETAS = { P: '<path d="M15 33l4-12h7l4 12z"/><circle cx="22.5" cy="15.500" r="6"/><path d="M12 33h21v6H12z"/>', R: '<path d="M12 8h5v4h3V8h5v4h3V8h5v10H12z"/><path d="M15 18h15v15H15z"/><path d="M11 33h23v6H11z"/>', B: '<path d="M22.500 6l9 14-5 13h-8l-5-13z"/><path d="M22.500 14v9M18.500 18.500h8" fill="none"/><path d="M12 33h21v6H12z"/>',
   Q: '<path d="M8 11l7.500 9 7-13 7 13L37 11l-4.500 22h-20z"/><path d="M11 33h23v6H11z"/>', K: '<path d="M20.500 4h4v4h4v4h-4v5h-4v-5h-4V8h4z"/><path d="M11 17h23l-4 16H15z"/><path d="M11 33h23v6H11z"/>', N: '<path d="M15 33l1-8-6-1-1-6 10-7 1-5 4 4c8 2 11 12 9 23z"/><circle class="traco" cx="18.500" cy="16" r="1.700"/><path d="M12 33h22v6H12z"/>' };
+// Clássicas: feitas no torno, com anéis e detalhes. Desenho do clube.
+const BASE_CLASSICA = '<path d="M13 33.500h19c2 1 3.500 2.500 3.500 5.500h-26c0-3 1.500-4.500 3.500-5.500z"/>';
+const PECAS_CLASSICAS = { P: '<path d="M19.500 19.500c0 6-2 10-6.500 14h19c-4.500-4-6.500-8-6.500-14z"/><path d="M16.500 18.500q6-2.500 12 0v2q-6 1.800-12 0z"/><circle cx="22.500" cy="12.500" r="5.500"/>' + BASE_CLASSICA,
+  R: '<path d="M16 16.500c0 7-.8 12-3 17h19c-2.200-5-3-10-3-17z"/><path d="M12 7.500h5v3h3.200v-3h4.600v3H28v-3h5v6.800l-3.500 3h-14l-3.500-3z"/><path d="M14.800 29.500h15.400" fill="none"/>' + BASE_CLASSICA,
+  B: '<path d="M19 27c0 3-1.800 5-5 6.500h17c-3.200-1.500-5-3.500-5-6.500z"/><path d="M22.500 8.500c5 3.500 8 8 8 12 0 3.500-2.500 6-5 7h-6c-2.500-1-5-3.500-5-7 0-4 3-8.500 8-12z"/><circle cx="22.500" cy="6.800" r="2.300"/><path d="M25.500 13l-4 6.500M17.500 27.500h10" fill="none"/>' + BASE_CLASSICA,
+  Q: '<path d="M10 14.500l5 15.500c.3 1.500-.5 2.500-2 3.500h19c-1.500-1-2.300-2-2-3.500l5-15.500-6 7-2.200-10-4.300 9-4.300-9-2.200 10z"/><circle cx="9.500" cy="13" r="2.200"/><circle cx="18" cy="10" r="2.200"/><circle cx="27" cy="10" r="2.200"/><circle cx="35.500" cy="13" r="2.200"/><path d="M15 29q7.500-2 15 0" fill="none"/>' + BASE_CLASSICA,
+  K: '<path d="M22.500 17c4-5 13-3.500 13 3 0 4.500-4.500 7-5.500 10-.3 1.500.5 2.500 2 3.500H13c1.500-1 2.300-2 2-3.500-1-3-5.500-5.500-5.500-10 0-6.500 9-8 13-3z"/><path d="M21 3.500h3v3h3v3h-3V15h-3V9.500h-3v-3h3z"/><path d="M15 29q7.500-2 15 0M22.500 17v9.500" fill="none"/>' + BASE_CLASSICA,
+  N: '<path d="M14 33.500c-.5-6 6-8.500 6-13-2 1.800-4.500 2-6 3.500-1.200 1.200-2.500 1.500-3.800.3-1.500-1.300-1.800-2.800-.7-4.300l5-7.500c.8-1.500 1.300-3.500 1.200-5.500l4 3c9 .5 14 8 12.800 23.500z"/><path d="M22.500 13.500c5 2 7.500 8 7 16.500M26 11.800c1 .6 2 1.400 2.800 2.400" fill="none"/><circle class="traco" cx="17.200" cy="14.800" r="1.400"/>' + BASE_CLASSICA };
+// Cheias: silhuetas largas e sem detalhes, boas para tela pequena.
+const PECAS_CHEIAS = { P: '<path d="M22.500 8a6.500 6.500 0 0 1 4.800 10.900c4 2.100 5.700 6.100 6.200 11.100H36v8H9v-8h2.500c.5-5 2.200-9 6.200-11.100A6.500 6.500 0 0 1 22.500 8z"/>',
+  R: '<path d="M9 6h7v4h3.500V6h6v4H29V6h7v11l-4 3 1 10h3v8H9v-8h3l1-10-4-3z"/>', B: '<path d="M22.500 4a3.200 3.200 0 0 1 2.300 5.400c5 3.600 7.700 7.600 7.700 12 0 3.400-1.500 6.100-4 8.600H36v8H9v-8h7.500c-2.500-2.500-4-5.200-4-8.600 0-4.400 2.700-8.400 7.700-12A3.200 3.200 0 0 1 22.500 4z"/><path class="traco" d="M21 14h3v4h4v3h-4v4h-3v-4h-4v-3h4z"/>',
+  Q: '<path d="M6 11a2.800 2.800 0 1 1 4.300 1.300L15 19l2-9.500a2.800 2.800 0 1 1 3 0l2.500 8 2.500-8a2.800 2.800 0 1 1 3 0L30 19l4.700-6.700A2.800 2.800 0 1 1 37.500 13L33 30h3v8H9v-8h3L7.500 13A2.800 2.800 0 0 1 6 11z"/>', K: '<path d="M20 3h5v3.500h3.500v5H25V16c5-4.500 13-2 13 4.500 0 4.500-3 7-5 9.500h3v8H9v-8h3c-2-2.500-5-5-5-9.500C7 14 15 11.500 20 16v-4.500h-3.500v-5H20z"/>',
+  N: '<path d="M15 5l5.500 3.500C31 9 36 17 34.500 30H36v8H9v-8h4c0-5 4-6.500 5-9.500-2.500.3-4 1.500-5.500 3-1.800 1.600-4 1.200-5.300-.8-1.200-1.800-.8-3.500.5-5.200L14 10z"/><circle class="traco" cx="18" cy="14.500" r="1.900"/>' };
+// Pixel: cada # é um quadrado de 3 unidades.
+const PONTOS = { P: "....##....|...####...|...####...|....##....|...####...|....##....|...####...|..######..|..######..", R: "##..##..##|##..##..##|##########|.########.|..######..|..######..|..######..|.########.|##########|##########", N: "....#.#...|...#####..|..#.#####.|.########.|##########|###..#####|##..#####.|...######.|..########|.#########", B: "....##....|...####...|..####.#..|..###.##..|..######..|...####...|....##....|...####...|.########.|.########.", Q: "#..#..#..#|#..#..#..#|##.####.##|##########|.########.|.########.|..######..|..######..|.########.|.########.", K: "....##....|..######..|....##....|....##....|###.##.###|##########|.########.|..######..|.########.|.########." };
+const pixels = t => { const l = PONTOS[t].split("|"), topo = 38 - l.length * 3; return l.map((x, y) => [...x].map((c, i) => c === "#" ? `M${7.5 + i * 3} ${topo + y * 3}h3v3h-3z` : "").join("")).join(""); };
+const DESENHO_ESTILO = {
+  reta: t => PECAS_RETAS[t], classica: t => PECAS_CLASSICAS[t], cheia: t => PECAS_CHEIAS[t], madeira: t => PECAS_CLASSICAS[t],
+  ficha: t => `<circle cx="22.500" cy="22.500" r="20"/><circle cx="22.500" cy="22.500" r="17" fill="none"/><g class="traco" transform="translate(7.200 6.500) scale(.68)">${t === "B" ? PECAS_CHEIAS.B.replace('"/><path class="traco" d="', "").replace("<path", '<path fill-rule="evenodd"') : PECAS_CHEIAS[t].replace(/<circle class="traco"[^>]*>/, "")}</g>`,
+  pixel: t => { const d = pixels(t); return `<path d="${d}" stroke-width="3.400" stroke-linejoin="miter"/><path d="${d}" style="stroke:none" shape-rendering="crispEdges"/>`; }
+};
 function pecaDoTabuleiro(p) {
   const estilo = ehMembro() ? MESA.pecas : "clube"; if (estilo === "clube") return desenharPeca(p);
-  const t = p.toUpperCase(), m = document.createElement("template"); m.innerHTML = `<svg viewBox="0 0 45 45" class="peca ${ehBranca(p) ? "branca" : "preta"}" aria-hidden="true">${estilo === "reta" ? PECAS_RETAS[t] : `<circle cx="22.500" cy="22.500" r="17.500"/><text class="traco" x="22.500" y="30.500" text-anchor="middle" font-size="23" font-weight="800">${{ ...EM_PORTUGUES, P: "P" }[t]}</text>`}</svg>`; return m.content.firstChild;
+  const m = document.createElement("template"); m.innerHTML = `<svg viewBox="0 0 45 45" class="peca ${ehBranca(p) ? "branca" : "preta"} peca-${estilo}" aria-hidden="true">${DESENHO_ESTILO[estilo](p.toUpperCase())}</svg>`; return m.content.firstChild;
 }
 
 const ICONES = { voltar: '<path d="M9 7 4 12l5 5M4.500 12H15a5 5 0 0 1 0 10h-3"/>', dica: '<path d="M9 18h6M10 21.500h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.100 1 1.900V15.500h5v-.2c0-.8.4-1.400 1-1.900A6 6 0 0 0 12 3z"/>', analise: '<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>', desistir: '<path d="M5 21V4M5 4h12l-3 4 3 4H5"/>', antes: '<path d="M15 5l-7 7 7 7"/>', depois: '<path d="M9 5l7 7-7 7"/>',

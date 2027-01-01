@@ -1,6 +1,6 @@
 /* ============================================================
-   dados/curso/taticas.js  —  CURSO, TÁTICAS
-   Atualizado em 01/01/2027 às 17:40
+   dados/curso/taticas.js  —  CURSO, CAÇA ÀS PEÇAS
+   Atualizado em 01/01/2027 às 18:09
    ============================================================ */
 
 CURSO.licoes["taticas"] = [

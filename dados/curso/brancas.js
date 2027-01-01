@@ -1,6 +1,6 @@
 /* ============================================================
-   dados/curso/brancas.js  —  CURSO, ABERTURAS DE BRANCAS
-   Atualizado em 01/01/2027 às 17:40
+   dados/curso/brancas.js  —  CURSO, DE BRANCAS
+   Atualizado em 01/01/2027 às 18:09
    ============================================================ */
 
 CURSO.licoes["brancas"] = [

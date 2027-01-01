@@ -1,6 +1,6 @@
 /* ============================================================
-   dados/curso/modelo.js  —  CURSO, PARTIDAS-MODELO
-   Atualizado em 01/01/2027 às 17:40
+   dados/curso/modelo.js  —  CURSO, PARTIDAS IMORTAIS
+   Atualizado em 01/01/2027 às 18:09
    ============================================================ */
 
 CURSO.licoes["modelo"] = [
