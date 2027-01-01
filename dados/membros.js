@@ -1,11 +1,11 @@
 /* ============================================================
    dados/membros.js  —  ELENCO DO CLUBE
-   Última alteração: 31/12/2026 às 15:29
+   Última alteração: 01/01/2027 às 20:37
    ============================================================ */
 
 // id_publico: matrícula vitalícia. pin_hash: SHA-256 do ID completo. O PIN não fica aqui.
 // ULTIMO_ID: maior matrícula já usada. Nenhum número volta, nem o de quem saiu.
-const ULTIMO_ID = 10;
+const ULTIMO_ID = 11;
 
 const MEMBROS = [
   {
@@ -117,5 +117,16 @@ const MEMBROS = [
     desde: "31/12/2026",
     pioneiro: false,
     foto: "arthur-brito.webp"
+  },
+  {
+    nome: "Heitor Saraiva",
+    usuario: "heitorll68",
+    id_publico: "OC-011",
+    status: "ativo",
+    pin_hash: "0955bd04dd6b1d4af1aa38cd1bfd036fc68e4783b9f56cd3b030622836034e47",
+    cargo: "",
+    desde: "01/01/2027",
+    pioneiro: false,
+    foto: "heitor-saraiva.webp"
   }
 ];
