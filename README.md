@@ -9,7 +9,7 @@ Site oficial da **Organização Cavalo**, clube de xadrez online fundado em Parn
 - **Torneios:** próximas datas, chaveamento de cada edição, pódio completo e classificação.
 - **Ranking:** pontos, vitórias, empates e derrotas dos torneios do clube.
 - **Membros:** perfil de cada jogador, com matrícula, campanha, rivais mais enfrentados e insígnias. Cada perfil tem link próprio, como [#membro-OC-001](https://danielbrandaotb.github.io/orgcavalo/#membro-OC-001).
-- **Treinar:** exercícios tirados das partidas do clube e outros por tema e nível, com revisão do que você errou e desafio da semana.
+- **Treinar (para membros):** exercícios tirados das partidas do clube e outros por tema e nível, com revisão do que você errou e desafio da semana.
 - **Hall da Fama:** campeões, títulos e recordes, em [#hall](https://danielbrandaotb.github.io/orgcavalo/#hall).
 - **Aplicativo:** o site pode ser instalado no celular (iOS e Android) e abre sem internet.
 - **Comparador de rivais:** o confronto direto entre dois jogadores, na aba Ranking.

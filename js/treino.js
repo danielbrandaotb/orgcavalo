@@ -1,6 +1,6 @@
 /* ============================================================
    js/treino.js  —  ESCOLA DO CLUBE
-   Atualizado em 30/12/2026 às 14:40
+   Atualizado em 01/01/2027 às 07:33
    Exercícios em um tabuleiro que joga. Vêm de dois lugares:
      dados/escola.js       erros das partidas do clube, já conferidos
      dados/exercicios.js   exercícios prontos, por tema e nível
@@ -102,7 +102,10 @@ function treinar(modo, ex) {
 
 // ---------- 4. Tela de escolha ----------
 function mostrarTreino(vazio = "") {
-  TREINO.ex = null; const x = lerProgresso(), rev = paraRevisar(x), semana = acharExercicio(DADOS_ESCOLA.semana?.id), meus = EU.membro ? errosDe(EU.membro.nome) : [], outros = listaDoModo("clube"), seguidos = diasSeguidos(x);
+  TREINO.ex = null;
+  // A Escola é só para membros.
+  if (!EU.membro) { preencher("treino", criar("p", { classe: "so-para-membros", texto: "O treino é para membros do clube. Entre com o seu ID-OC para começar." }), criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: () => abrirArea(() => mostrarTreino()) }, "Entrar com ID-OC"))); return; }
+  const x = lerProgresso(), rev = paraRevisar(x), semana = acharExercicio(DADOS_ESCOLA.semana?.id), meus = EU.membro ? errosDe(EU.membro.nome) : [], outros = listaDoModo("clube"), seguidos = diasSeguidos(x);
   const falta = l => l.filter(e => x.feitos[e.id] !== 1).length, dado = (r, v) => criar("div", {}, criar("dt", { texto: r }), criar("dd", { texto: v }));
   const linha = (titulo, texto, botao, fazer, forte) => criar("li", {}, criar("div", {}, criar("h3", { texto: titulo }), criar("p", { classe: "apoio", texto })), botao && criar("button", { type: "button", classe: forte ? "botao destaque-botao" : "botao contorno", aoClicar: fazer }, botao));
   const aviso = { meus: "Você já resolveu todos os seus. Aparecem mais depois do próximo torneio.", clube: "Você já resolveu todos os do clube.", revisar: "Nada para revisar hoje.", semana: "O desafio da semana já foi resolvido.", prontos: "Não há exercícios com esse tema neste nível. Escolha outro." }[vazio];
@@ -112,7 +115,7 @@ function mostrarTreino(vazio = "") {
     criar("ul", { classe: "modos" },
       semana && linha("Desafio da semana", DADOS_ESCOLA.semana.texto || (x.feitos[semana.id] === 1 ? "Você já resolveu. O próximo sai em breve." : "O mesmo para o clube todo."), x.feitos[semana.id] === 1 ? "Rever" : "Resolver", () => treinar("semana", semana), true),
       rev.length > 0 && linha("Revisão", rev.length === 1 ? "1 exercício que você errou voltou hoje." : `${rev.length} exercícios que você errou voltaram hoje.`, "Revisar", () => treinar("revisar"), !semana),
-      EU.membro ? linha("Meus erros", meus.length ? (falta(meus) ? `${falta(meus)} de ${meus.length} para resolver, tirados das suas partidas.` : "Todos resolvidos. Aparecem mais depois do próximo torneio.") : "Aparecem depois que uma partida sua for analisada.", falta(meus) > 0 && "Treinar", () => treinar("meus")) : linha("Meus erros", "Entre com seu ID-OC para treinar com as suas partidas.", "Entrar", () => abrirArea(() => mostrarTreino())),
+      linha("Meus erros", meus.length ? (falta(meus) ? `${falta(meus)} de ${meus.length} para resolver, tirados das suas partidas.` : "Todos resolvidos. Aparecem mais depois do próximo torneio.") : "Aparecem depois que uma partida sua for analisada.", falta(meus) > 0 && "Treinar", () => treinar("meus")),
       outros.length > 0 && linha("Erros do clube", falta(outros) ? `${falta(outros)} de ${outros.length} para resolver, das partidas ${EU.membro ? "dos outros membros" : "dos torneios"}.` : "Todos resolvidos.", falta(outros) > 0 && "Treinar", () => treinar("clube"))),
     EXERCICIOS.length > 0 && [criar("h2", { texto: "Exercícios por tema" }), criar("p", { classe: "apoio", texto: `São ${EXERCICIOS.length}. No nível automático, a dificuldade acompanha os seus acertos.` }),
       criar("div", { classe: "formulario duplo" }, escolher("treino-tema", "Tema", [["", "Todos misturados"], ...Object.entries(TEMAS).filter(([t]) => EXERCICIOS.some(e => e.tema === t))], TREINO.tema, v => { TREINO.tema = v; }), escolher("treino-nivel", "Nível", [[0, `Automático (${NIVEL_TREINO[nivelPela(x.forca)]})`], [1, "Iniciante"], [2, "Intermediário"], [3, "Avançado"]], TREINO.nivel, v => { TREINO.nivel = Number(v); }),

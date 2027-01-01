@@ -1,6 +1,6 @@
 /* ============================================================
    js/site.js  —  LIGA O SITE (último arquivo a rodar)
-   Atualizado em 30/12/2026 às 14:40
+   Atualizado em 01/01/2027 às 07:33
    Controla as abas, os links e o aviso, e chama os outros
    arquivos na ordem certa.
    ============================================================ */
@@ -23,7 +23,7 @@ function abrirAba() {
   const aba = pagina ? "torneio" : /^membro-/i.test(pedida) ? "membros" : ABAS[pedida] ? pedida : "inicio";
   document.querySelectorAll(".aba").forEach(s => { s.hidden = s.id !== "aba-" + aba; });
   document.querySelectorAll("#menu a").forEach(a => {
-    const minha = pagina || aba === "hall" ? "torneios" : aba, doClube = a.hash === "#clube" && ["membros", "ranking"].includes(aba);
+    const minha = pagina || aba === "hall" ? "torneios" : aba, doClube = a.hash === "#clube" && aba === "ranking";
     if (a.hash === "#" + minha || doClube) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   if (aba === "hall") mostrarHall();
@@ -63,7 +63,6 @@ for (const id of ["perfil", "area-membro"]) document.getElementById(id).addEvent
 // Fechar um perfil aberto pelo link deixa o endereço na aba Membros.
 document.getElementById("perfil").addEventListener("close", e => { if (!e.target.open && /^#membro-/i.test(location.hash)) history.replaceState(null, "", "#membros"); });
 document.getElementById("botao-entrar").addEventListener("click", () => abrirArea());
-document.getElementById("menu-eu").addEventListener("click", () => abrirArea());
 document.getElementById("membros-busca").addEventListener("input", mostrarMembros);
 // Clicar de novo em um link que já está no endereço também leva até lá.
 document.querySelectorAll('a[href="#inscricao"]').forEach(a => a.addEventListener("click", () => { if (location.hash === "#inscricao") abrirAba(); }));

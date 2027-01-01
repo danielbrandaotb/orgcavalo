@@ -1,6 +1,6 @@
 /* ============================================================
    js/mural.js  —  MURAL, CLUBE E INSTALAÇÃO DO APLICATIVO
-   Atualizado em 30/12/2026 às 14:40
+   Atualizado em 01/01/2027 às 07:33
    O aplicativo é este mesmo site, instalado na tela do celular ou do
    computador. sw.js guarda uma cópia para abrir sem internet.
    ============================================================ */
@@ -11,7 +11,7 @@ document.documentElement.classList.toggle("app", NO_APP);
 // ---------- 1. Mural, jogo aberto e desafio, no Início ----------
 const recadosDoMural = () => (typeof MURAL !== "undefined" ? MURAL : []).filter(r => { const de = lerData(r.desde), ate = lerData(r.ate); return r.texto && (!de || Date.now() >= de.getTime()) && (!ate || Date.now() < ate.getTime() + 86400000); });
 function mostrarMural() {
-  const recados = recadosDoMural(), semana = acharExercicio(DADOS_ESCOLA.semana?.id), abertos = EU.membro ? meusJogosAbertos() : [], feito = semana && lerProgresso().feitos[semana.id] === 1;
+  const recados = recadosDoMural(), semana = EU.membro && acharExercicio(DADOS_ESCOLA.semana?.id), abertos = EU.membro ? meusJogosAbertos() : [], feito = semana && lerProgresso().feitos[semana.id] === 1;
   document.getElementById("secao-mural").hidden = !recados.length && !semana && !abertos.length;
   preencher("mural", abertos.length > 0 && criar("div", {}, criar("h2", { texto: "Seu próximo jogo" }), proximoJogo()),
     recados.length > 0 && criar("div", {}, criar("h2", { texto: "Mural do clube" }), criar("ul", { classe: "recados" }, recados.map(r => criar("li", {}, criar("p", { texto: r.texto }), criar("p", { classe: "desde" }, r.desde || "", " ", linkExterno(r.link, "seguir", "Saiba mais") || ""))))),
