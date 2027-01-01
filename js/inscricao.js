@@ -1,6 +1,6 @@
 /* ============================================================
    js/inscricao.js  —  ENTRADA NO CLUBE E INSCRIÇÃO EM TORNEIOS
-   Atualizado em 01/01/2027 às 14:17
+   Atualizado em 01/01/2027 às 15:20
    Os formulários são do próprio site. O que a pessoa escreve vai para
    uma tabela no Baserow, pelo endereço público que está em
    dados/config.js ("formulario"). Com esse endereço só dá para enviar:
@@ -146,13 +146,15 @@ function botaoEnviar(rotulo, fazer, classe = "botao destaque-botao") {
 function botaoPresenca(t) {
   const momento = momentoDoTorneio(t), s = minhaSituacao(t), quadro = s && criar("span", { classe: "presenca-feita" + (["pagar", "espera"].includes(s) ? " pendente" : ""), texto: SITUACAO_MINHA[s] }); if (!momento) return null;
   const pix = ["pagar", "avisou"].includes(s) && criar("button", { type: "button", classe: s === "pagar" ? "botao destaque-botao" : "botao contorno", aoClicar: () => abrirPix(t) }, s === "pagar" ? "Pagar com Pix" : "Ver o Pix");
+  // O Super OC é só para classificados: a lista vem do ranking, sem inscrição.
+  if (ehSuper(t) && s !== "confirmado") return (t.jogadores || []).length ? null : criar("a", { classe: "botao contorno", href: "#ranking" }, "Ver a classificação");
   if (momento === "checkin") {
     if (jaMandou(t, "checkin")) return criar("span", { classe: "presenca-feita", texto: "Check-in feito ✓" });
     if (pix) return [quadro, pix];
     if (EU.membro || s === "convidado") return botaoEnviar("Fazer check-in", () => enviarPresenca(t, "checkin"));
     return criar("button", { type: "button", classe: "botao destaque-botao", aoClicar: () => abrirArea(redesenharTorneios) }, "Entrar e fazer check-in");
   }
-  const sair = s && s !== "convidado" && criar("button", { type: "button", classe: "seguir", aoClicar: () => abrirCancelar(t) }, s === "espera" ? "Sair da espera" : "Cancelar inscrição");
+  const sair = s && s !== "convidado" && !ehSuper(t) && criar("button", { type: "button", classe: "seguir", aoClicar: () => abrirCancelar(t) }, s === "espera" ? "Sair da espera" : "Cancelar inscrição");
   if (s) return [quadro, pix, sair];
   if (momento === "fechada") return criar("span", { classe: "presenca-feita pendente", texto: "Inscrições encerradas" });
   // Membro em torneio grátis: um toque e pronto.
@@ -218,7 +220,8 @@ function abrirCancelar(t) {
 function detalhesDoTorneio(t) {
   if (!t.inscricao) return null; const i = inscricaoDe(t), acabou = situacaoTorneio(t) === "finalizado", l = [], premios = i.premios.map((v, k) => v > 0 && `${k + 1}º ${emReais(v)}`).filter(Boolean);
   if (i.modo === "presencial") l.push(["Local", i.local || "Presencial, endereço a definir"]);
-  if (!acabou) { l.push(["Inscrição", i.pago ? emReais(i.valor) + (aceitaConvidado(t) && i.valorConvidado && i.valorConvidado !== i.valor ? `, convidado ${emReais(i.valorConvidado)}` : "") : "Grátis"]); if (i.ate) l.push(["Prazo", i.ate.replace(" ", ", às ")]); if (i.vagas) l.push(["Vagas", `${Math.min(i.ocupadas, i.vagas)} de ${i.vagas} ocupadas${i.espera.length ? `, ${i.espera.length} na espera` : ""}`]); l.push(["Quem joga", aceitaConvidado(t) ? "Membros e convidados" : "Membros do clube"]); }
+  if (!acabou && ehSuper(t)) l.push(["Quem joga", `Classificados da temporada ${t.temporada || temporadaAtual()}`]); else if (!acabou) { l.push(["Inscrição", i.pago ? emReais(i.valor) + (aceitaConvidado(t) && i.valorConvidado && i.valorConvidado !== i.valor ? `, convidado ${emReais(i.valorConvidado)}` : "") : "Grátis"]); if (i.ate) l.push(["Prazo", i.ate.replace(" ", ", às ")]); if (i.vagas) l.push(["Vagas", `${Math.min(i.ocupadas, i.vagas)} de ${i.vagas} ocupadas${i.espera.length ? `, ${i.espera.length} na espera` : ""}`]); l.push(["Quem joga", aceitaConvidado(t) ? "Membros e convidados" : "Membros do clube"]); }
+  if (!acabou) l.push(["Ranking", valeRanking(t) ? "Vale ponto" : "Não vale ponto"]);
   if (premios.length || i.premioTexto) l.push(["Prêmio", [...premios, i.premioTexto].filter(Boolean).join(", ")]); else if (i.pago && !acabou) l.push(["Prêmio", "Sem prêmio em dinheiro"]);
   return l.length ? criar("dl", { classe: "detalhes-torneio" }, l.map(([r, v]) => criar("div", {}, criar("dt", { texto: r }), criar("dd", { texto: v })))) : null;
 }

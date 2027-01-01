@@ -1,6 +1,6 @@
 /* ============================================================
    js/treino.js  —  ESCOLA DO CLUBE
-   Atualizado em 01/01/2027 às 14:17
+   Atualizado em 01/01/2027 às 17:05
    Exercícios em um tabuleiro que joga. Vêm de dois lugares:
      dados/escola.js       erros das partidas do clube, já conferidos
      dados/exercicios.js   exercícios prontos, por tema e nível
@@ -131,6 +131,7 @@ function mostrarTreino(vazio = "") {
     criar("dl", { classe: "dados-perfil placar-treino" }, dado("Força no treino", x.tentados ? x.forca : "—"), dado("Nível", NIVEL_TREINO[nivelPela(x.forca)]), dado("Resolvidos de primeira", x.tentados ? `${x.certos} de ${x.tentados}` : "—"), dado("Dias seguidos", seguidos)),
     criar("ul", { classe: "modos" },
       semana && linha("Desafio da semana", DADOS_ESCOLA.semana.texto || (x.feitos[semana.id] === 1 ? "Você já resolveu. O próximo sai em breve." : "O mesmo para o clube todo."), x.feitos[semana.id] === 1 ? "Rever" : "Resolver", () => treinar("semana", semana), true),
+      linha("Escola O.C.", "O curso do clube: aberturas, táticas, estratégia e finais, com tabuleiro em todas as lições.", "Estudar", () => { location.href = "estudo.html"; }),
       linha("Jogar contra o Cavalo", partida ? `Partida em andamento, rating ${partida.elo}.` : "De 100 a 3200. No modo Treino, ele aponta os seus erros.", partida ? "Continuar" : "Jogar", escolherJogo, !semana, criar("div", { classe: "retrato", "aria-hidden": "true" }, desenharPeca("N"))),
       linha("Análise", "Mexa as peças dos dois lados ou cole uma partida. O computador mostra os melhores lances.", "Abrir", abrirAnalise),
       linha("Estimar meu rating", testeAberto() ? `Você parou na posição ${TESTE.n} de ${TAMANHO_TESTE}.` : teste ? `Último: ${teste.r}, entre ${teste.de} e ${teste.ate}.` : "Um teste de 15 posições, em uns 10 minutos.", testeAberto() ? "Continuar" : teste ? "Refazer" : "Fazer", abrirTeste),

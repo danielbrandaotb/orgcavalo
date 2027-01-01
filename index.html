@@ -50,6 +50,7 @@
     <a href="#ranking" class="menu-largo">Ranking</a>
     <a href="#torneios">Torneios</a>
     <a href="#treinar" class="so-membro">Treinar</a>
+    <a href="estudo.html" class="menu-largo">Escola</a>
     <a href="#clube" class="menu-estreito">Clube</a>
   </nav>
   <button type="button" class="botao-entrar" id="botao-entrar">Entrar com ID-OC</button>
@@ -197,6 +198,8 @@
       <h1>Ranking oficial</h1>
       <p data-texto="ranking-texto">Calculado a partir dos resultados dos torneios do clube.</p>
     </div>
+    <div class="temporada" id="ranking-temporada"></div>
+    <div id="ranking-premios"></div>
     <div class="podio" id="ranking-podio"></div>
     <div class="ferramentas">
       <label><span class="oculto">Buscar jogador</span><input type="search" id="ranking-busca" placeholder="Nome, usuário ou OC-001" autocomplete="off"></label>
@@ -218,6 +221,7 @@
       </thead>
       <tbody id="ranking-corpo"></tbody>
     </table>
+    <div id="ranking-zona"></div>
     <h2 id="rivais">Comparador de rivais</h2>
     <div id="comparador"></div>
     <h2>Como a classificação funciona</h2>
@@ -237,6 +241,7 @@
   <section class="aba largura" id="aba-clube" hidden>
     <div class="cabeca"><h1>Clube</h1></div>
     <ul class="atalhos-clube">
+      <li><a href="estudo.html"><b>Escola O.C.</b><span>Curso de xadrez, do começo ao avançado</span></a></li>
       <li><a href="#ranking"><b>Ranking</b><span>Classificação e comparador de rivais</span></a></li>
       <li><a href="#membros"><b>Membros</b><span>Perfis, campanhas e insígnias</span></a></li>
       <li class="so-site"><a href="#hall"><b>Hall da Fama</b><span>Campeões, títulos e recordes</span></a></li>
@@ -271,6 +276,7 @@
       <div id="lista-proximos"></div>
     </div></div>
     <div class="largura">
+      <div id="calendario"></div>
       <p class="so-site depois-da-faixa"><a class="seguir" href="#hall">Ver o Hall da Fama</a></p>
       <h2>Anteriores</h2>
       <div id="lista-anteriores"></div>
@@ -311,6 +317,7 @@
 <script src="js/aberturas.js"></script>
 <script src="js/pix.js"></script>
 <script src="js/id-oc.js"></script>
+<script src="js/temporada.js"></script>
 <script src="js/conquistas.js"></script>
 <script src="js/desenho.js"></script>
 <script src="js/cartao.js"></script>

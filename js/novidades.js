@@ -1,6 +1,6 @@
 /* ============================================================
    js/novidades.js  —  RESULTADOS NOVOS SEM RECARREGAR A PÁGINA
-   Atualizado em 30/12/2026 às 14:40
+   Atualizado em 01/01/2027 às 15:20
    Com um torneio ao vivo, confere os dados a cada minuto. Nos outros
    dias, a cada 10 minutos. Só redesenha quando algo mudou.
    ============================================================ */

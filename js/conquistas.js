@@ -1,7 +1,8 @@
 /* ============================================================
    js/conquistas.js  —  INSÍGNIAS E SELOS
-   Atualizado em 30/12/2026 às 12:30
-   Pódio e Melhor Partida vêm do torneio. Dois selos saem sozinhos
+   Atualizado em 01/01/2027 às 15:20
+   Pódio, Super OC e Melhor Partida vêm do torneio. Campeão da
+   temporada vem do ranking encerrado. Dois selos saem sozinhos
    dos resultados:
      Invicto     terminou o torneio sem perder, com 2 partidas ou mais
      Sequência   maior série de vitórias seguidas, a partir de 3
@@ -9,8 +10,8 @@
    Mas quem faltou e perdeu por W.O. não termina invicto.
    ============================================================ */
 
-const INSIGNIAS = [["campeao.webp", "Campeão"], ["vice.webp", "Vice-campeão"], ["terceiro.webp", "3º lugar"], ["melhor-partida.webp", "Melhor Partida"], ["invicto.webp", "Invicto"], ["sequencia.webp", "Sequência"]];
-const SELO = { melhor: 3, invicto: 4, sequencia: 5 }, SEQUENCIA_MINIMA = 3;
+const INSIGNIAS = [["campeao.webp", "Campeão"], ["vice.webp", "Vice-campeão"], ["terceiro.webp", "3º lugar"], ["melhor-partida.webp", "Melhor Partida"], ["invicto.webp", "Invicto"], ["sequencia.webp", "Sequência"], ["super-oc.webp", "Campeão do Super OC"], ["temporada.webp", "Campeão da temporada"]];
+const SELO = { melhor: 3, invicto: 4, sequencia: 5, superOc: 6, temporada: 7 }, SEQUENCIA_MINIMA = 3;
 
 // "2ª Edição Torneio OC Rapid..." vira "2ª Edição".
 const nomeCurto = t => (/^\d+ª edição/i.exec(t.nome) || [t.nome])[0];
@@ -43,16 +44,18 @@ function sequenciaDe(nome, torneios = LISTA_TORNEIOS) {
 function conquistasDe(nome, torneios = LISTA_TORNEIOS) {
   const lista = doMaisNovo(torneios).flatMap(t => {
     const melhor = melhorPartidaDe(t);
-    return [...(t.podio || []).map((p, i) => mesmaPessoa(p, nome) ? { i, t } : null),
+    return [...(t.podio || []).map((p, i) => mesmaPessoa(p, nome) ? { i: i === 0 && ehSuper(t) ? SELO.superOc : i, t } : null),
       melhor && melhor.premiados.some(p => mesmaPessoa(p, nome)) ? { i: SELO.melhor, t } : null,
       terminouInvicto(nome, t) ? { i: SELO.invicto, t } : null].filter(Boolean);
   });
+  // Campeão de cada temporada encerrada.
+  temporadasEncerradas().filter(x => (x.premios?.campeao || []).some(p => mesmaPessoa(p, nome))).reverse().forEach(x => lista.push({ i: SELO.temporada, t: { nome: `Temporada ${x.nome}` } }));
   const s = sequenciaDe(nome, torneios);
   if (s.maior >= SEQUENCIA_MINIMA) lista.push({ i: SELO.sequencia, t: s.t, quantas: s.maior, agora: s.atual === s.maior });
   return lista;
 }
 // O que cada insígnia diz, em duas linhas: título e detalhe.
-const textoDaConquista = x => x.i === SELO.sequencia ? [`${x.quantas} seguidas`, "Vitórias"] : [INSIGNIAS[x.i][1], nomeCurto(x.t)];
+const textoDaConquista = x => x.i === SELO.sequencia ? [`${x.quantas} seguidas`, "Vitórias"] : x.i === SELO.superOc ? ["Campeão", nomeCurto(x.t)] : x.i === SELO.temporada ? ["Campeão", x.t.nome] : [INSIGNIAS[x.i][1], nomeCurto(x.t)];
 
 function insignia(i, classe = "") {
   const img = criar("img", { classe: "insignia " + classe, src: caminhoImagem("insignias", INSIGNIAS[i][0]), alt: "", width: 400, height: 400, loading: "lazy" });

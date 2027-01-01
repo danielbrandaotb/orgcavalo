@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-partida.js  —  PARTIDA EM DESTAQUE (Início)
-   Atualizado em 01/01/2027 às 14:17
+   Atualizado em 01/01/2027 às 15:20
    Lê dados/partidas.js e monta um tabuleiro para rever a partida
    lance a lance. A primeira da lista abre primeiro. Nomes, peças
    capturadas, gráfico e destaques vêm de js/mesa.js.
@@ -49,7 +49,7 @@ function abrirPartida(indice) {
   // A partida pode ter ganhado o prêmio de Melhor Partida do torneio.
   const premio = lancesDoPgn(p.pgn).length > 0 && LISTA_TORNEIOS.find(t => { const m = melhorPartidaDe(t); return m && m.pgn && mesmosLances(m.pgn, p.pgn); });
   preencher("partida-texto",
-    premio && criar("p", { classe: "premio" }, insignia(3), criar("b", { texto: `Melhor Partida da ${nomeCurto(premio)}` })),
+    premio && criar("p", { classe: "premio" }, insignia(3), criar("b", { texto: `Melhor Partida ${comArtigo("da", premio)}` })),
     criar("h3", { texto: p.titulo }),
     linhaDaAbertura(nomeDaAbertura(quadros)),
     (p.local || p.data) && criar("p", { classe: "desde", texto: [p.local, p.data].filter(Boolean).join(", ") }),

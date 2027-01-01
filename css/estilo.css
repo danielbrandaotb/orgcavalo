@@ -1,6 +1,6 @@
 /* ============================================================
    css/estilo.css  —  APARÊNCIA DO SITE
-   Atualizado em 01/01/2027 às 14:17
+   Atualizado em 01/01/2027 às 15:20
    ÍNDICE
      1. Temas e cores        6. Partida em destaque
      2. Fonte e base         7. Membros, aro e perfil
@@ -701,3 +701,13 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
 #area-membro:has(#secao-partida) { width: min(1040px, calc(100vw - 24px)); max-width: none; } #area-membro .partida { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 36px; } #area-membro #partida-texto h3 { font-size: 1.25rem; }
 .lances button { white-space: nowrap; }
 @media (max-width: 800px) { #area-membro .partida { grid-template-columns: minmax(0, 1fr); gap: 20px; } #area-membro :is(.faixa-jogador, .avaliacao p, .avaliacao .botoes-destaque, .controles) { padding-inline: 0; } #area-membro .grafico-partida { margin-inline: 0; } }
+/* Temporadas, zona do Super OC e calendário */
+.temporada { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 24px; } .temporada strong { font-size: 1.125rem; }
+.temporada select { min-height: 44px; padding: 0 12px; border: 2px solid var(--borda); border-radius: 4px; background: var(--fundo); color: var(--texto); font: inherit; font-weight: 600; }
+.premios-temporada { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px 32px; margin-top: 24px; padding: 20px 0; border-block: 1px solid var(--linha); }
+.premios-temporada dt { color: var(--apoio); font-size: 0.9375rem; } .premios-temporada dd b, .premios-temporada dd span { display: block; } .premios-temporada dd b { font-size: 1.125rem; }
+tr.zona td.pos { box-shadow: inset 4px 0 0 var(--destaque); } #ranking-zona p { margin-top: 16px; } .marca-zona { display: inline-block; width: 4px; height: 1em; margin-right: 10px; vertical-align: -0.15em; background: var(--destaque); }
+.calendario { margin-top: 20px; } .calendario li { display: flex; align-items: center; gap: 20px; padding: 14px 0; border-top: 1px solid var(--linha); } .calendario li:last-child { border-bottom: 1px solid var(--linha); }
+.calendario time { width: 56px; text-align: center; line-height: 1.1; } .calendario time b { display: block; font-size: 1.625rem; font-weight: 800; font-stretch: 118%; } .calendario time span { color: var(--apoio); font-size: 0.875rem; }
+.calendario li > div { flex: 1; min-width: 0; } .calendario div strong, .calendario div span { display: block; } .calendario .super time b { color: var(--ouro); }
+#hall h3 { margin-top: 28px; } #hall h3 + .lista-hall { margin-top: 16px; }

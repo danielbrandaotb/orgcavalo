@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Escola O.C. — Organização Cavalo</title>
+  <meta name="description" content="Curso de xadrez aberto da Organização Cavalo: aberturas, defesas, táticas, mates, estratégia e finais, com tabuleiro em todas as lições.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://danielbrandaotb.github.io/orgcavalo/estudo.html">
+  <link rel="icon" type="image/svg+xml" href="img/logo/favicon.svg">
+  <link rel="alternate icon" type="image/png" href="img/logo/favicon-96.png">
+  <link rel="apple-touch-icon" href="img/logo/icone-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Cartão que aparece ao compartilhar o link -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://danielbrandaotb.github.io/orgcavalo/estudo.html">
+  <meta property="og:title" content="Escola O.C. — Curso de xadrez">
+  <meta property="og:description" content="Aberturas, defesas, táticas, mates, estratégia e finais, com tabuleiro em todas as lições.">
+  <meta property="og:image" content="https://danielbrandaotb.github.io/orgcavalo/img/logo/banner-compartilhar.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="css/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/curso.css">
+  <script src="dados/config.js"></script>
+  <script src="js/tema.js"></script>
+</head>
+<body class="pagina-curso">
+
+<a class="pular" href="#conteudo" onclick="document.getElementById('conteudo').focus(); return false">Pular para o conteúdo</a>
+
+<header class="topo">
+  <a class="marca" href="./">
+    <img src="img/logo/cavalo.svg" alt="" width="46" height="46">
+    <span>Organização Cavalo</span>
+  </a>
+  <!-- No celular este menu desce para o rodapé da tela -->
+  <nav id="menu" aria-label="Principal">
+    <a href="./#inicio">Início</a>
+    <a href="./#membros">Membros</a>
+    <a href="./#ranking" class="menu-largo">Ranking</a>
+    <a href="./#torneios">Torneios</a>
+    <a href="./#treinar" class="so-membro">Treinar</a>
+    <a href="#inicio" aria-current="page">Escola</a>
+  </nav>
+  <button type="button" class="botao-entrar" id="botao-entrar">Entrar com ID-OC</button>
+  <button type="button" class="botao-tema" aria-label="Mudar o tema">
+    <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.900l2.1 2.100M17 17l2.1 2.100M4.9 19.100L7 17M17 7l2.1-2.1"/></svg>
+    <svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.500z"/></svg>
+  </button>
+</header>
+
+<main id="conteudo" tabindex="-1" class="largura">
+  <noscript><p class="vazio">Ative o JavaScript do navegador para abrir as lições.</p></noscript>
+  <div id="curso"></div>
+</main>
+
+<footer class="rodape">
+  <img src="img/logo/cavalo.svg" alt="" width="40" height="40">
+  <p>© 2026 Organização Cavalo, Parnaíba (PI)</p>
+  <a href="./">Voltar ao site</a>
+</footer>
+
+<dialog id="area-membro" aria-labelledby="area-titulo"></dialog>
+
+<!-- A ordem importa: primeiro os dados, depois o funcionamento -->
+<script src="dados/membros.js"></script>
+<script src="dados/escola.js"></script>
+<script src="js/base.js"></script>
+<script src="js/xadrez.js"></script>
+<script src="js/som.js"></script>
+<script src="js/mesa.js"></script>
+<script src="js/aberturas.js"></script>
+<script src="js/id-oc.js"></script>
+<script src="js/entrar.js"></script>
+<script src="js/treino.js"></script>
+<script src="js/exercicio.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/desenho.js"></script>
+<script src="dados/curso/indice.js"></script>
+<script src="js/curso.js"></script>
+</body>
+</html>

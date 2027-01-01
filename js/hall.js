@@ -1,6 +1,6 @@
 /* ============================================================
    js/hall.js  —  HALL DA FAMA
-   Atualizado em 30/12/2026 às 14:40
+   Atualizado em 01/01/2027 às 15:20
    Endereço: .../orgcavalo/#hall
    Campeões, títulos e recordes saem dos torneios. As homenagens vêm de
    dados/mural.js.
@@ -28,7 +28,8 @@ function mostrarHall() {
   const rosto = (nome, tamanho, ...mais) => criar("button", { type: "button", classe: "rosto", aoClicar: () => abrirPerfil(pessoa(nome)) }, fotoMembro(pessoa(nome), tamanho), criar("span", {}, criar("strong", { texto: nome }), ...mais));
   const invictos = LISTA_MEMBROS.flatMap(m => torneios.filter(t => terminouInvicto(m.nome, t)).map(t => ({ m, t }))), melhores = torneios.map(t => ({ t, m: melhorPartidaDe(t) })).filter(x => x.m), pioneiros = LISTA_MEMBROS.filter(m => m.pioneiro), homenagens = typeof HOMENAGENS !== "undefined" ? HOMENAGENS : [];
   const parte = (titulo, ...x) => [criar("h2", { texto: titulo }), ...x];
-  preencher("hall", torneios.some(t => t.podio?.[0]) ? criar("ol", { classe: "campeoes" }, torneios.filter(t => t.podio?.[0]).map(t => criar("li", {}, insignia(0), criar("div", {}, rosto(t.podio[0], "enorme", criar("small", { texto: `Campeão da ${nomeCurto(t)}` })), criar("p", { classe: "apoio", texto: [t.inicio.slice(0, 10), t.podio[1] && `vice: ${t.podio[1]}`, t.podio[2] && `3º: ${t.podio[2]}`].filter(Boolean).join(", ") }), criar("a", { classe: "seguir", href: "#torneio-" + idTorneio(t) }, "Ver o torneio"))))) : criar("p", { classe: "vazio", texto: "O primeiro campeão aparece aqui." }),
+  preencher("hall", torneios.some(t => t.podio?.[0]) ? criar("ol", { classe: "campeoes" }, torneios.filter(t => t.podio?.[0]).map(t => criar("li", {}, insignia(ehSuper(t) ? SELO.superOc : 0), criar("div", {}, rosto(t.podio[0], "enorme", criar("small", { texto: `Campeão ${comArtigo("da", t)}` })), criar("p", { classe: "apoio", texto: [t.inicio.slice(0, 10), t.podio[1] && `vice: ${t.podio[1]}`, t.podio[2] && `3º: ${t.podio[2]}`].filter(Boolean).join(", ") }), criar("a", { classe: "seguir", href: "#torneio-" + idTorneio(t) }, "Ver o torneio"))))) : criar("p", { classe: "vazio", texto: "O primeiro campeão aparece aqui." }),
+    temporadasEncerradas().length > 0 && parte("Temporadas", ...[...temporadasEncerradas()].reverse().flatMap(x => [criar("h3", { texto: `Temporada ${x.nome}` }), criar("ul", { classe: "lista-hall" }, premiosDaTemporada(x).flatMap(([rotulo, nomes, detalhe]) => nomes.map(n => criar("li", {}, rosto(n, "grande", criar("small", { texto: detalhe ? `${rotulo}. ${detalhe}` : rotulo }))))))])),
     homenagens.length > 0 && parte("Homenagens", criar("ul", { classe: "lista-hall" }, homenagens.map(h => criar("li", {}, rosto(h.nome, "grande", criar("small", { texto: [h.motivo, h.data].filter(Boolean).join(". ") })))))),
     titulos.length > 0 && parte("Quem tem mais títulos", criar("ol", { classe: "lista-hall" }, titulos.map(({ m, t }) => criar("li", {}, rosto(m.nome, "grande", criar("small", { classe: "medalhas-hall", texto: t })))))),
     parte("Recordes do clube", criar("dl", { classe: "recordes-hall" }, recordesDoClube().map(([r, v, q]) => criar("div", {}, criar("dt", { texto: r }), criar("dd", {}, criar("b", { texto: v }), criar("span", { texto: q })))))),

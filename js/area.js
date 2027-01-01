@@ -1,6 +1,6 @@
 /* ============================================================
    js/area.js  —  ÁREA DO MEMBRO
-   Atualizado em 01/01/2027 às 14:17
+   Atualizado em 01/01/2027 às 15:20
    O que aparece depois de entrar com o ID-OC, em quatro abas:
      Início     próximo jogo, campanha e metas
      Meu card   card digital
@@ -65,7 +65,7 @@ function metas(linha, s) {
   const faltam = Math.max(SEQUENCIA_MINIMA, s.maior + 1) - s.atual, vezes = `${faltam} ${faltam === 1 ? "vitória" : "vitórias"}`;
   l.push(s.maior < SEQUENCIA_MINIMA ? `Selo Sequência: ${faltam === 1 ? "falta" : "faltam"} ${vezes} seguida${faltam === 1 ? "" : "s"}. Sua sequência atual é de ${s.atual}.` : `Selo Sequência: seu recorde é ${s.maior}. ${faltam === 1 ? "Falta" : "Faltam"} ${vezes} para superar.`);
   const vivo = emAndamento().find(t => { const p = partidasDe(EU.membro.nome, t); return p.length && p.every(x => x.pontos > 0); });
-  l.push(vivo ? `Selo Invicto: você ainda não perdeu na ${nomeCurto(vivo)}.` : "Selo Invicto: termine um torneio sem perder nenhuma partida.");
+  l.push(vivo ? `Selo Invicto: você ainda não perdeu ${comArtigo("na", vivo)}.` : "Selo Invicto: termine um torneio sem perder nenhuma partida.");
   return l;
 }
 

@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-membros.js  —  DESENHA OS MEMBROS E O PERFIL
-   Atualizado em 30/12/2026 às 14:40
+   Atualizado em 01/01/2027 às 15:20
    Lê dados/membros.js. A cor do aro vem do cargo, definido em
    dados/config.js. As insígnias vêm de js/conquistas.js.
    Cada perfil tem endereço próprio: .../orgcavalo/#membro-OC-001
@@ -12,6 +12,7 @@ function medalhasDe(nome) {
     const formato = LISTA_FORMATOS.find(f => f.sigla === t.formato);
     const dica = i === SELO.sequencia ? `Sequência: ${quantas} vitórias seguidas em partidas jogadas${agora ? ", e ainda está valendo" : ""}.`
       : i === SELO.invicto ? `Invicto: terminou sem nenhuma derrota. ${t.nome}.`
+      : i === SELO.temporada ? `Campeão da ${t.nome.toLowerCase()}: terminou em 1º no ranking.`
       : `${INSIGNIAS[i][1]}: ${t.nome}. ${t.formato} é o formato ${formato ? formato.nome : "do torneio"}, em ritmo ${t.ritmo}.`;
     return criar("button", { type: "button", classe: "medalha", "data-dica": dica },
       insignia(i, "mini"), i === SELO.sequencia ? `${quantas} seguidas` : i >= SELO.melhor ? INSIGNIAS[i][1] : `${t.formato} ${t.ritmo}`.trim());

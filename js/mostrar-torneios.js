@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-torneios.js  —  DESENHA OS TORNEIOS
-   Atualizado em 01/01/2027 às 14:17
+   Atualizado em 01/01/2027 às 15:20
    Lê dados/torneios.js e monta o destaque do Início, os próximos,
    os anteriores, os formatos e as regras.
    ============================================================ */
@@ -80,6 +80,13 @@ function mostrarTorneios() {
   preencher("inicio-torneio", proximos[0] ? cartaoTorneio(proximos[0], true)
     : vazio("Nenhum torneio marcado agora. A próxima data sai primeiro no grupo do WhatsApp."));
   preencher("lista-proximos", proximos.length ? proximos.map(t => cartaoTorneio(t, true)) : vazio("Nenhum torneio marcado no momento."));
+  // Só aparece quando há datas previstas, além dos torneios já abertos.
+  const datas = proximasDatas(LISTA_TORNEIOS), previstas = datas.some(x => x.previsto);
+  preencher("calendario", previstas ? [criar("h2", { texto: "Calendário" }), criar("p", { classe: "apoio", texto: "Datas previstas podem mudar. A inscrição abre quando o torneio é confirmado." }),
+    criar("ol", { classe: "calendario" }, datas.map(x => { const d = lerData(x.inicio), parte = o => d.toLocaleDateString("pt-BR", { timeZone: "America/Fortaleza", ...o }).replace(".", "");
+      return criar("li", { classe: ehSuper(x) ? "super" : "" }, criar("time", { datetime: d.toISOString() }, criar("b", { texto: parte({ day: "2-digit" }) }), criar("span", { texto: parte({ month: "short" }) })),
+        criar("div", {}, criar("strong", { texto: nomeCurto(x) }), criar("span", { classe: "apoio", texto: `${parte({ weekday: "long" })}, às ${x.inicio.slice(11)}` })),
+        criar("span", { classe: x.previsto ? "apoio" : "situacao embreve", texto: x.previsto ? "Prevista" : "Confirmada" })); }))] : []);
   preencher("lista-anteriores", anteriores.length ? anteriores.map(t => cartaoTorneio(t, false)) : vazio("O histórico aparece aqui depois do primeiro torneio."));
   preencher("lista-formatos", LISTA_FORMATOS.map(cartaoFormato));
   preencher("regras-torneios", listaRegras());

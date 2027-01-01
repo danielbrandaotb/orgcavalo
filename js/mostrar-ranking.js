@@ -1,12 +1,13 @@
 /* ============================================================
    js/mostrar-ranking.js  —  DESENHA O RANKING
-   Atualizado em 30/12/2026 às 12:30
+   Atualizado em 01/01/2027 às 15:20
    Monta pódio, tabela, busca, ordenação e o resumo do Início.
-   Os números vêm de dados/ranking.js, editado pelo painel.
+   Os números vêm de dados/ranking.js.
    ============================================================ */
 
 // Memória do ranking enquanto o site está aberto.
-const RANKING = { linhas: [], ordenarPor: "ordem", crescente: true, busca: "" };
+// linhas: temporada atual. vistas: as que estão na tela. temporada: vazio é a atual.
+const RANKING = { linhas: [], vistas: [], temporada: "", ordenarPor: "ordem", crescente: true, busca: "" };
 
 const numeroBr = n => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const jogou = l => l.partidas > 0;
@@ -23,6 +24,8 @@ function atualizarRanking() {
   try {
     RANKING.linhas = linhasDoRanking(DADOS.ranking, LISTA_TORNEIOS);
     aviso.textContent = "Atualizado em " + DADOS.ranking.atualizadoEm;
+    const velha = temporadasEncerradas().find(x => x.nome === RANKING.temporada); if (!velha) RANKING.temporada = "";
+    RANKING.vistas = velha ? linhasDoRanking({ celulas: velha.celulas, formatos: DADOS.ranking.formatos }, []) : RANKING.linhas;
   } catch (erro) {
     console.warn("Ranking:", erro.message);
     aviso.textContent = "O ranking não carregou. Tente recarregar a página.";
@@ -33,9 +36,29 @@ function atualizarRanking() {
 
 function abrirDoRanking(l) { abrirPerfil(acharMembro(l.jogador) || { nome: l.jogador }); }
 
+// Os prêmios de uma temporada encerrada: [rótulo, nomes, detalhe].
+function premiosDaTemporada(x) {
+  const p = x.premios || {}, lista = [["Campeão da temporada", p.campeao], ["Revelação", p.revelacao], ["Mais presente", p.presente], ["Melhor Partida da temporada", p.melhor?.premiados, p.melhor && `${p.melhor.jogadores}, ${p.melhor.edicao}`]];
+  return lista.filter(([, nomes]) => nomes?.length);
+}
+// Qual temporada está na tela, a escolha de outra e as vagas do Super OC.
+function mostrarTemporada() {
+  const velhas = [...temporadasEncerradas()].reverse(), nome = RANKING.temporada || temporadaAtual(), velha = velhas.find(x => x.nome === RANKING.temporada), vagas = DADOS.ranking.vagasSuper || VAGAS_SUPER;
+  const escolha = velhas.length > 0 && criar("select", { id: "ranking-temporadas", "aria-label": "Temporada" }, [["", `Temporada ${temporadaAtual()} (atual)`], ...velhas.map(x => [x.nome, `Temporada ${x.nome}`])].map(([v, r]) => criar("option", { value: v, selected: v === RANKING.temporada, texto: r })));
+  if (escolha) escolha.addEventListener("change", () => { RANKING.temporada = escolha.value; atualizarRanking(); document.getElementById("ranking-temporadas")?.focus(); });
+  preencher("ranking-temporada", [escolha || criar("strong", { texto: `Temporada ${nome}` }), criar("span", { classe: "apoio", texto: `${velha ? "Encerrada. De" : "De"} ${periodoDaTemporada(nome)}.` })]);
+  const premios = velha ? premiosDaTemporada(velha) : [];
+  preencher("ranking-premios", premios.length ? criar("dl", { classe: "premios-temporada" }, premios.map(([r, nomes, detalhe]) => criar("div", {}, criar("dt", { texto: r }), criar("dd", {}, criar("b", { texto: nomes.join(" e ") }), detalhe && criar("span", { classe: "apoio", texto: detalhe }))))) : []);
+  // Zona do Super OC: só na temporada atual, depois das primeiras partidas.
+  const nomes = RANKING.linhas.filter(l => jogou(l) && (m => !m || estaAtivo(m))(acharMembro(l.jogador))).map(l => l.jogador);
+  RANKING.zona = velha || !nomes.length ? [] : classificados(nomes, campeoesDosEnvios(DADOS.ranking.envios), vagas).entram;
+  preencher("ranking-zona", RANKING.zona.length ? criar("p", { classe: "apoio" }, criar("i", { classe: "marca-zona", "aria-hidden": "true" }), `Quem teria vaga hoje no Super OC ${nome}: ${vagas} vagas, com lugar garantido para campeão de edição.`) : []);
+}
+
 function mostrarRanking() {
+  mostrarTemporada();
   // 1. Pódio: aparece quando há três colocados que já jogaram.
-  const tres = [1, 2, 3].map(p => RANKING.linhas.find(l => l.posicao === p && jogou(l)));
+  const tres = [1, 2, 3].map(p => RANKING.vistas.find(l => l.posicao === p && jogou(l)));
   preencher("ranking-podio", tres.every(Boolean) ? [tres[1], tres[0], tres[2]].map(l =>
     criar("button", { type: "button", classe: `degrau lugar-${l.posicao}`, aoClicar: () => abrirDoRanking(l) },
       fotoMembro(acharMembro(l.jogador) || { nome: l.jogador }, "grande"),
@@ -46,7 +69,7 @@ function mostrarRanking() {
   // 2. Filtra pela busca e ordena pela coluna escolhida.
   const campo = RANKING.ordenarPor, sinal = RANKING.crescente ? 1 : -1;
   const valor = l => campo === "titulos" ? valorTitulos(l.titulos) : campo === "jogador" ? simplificar(l.jogador) : l[campo];
-  const linhas = RANKING.linhas
+  const linhas = RANKING.vistas
     .filter(l => combinaBusca(acharMembro(l.jogador) || { nome: l.jogador }, RANKING.busca))
     .sort((a, b) => (valor(a) > valor(b) ? 1 : valor(a) < valor(b) ? -1 : 0) * sinal || a.ordem - b.ordem);
 
@@ -56,10 +79,10 @@ function mostrarRanking() {
     if (jogou(l)) for (const [classe, n] of [["v", l.vitorias], ["e", l.empates], ["d", l.derrotas]])
       if (n) barra.append(criar("i", { classe, style: `flex-grow:${n}` }));
     const placar = () => [criar("span", { classe: "v", texto: l.vitorias + "V" }), " ", criar("span", { classe: "e", texto: l.empates + "E" }), " ", criar("span", { classe: "d", texto: l.derrotas + "D" })];
-    return criar("tr", { classe: jogou(l) && l.posicao <= 3 ? "lugar-" + l.posicao : "", style: `view-transition-name:linha-${l.ordem}` },
+    return criar("tr", { classe: [jogou(l) && l.posicao <= 3 && "lugar-" + l.posicao, RANKING.zona.includes(l.jogador) && "zona"].filter(Boolean).join(" "), style: `view-transition-name:linha-${l.ordem}` },
       criar("td", { classe: "pos", texto: l.posicao ? l.posicao + "º" : "—" }),
       criar("td", { classe: "jogador" }, criar("div", {}, fotoMembro(acharMembro(l.jogador) || { nome: l.jogador }, "pequena"),
-        criar("div", {}, criar("button", { type: "button", classe: "abrir-perfil", aoClicar: () => abrirDoRanking(l) }, l.jogador),
+        criar("div", {}, criar("button", { type: "button", classe: "abrir-perfil", aoClicar: () => abrirDoRanking(l) }, l.jogador), RANKING.zona.includes(l.jogador) && criar("span", { classe: "oculto", texto: "na zona do Super OC" }),
           criar("span", { classe: "so-celular" }, l.titulos ? l.titulos + " " : "", ...placar())))),
       criar("td", { classe: "so-computador", texto: l.titulos || "—" }),
       criar("td", { classe: "pontos", texto: numeroBr(l.pontos) }),
