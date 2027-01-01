@@ -1,6 +1,6 @@
 /* ============================================================
    js/analise.js  —  ANÁLISE LIVRE, NA ABA TREINAR
-   Atualizado em 01/01/2027 às 13:04
+   Atualizado em 01/01/2027 às 14:17
    A pessoa mexe as peças dos dois lados ou cola uma partida (PGN) ou uma
    posição (FEN). As setas mostram os melhores lances. Fica fechada durante
    um torneio e com uma partida Pra valer em andamento.
@@ -11,7 +11,7 @@ const naAnalise = () => Boolean(document.querySelector(".tela-analise"));
 const analiseFechada = () => temTorneioAgora() ? "Tem torneio do clube acontecendo. A análise volta quando ele acabar." : jogoAberto()?.modo === "valer" ? "Termine a sua partida Pra valer antes de abrir a análise." : "";
 
 function abrirAnalise() {
-  sairDoJogo(); TREINO.ex = null; if (!LIVRE.p) novaAnalise(); LIVRE.lendo = 0;
+  sairDoJogo(); carregarAberturas(); TREINO.ex = null; if (!LIVRE.p) novaAnalise(); LIVRE.lendo = 0;
   mostrarAnalise(); document.getElementById("analise-titulo")?.focus({ preventScroll: true }); calcularAnalise();
 }
 function novaAnalise(fen = INICIAL, lances = [], nomes = null) {
@@ -90,6 +90,7 @@ function mostrarAnalise() {
   manterFoco(tela, () => preencher("treino", voltarAosTreinos(), criar("div", { classe: "partida exercicio tela-analise" }, montarMesa(tabuleiro, faixa(!LIVRE.baixo), faixa(LIVRE.baixo)), criar("div", {},
     criar("h2", { id: "analise-titulo", tabindex: "-1", texto: "Análise" }),
     criar("p", { classe: "frase-analise", role: "status" }, comLances(LIVRE.erro || (LIVRE.lendo ? "Lendo a partida…" : acabou ? (reiEmXeque(pos.casas, pos.brancas) ? "Xeque-mate." : "Empate por afogamento.") : selo ? `${emSan(LIVRE.pos[k - 1], p.lances[k - 1])}: ${SELOS[selo].nome}.${melhor}` : `${pos.brancas ? "Brancas" : "Pretas"} jogam.`))),
+    p.fen === INICIAL && linhaDaAbertura(nomeDaAbertura(LIVRE.pos, k)),
     LIVRE.lendo > 0 && criar("progress", { max: 100, value: LIVRE.lendo, "aria-label": "Andamento" }), criar("p", { classe: "recado-treino curto" }),
     criar("div", { classe: "termometro" }, criar("div", { classe: "faixa-nivel", "aria-hidden": "true" }, criar("i", { style: `width:${nota ? chanceBrancas(nota) : 50}%` })), criar("b", { texto: !nota ? "…" : nota.mate !== null && acabou ? "xeque-mate" : textoAvaliacao(nota) })),
     !acabou && !LIVRE.lendo && criar("ol", { classe: "linhas-motor" }, linhas ? linhas.map(l => { const s = pos.brancas ? 1 : -1; return criar("li", {}, criar("b", { texto: textoAvaliacao({ valor: l.valor === null ? null : l.valor * s, mate: l.mate === null ? null : l.mate * s }) }), " ", comLances(linhaEmSan(fenDe(pos), l.linha.slice(0, 5)).join(" "))); }) : criar("li", { classe: "apoio", texto: LIVRE.erro ? "" : "Calculando…" })),
@@ -103,5 +104,5 @@ function mostrarAnalise() {
   if (LIVRE.colando && escrito) document.getElementById("analise-texto").value = escrito;
   const l = document.querySelector(".tela-analise .lances"), atual = l?.querySelector("[aria-current]"); if (l) { l.scrollTop = rolagem ?? 0; if (atual && (atual.offsetTop < l.scrollTop || atual.offsetTop > l.scrollTop + l.clientHeight - 40)) l.scrollTop = atual.offsetTop - l.clientHeight / 2; }
 }
-window.addEventListener("mesa", () => { if (naAnalise()) mostrarAnalise(); });
-document.addEventListener("keydown", e => { if (!naAnalise() || !document.getElementById("treino").contains(e.target) || e.target.matches("textarea") || !["ArrowLeft", "ArrowRight"].includes(e.key)) return; irNaAnalise(LIVRE.ver + (e.key === "ArrowRight" ? 1 : -1)); });
+["mesa", "aberturas"].forEach(e => window.addEventListener(e, () => { if (naAnalise()) mostrarAnalise(); }));
+document.addEventListener("keydown", e => { if (!naAnalise() || !setaSolta(e)) return; e.preventDefault(); irNaAnalise(LIVRE.ver + (e.key === "ArrowRight" ? 1 : -1)); });

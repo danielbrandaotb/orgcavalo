@@ -1,12 +1,13 @@
 /* ============================================================
    js/mostrar-chaves.js  —  PÁGINA DE UM TORNEIO
-   Atualizado em 30/12/2026 às 12:30
+   Atualizado em 01/01/2027 às 14:17
    Endereço: .../orgcavalo/#torneio-2a-edicao
    Mostra o chaveamento em etapas, a classificação (nos formatos com
    rodadas) e os participantes. Tocar em um nome acende o caminho dele.
    ============================================================ */
 
 const nomePartida = j => `J${j.n}`;
+const ehConvidado = (t, nome) => aceitaConvidado(t) && !acharMembro(nome);
 const corDaCasa = c => criar("span", { classe: "cor-peca " + (c ? "brancas" : "pretas"), title: c ? "Brancas" : "Pretas" }, criar("span", { classe: "oculto", texto: c ? "brancas" : "pretas" }));
 
 function linhaJogador(j, qual, t) {
@@ -18,7 +19,7 @@ function linhaJogador(j, qual, t) {
   return criar("div", { classe: `lado ${j.venceu === qual ? "venceu" : j.venceu ? "perdeu" : ""}`, "data-jogador": L.nome ? simplificar(L.nome) : "" },
     // Cor por alternância só aparece quando os dois lados são conhecidos.
     !j.folga && !j.wo && (j.pronto || j.brancas) && corDaCasa(cor === qual),
-    L.nome ? criar("button", { type: "button", classe: "nome", aoClicar: () => acenderCaminho(L.nome) }, L.nome) : criar("span", { classe: "nome vago", texto: L.texto }),
+    L.nome ? criar("button", { type: "button", classe: "nome", aoClicar: () => acenderCaminho(L.nome) }, L.nome, ehConvidado(t, L.nome) && criar("small", { classe: "etiqueta-convidado", texto: "Convidado" })) : criar("span", { classe: "nome vago", texto: L.texto }),
     criar("b", { texto: faltou ? "W.O." : pontos === "" ? "" : pontos === 0.5 ? "½" : String(pontos).replace(".5", "½").replace(/^0½$/, "½") }));
 }
 
@@ -34,7 +35,17 @@ function cartaoJogo(j, t, jogos) {
     criar("h4", {}, nomePartida(j), !j.rodada && criar("span", { texto: j.fase })),
     linhaJogador(j, "a", t), (!j.folga || j.passou) && linhaJogador(j, "b", t),
     nota && criar("p", { classe: "nota", texto: nota }),
+    partidasGuardadas(j).length > 0 && criar("button", { type: "button", classe: "seguir ver-partida", "aria-label": `Ver a partida do J${j.n}`, aoClicar: () => verPartidaDoTorneio(t, j) }, partidasGuardadas(j).length > 1 ? `Ver ${partidasGuardadas(j).length} partidas` : "Ver partida"),
     (v || d) && criar("p", { classe: "destino", texto: [v && `Vencedor vai ao J${v.n}`, d && `derrotado vai ao J${d.n}`].filter(Boolean).join(", ") }));
+}
+
+// As partidas do jogo que têm os lances, com quem estava de brancas em cada uma.
+const partidasGuardadas = j => (j.pgns || []).map((pgn, i) => ({ pgn, i })).filter(x => x.pgn && x.i < j.partidas.length);
+// Abre o tabuleiro em uma janela, ali mesmo, para membros e visitantes.
+function verPartidaDoTorneio(t, j, qual = 0) {
+  const l = partidasGuardadas(j), x = l[qual], aBrancas = j.brancasPorPartida[x.i] === "a", [b, p] = aBrancas ? [j.A.nome, j.B.nome] : [j.B.nome, j.A.nome], lugar = criar("div", { classe: "conteudo-area" });
+  janelaTorneio(`J${j.n}, ${j.fase}`, l.length > 1 && criar("div", { classe: "escolha", role: "group", "aria-label": "Qual partida" }, l.map((y, k) => criar("button", { type: "button", "aria-pressed": String(k === qual), aoClicar: () => verPartidaDoTorneio(t, j, k) }, `${y.i + 1}ª partida`))), lugar);
+  pegarTabuleiro(lugar, { titulo: `${b} × ${p}`, brancas: b, pretas: p, local: nomeCurto(t), data: (t.inicio || "").slice(0, 10), comentario: "", pgn: x.pgn, abrirNoLance: 0, link: (/\[Link "(https:[^"]+)"\]/.exec(x.pgn) || [])[1] || "" }, false, fecharJanela, "Voltar ao chaveamento");
 }
 
 function tabelaClassificacao(r, t) {
@@ -111,6 +122,7 @@ function mostrarChaveamento() {
       criar("h1", { texto: t.nome }),
       criar("p", {}, criar("span", { classe: `situacao ${situacao}`, texto: `${NOME_SITUACAO[situacao]}, ${textoQuando(t)}` })),
       criar("p", { texto: [formato && `Formato ${formato.nome} (${t.formato})`, t.ritmo && `ritmo ${t.ritmo}`, total && `${feitos} de ${total} jogos decididos`, resumoPartidas(r)].filter(Boolean).join(", ") + "." }),
+      detalhesDoTorneio(t),
       criar("div", { classe: "acoes" }, botaoPresenca(t), situacao === "embreve" && botaoAgenda(t))),
     podio && podio[0] && blocoPodio(podio, demaisColocados(t, r, podio), melhorPartidaDe(t, r)),
     criar("div", { classe: "largura" },
@@ -122,7 +134,7 @@ function mostrarChaveamento() {
       criar("h2", { texto: "Participantes" }),
       criar("ul", { classe: "participantes" }, (t.jogadores || []).map(nome => {
         const m = acharMembro(nome) || { nome };
-        return criar("li", { "data-jogador": simplificar(nome) }, criar("button", { type: "button", aoClicar: () => abrirPerfil(m) }, fotoMembro(m, "pequena"), criar("span", { texto: nome })));
+        return criar("li", { "data-jogador": simplificar(nome) }, criar("button", { type: "button", aoClicar: () => abrirPerfil(m) }, fotoMembro(m, "pequena"), criar("span", {}, nome, ehConvidado(t, nome) && criar("small", { classe: "etiqueta-convidado", texto: "Convidado" }))));
       }))));
   if (acesoAgora) { const a = acesoAgora; acesoAgora = ""; acenderCaminho(a); }
   return `${t.nome} — Organização Cavalo`;

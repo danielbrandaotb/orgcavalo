@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-partida.js  —  PARTIDA EM DESTAQUE (Início)
-   Atualizado em 01/01/2027 às 13:04
+   Atualizado em 01/01/2027 às 14:17
    Lê dados/partidas.js e monta um tabuleiro para rever a partida
    lance a lance. A primeira da lista abre primeiro. Nomes, peças
    capturadas, gráfico e destaques vêm de js/mesa.js.
@@ -35,7 +35,7 @@ function abrirPartida(indice) {
   let quadros;
   try { quadros = montarPartida(p.pgn); }
   catch (erro) { console.warn(p.titulo + ":", erro.message); quadros = [{ casas: posicaoInicial(), lance: "", de: -1, para: -1 }]; }
-  REVISAO.vez = (REVISAO.vez || 0) + 1; REVISAO.p = p; REVISAO.indice = indice; REVISAO.quadros = quadros;
+  carregarAberturas(); REVISAO.vez = (REVISAO.vez || 0) + 1; REVISAO.p = p; REVISAO.indice = indice; REVISAO.quadros = quadros;
   REVISAO.notas = avaliacoesDoPgn(p.pgn).slice(0, quadros.length - 1);
   REVISAO.selos = selosDoPgn(p.pgn).slice(0, quadros.length - 1);
   // Comentários escritos para um lance, sem as marcas do computador.
@@ -51,6 +51,7 @@ function abrirPartida(indice) {
   preencher("partida-texto",
     premio && criar("p", { classe: "premio" }, insignia(3), criar("b", { texto: `Melhor Partida da ${nomeCurto(premio)}` })),
     criar("h3", { texto: p.titulo }),
+    linhaDaAbertura(nomeDaAbertura(quadros)),
     (p.local || p.data) && criar("p", { classe: "desde", texto: [p.local, p.data].filter(Boolean).join(", ") }),
     p.comentario && criar("p", { classe: "comentario", texto: p.comentario }),
     linkExterno(p.link, "seguir", "Abrir a partida original"));
@@ -97,7 +98,7 @@ function irPara(n) {
   const reis = !fim ? [] : /#$/.test(q.lance) ? [REVISAO.atual % 2 ? "k" : "K"] : REVISAO.empate ? ["K", "k"] : [];
   preencher("partida-tabuleiro", ordem.map((i, posicao) => {
     const casa = criar("span", { classe: ["casa", (Math.floor(i / 8) + i) % 2 ? "escura" : "", i === q.de || i === q.para ? "ultima" : ""].join(" ") });
-    if (q.casas[i]) casa.append(desenharPeca(q.casas[i])); casa.append(...coordenadas(i, posicao));
+    if (q.casas[i]) casa.append(pecaDoTabuleiro(q.casas[i])); casa.append(...coordenadas(i, posicao));
     if (REVISAO.mostrar && i === q.para && selo) casa.append(seloNaCasa(selo.id, posicao));
     else if (REVISAO.mostrar && reis.includes(q.casas[i])) casa.append(seloNaCasa(REVISAO.empate ? "empate" : "mate", posicao));
     return casa;
@@ -136,6 +137,8 @@ function prepararPartida() {
     if (e.key === "ArrowLeft") passarPara(REVISAO.atual - 1);
   });
   // Mudou o som ou a notação: redesenha no mesmo lance.
-  window.addEventListener("mesa", () => { if (!REVISAO.p) return; const { atual, virado } = REVISAO; manterFoco(secao, () => { abrirPartida(REVISAO.indice); REVISAO.virado = virado; irPara(atual); }); });
+  ["mesa", "aberturas"].forEach(e => window.addEventListener(e, () => { if (!REVISAO.p) return; const { atual, virado } = REVISAO; manterFoco(secao, () => { abrirPartida(REVISAO.indice); REVISAO.virado = virado; irPara(atual); }); }));
+  // Dentro de uma janela, as setas do teclado também passam os lances.
+  document.addEventListener("keydown", e => { const j = secao.closest("dialog[open]"); if (!j || secao.contains(e.target) || e.target.closest?.("input, select, textarea") || !["ArrowLeft", "ArrowRight"].includes(e.key)) return; passarPara(REVISAO.atual + (e.key === "ArrowRight" ? 1 : -1)); });
   if (LISTA_PARTIDAS.length) abrirPartida(0); else secao.hidden = true;
 }

@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-torneios.js  —  DESENHA OS TORNEIOS
-   Atualizado em 30/12/2026 às 12:30
+   Atualizado em 01/01/2027 às 14:17
    Lê dados/torneios.js e monta o destaque do Início, os próximos,
    os anteriores, os formatos e as regras.
    ============================================================ */
@@ -16,13 +16,6 @@ function torneiosProximos() {
 function torneiosAnteriores() {
   return LISTA_TORNEIOS.filter(t => situacaoTorneio(t) === "finalizado")
     .sort((a, b) => lerData(b.inicio) - lerData(a.inicio));
-}
-
-function textoQuando(t) {
-  if (!lerData(t.inicio)) return "data a definir";
-  const [dia, hora] = t.inicio.split(" ");
-  const fim = lerData(t.fim) ? " às " + t.fim.split(" ")[1] : "";
-  return hora ? `${dia}, ${fim ? "das " : "às "}${hora}${fim}` : dia;
 }
 
 // Torneio com jogadores escolhidos tem página própria no site.
@@ -55,6 +48,7 @@ function cartaoTorneio(t, destaque) {
       criar("h3", { texto: t.nome }),
       t.descricao && criar("p", { classe: "apoio", texto: t.descricao }),
       (t.jogos || []).length > 0 && resumoPartidas(resolverTorneio(t)) && criar("p", { classe: "apoio", texto: resumoPartidas(resolverTorneio(t)) + "." }),
+      destaque && detalhesDoTorneio(t),
       podio.length > 0 && criar("ol", { classe: "lista-podio" }, t.podio.map((nome, i) => nome && criar("li", { texto: `${MEDALHAS[i]} ${nome}` }))),
       situacao === "finalizado" && podio.length === 0 && criar("p", { classe: "apoio", texto: "Resultado oficial em breve." }),
       criar("div", { classe: "acoes" }, botaoPresenca(t),

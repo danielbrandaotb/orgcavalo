@@ -1,6 +1,6 @@
 /* ============================================================
-   js/inscricao.js  —  PEDIDO DE ENTRADA E CHECK-IN
-   Atualizado em 30/12/2026 às 14:05
+   js/inscricao.js  —  ENTRADA NO CLUBE E INSCRIÇÃO EM TORNEIOS
+   Atualizado em 01/01/2027 às 14:17
    Os formulários são do próprio site. O que a pessoa escreve vai para
    uma tabela no Baserow, pelo endereço público que está em
    dados/config.js ("formulario"). Com esse endereço só dá para enviar:
@@ -90,40 +90,137 @@ function cartaoChesscom(x) {
   return criar("div", { classe: "conta" }, img, criar("div", {}, criar("b", { texto: x.usuario }), criar("span", { texto: notas || "Conta encontrada, ainda sem rating" })));
 }
 
-// ---------- 2. Inscrição e check-in em um torneio ----------
-// Antes do dia a pessoa se inscreve. Uma hora antes do início abre o check-in.
+// ---------- 2. Inscrição em um torneio ----------
+// Tudo isto é público e vem de dados/torneios.js. "confirmados" e "espera" têm só
+// matrículas: o site nunca mostra quem está devendo.
+const INSCRICAO_PADRAO = { modo: "online", local: "", convidados: false, vagas: 0, ate: "", ordem: "ranking", pago: false, valor: 0, valorConvidado: 0, pix: "", recebedor: "", cidade: "Parnaíba", devolucao: "", premios: [0, 0, 0], premioTexto: "", confirmados: [], espera: [], ocupadas: 0, em: 0 };
+const inscricaoDe = t => ({ ...INSCRICAO_PADRAO, ...t.inscricao });
+const aceitaConvidado = t => { const i = inscricaoDe(t); return i.modo === "presencial" && i.convidados; };
+const valorDe = (t, convidado) => { const i = inscricaoDe(t); return !i.pago ? 0 : convidado && i.valorConvidado ? i.valorConvidado : i.valor; };
+const prazoDe = t => lerData(inscricaoDe(t).ate) || lerData(t.inicio);
+const lotado = t => { const i = inscricaoDe(t); return i.vagas > 0 && i.ocupadas >= i.vagas; };
+// O código que vai dentro do Pix: T3OC007 é a matrícula OC-007 no 3º torneio.
+const codigoDoPagamento = (t, quem) => `T${(/^(\d+)/.exec(t.nome) || [])[1] || ""}${semAcento(quem, 30).replace(/ /g, "").toUpperCase()}`.slice(0, 20);
+const pixDoTorneio = (t, quem, convidado) => { const i = inscricaoDe(t); return codigoPix({ chave: i.pix, valor: valorDe(t, convidado), recebedor: i.recebedor, cidade: i.cidade, codigo: codigoDoPagamento(t, quem) }); };
+
+function textoQuando(t) {
+  if (!lerData(t.inicio)) return "data a definir";
+  const [dia, hora] = t.inicio.split(" ");
+  const fim = lerData(t.fim) ? " às " + t.fim.split(" ")[1] : "";
+  return hora ? `${dia}, ${fim ? "das " : "às "}${hora}${fim}` : dia;
+}
+
+// Inscrição até o prazo. Uma hora antes do início, abre o check-in.
 function momentoDoTorneio(t) {
   const inicio = lerData(t.inicio), s = situacaoTorneio(t);
   if (!temFormulario() || !inicio || (t.jogos || []).some(j => (j.resultados || []).length && j.b !== "BYE")) return "";
-  const falta = inicio.getTime() - Date.now();
-  return s === "embreve" ? (falta <= 3600000 ? "checkin" : "inscricao") : s === "aovivo" && falta > -1800000 ? "checkin" : "";
+  const falta = inicio.getTime() - Date.now(), prazo = prazoDe(t).getTime();
+  if (s === "embreve" && falta <= 3600000 || s === "aovivo" && falta > -1800000) return "checkin";
+  return s !== "embreve" ? "" : Date.now() < prazo && !(t.jogos || []).length ? "inscricao" : "fechada";
 }
+// O que esta pessoa já fez, guardado só neste aparelho.
 const marcaPresenca = (t, momento) => `orgcavalo-${momento}-${idTorneio(t)}`;
-const jaMandou = (t, momento) => { try { return localStorage.getItem(marcaPresenca(t, momento)) === "1"; } catch { return false; } };
-function botaoPresenca(t) {
-  const momento = momentoDoTorneio(t); if (!momento) return null;
-  if (jaMandou(t, momento)) return criar("span", { classe: "presenca-feita", texto: momento === "checkin" ? "Check-in feito ✓" : "Inscrição enviada ✓" });
-  return criar("button", { type: "button", classe: "botao destaque-botao", aoClicar: () => abrirPresenca(t, momento) }, momento === "checkin" ? "Fazer check-in" : "Quero jogar");
+const lerMarca = (t, momento) => { try { return localStorage.getItem(marcaPresenca(t, momento)) || ""; } catch { return ""; } };
+const porMarca = (t, momento, v) => { try { v ? localStorage.setItem(marcaPresenca(t, momento), v) : localStorage.removeItem(marcaPresenca(t, momento)); } catch { /* o botão volta na próxima visita */ } };
+const jaMandou = (t, momento) => Boolean(lerMarca(t, momento));
+const minhaFicha = t => { try { return JSON.parse(lerMarca(t, "ficha")) || {}; } catch { return {}; } };
+// confirmado, espera, pagar, avisou, inscrito, convidado ou nada.
+function minhaSituacao(t) {
+  const i = inscricaoDe(t), id = EU.membro?.id_publico, mandou = jaMandou(t, "inscricao"), f = minhaFicha(t);
+  if (!id) return mandou && f.convidado ? "convidado" : "";
+  if (jaMandou(t, "saida")) return "";
+  if (i.confirmados.includes(id) || (t.jogadores || []).some(n => mesmaPessoa(n, EU.membro.nome))) return "confirmado";
+  if (i.espera.includes(id)) return "espera";
+  if (!mandou || f.id && f.id !== id) return "";
+  // Entrou com o torneio cheio: fica na espera até a organização publicar de novo.
+  if (f.espera && !(i.em > f.em)) return "espera";
+  return !i.pago ? "inscrito" : jaMandou(t, "pago") ? "avisou" : "pagar";
 }
-function abrirPresenca(t, momento) {
-  devolverTabuleiro();
-  const j = document.getElementById("area-membro"), eu = EU.membro, checkin = momento === "checkin";
-  const nome = entradaForm("pre-nome", { autocomplete: "name", readonly: Boolean(eu) }), nick = entradaForm("pre-nick", { autocapitalize: "none", autocomplete: "off", readonly: Boolean(eu), maxlength: 30 }), id = eu && entradaForm("pre-id", { readonly: true });
-  if (eu) { nome.value = eu.nome; nick.value = eu.usuario; id.value = eu.id_publico; }
-  const recado = criar("p", { classe: "erro-campo", role: "alert" }), enviar = criar("button", { classe: "botao" }, checkin ? "Confirmar presença" : "Enviar inscrição");
-  const f = criar("form", { classe: "formulario" }, campoForm("pre-nome", "Nome", nome), campoForm("pre-nick", "Usuário no Chess.com", nick), eu && campoForm("pre-id", "Matrícula", id), recado, enviar);
+const SITUACAO_MINHA = { confirmado: "Presença confirmada ✓", espera: "Na lista de espera", pagar: "Falta o pagamento", avisou: "Pagamento em conferência", inscrito: "Inscrição enviada ✓", convidado: "Pedido enviado ✓" };
+
+const redesenharTorneios = () => { mostrarTorneios(); mostrarChaveamento(); };
+// Envia e troca o botão por "Enviando…". Se falhar, avisa ali mesmo.
+function botaoEnviar(rotulo, fazer, classe = "botao destaque-botao") {
+  return criar("button", { type: "button", classe, aoClicar: async e => { const b = e.currentTarget; b.disabled = true; b.textContent = "Enviando…"; try { await fazer(); if (b.isConnected) b.textContent = "Enviado ✓"; } catch (erro) { console.warn("Formulário:", erro.message); b.disabled = false; b.textContent = rotulo; janelaCurta("Não enviou", FALHOU); } } }, rotulo);
+}
+function botaoPresenca(t) {
+  const momento = momentoDoTorneio(t), s = minhaSituacao(t), quadro = s && criar("span", { classe: "presenca-feita" + (["pagar", "espera"].includes(s) ? " pendente" : ""), texto: SITUACAO_MINHA[s] }); if (!momento) return null;
+  const pix = ["pagar", "avisou"].includes(s) && criar("button", { type: "button", classe: s === "pagar" ? "botao destaque-botao" : "botao contorno", aoClicar: () => abrirPix(t) }, s === "pagar" ? "Pagar com Pix" : "Ver o Pix");
+  if (momento === "checkin") {
+    if (jaMandou(t, "checkin")) return criar("span", { classe: "presenca-feita", texto: "Check-in feito ✓" });
+    if (pix) return [quadro, pix];
+    if (EU.membro || s === "convidado") return botaoEnviar("Fazer check-in", () => enviarPresenca(t, "checkin"));
+    return criar("button", { type: "button", classe: "botao destaque-botao", aoClicar: () => abrirArea(redesenharTorneios) }, "Entrar e fazer check-in");
+  }
+  const sair = s && s !== "convidado" && criar("button", { type: "button", classe: "seguir", aoClicar: () => abrirCancelar(t) }, s === "espera" ? "Sair da espera" : "Cancelar inscrição");
+  if (s) return [quadro, pix, sair];
+  if (momento === "fechada") return criar("span", { classe: "presenca-feita pendente", texto: "Inscrições encerradas" });
+  // Membro em torneio grátis: um toque e pronto.
+  if (EU.membro && !inscricaoDe(t).pago) return botaoEnviar(lotado(t) ? "Entrar na lista de espera" : "Quero jogar", () => enviarPresenca(t, "inscricao"));
+  return criar("button", { type: "button", classe: "botao destaque-botao", aoClicar: () => abrirInscricao(t) }, lotado(t) ? "Entrar na lista de espera" : "Quero jogar");
+}
+async function enviarPresenca(t, momento, mais = {}) {
+  const f = minhaFicha(t), eu = EU.membro, quem = eu ? { nome: eu.nome, usuario: eu.usuario, id_publico: eu.id_publico } : { nome: mais.nome || f.nome, usuario: mais.usuario || f.usuario || "", id_publico: "" };
+  const titulo = { inscricao: "Inscrição", checkin: "Check-in", pago: "Pix avisado", cancelar: "Cancelamento" }[momento];
+  await enviarFormulario(`${titulo} ${nomeCurto(t)}: ${quem.nome}`, { tipo: "torneio", momento, torneio: idTorneio(t), ...quem, ...(mais.titular && { titular: mais.titular }), ...(mais.whatsapp && { whatsapp: mais.whatsapp }) });
+  if (momento === "cancelar") { ["inscricao", "pago", "checkin", "ficha"].forEach(m => porMarca(t, m, "")); porMarca(t, "saida", "1"); }
+  else { porMarca(t, momento, "1"); porMarca(t, "saida", ""); if (momento === "inscricao") { porMarca(t, "pago", ""); porMarca(t, "ficha", JSON.stringify({ id: quem.id_publico, nome: quem.nome, usuario: quem.usuario, convidado: !eu, titular: mais.titular || "", espera: lotado(t), em: Date.now() })); } }
+  redesenharTorneios();
+}
+
+// ---------- Janelas da inscrição ----------
+function janelaTorneio(titulo, ...partes) {
+  const j = document.getElementById("area-membro"); devolverTabuleiro();
+  j.replaceChildren(criar("button", { type: "button", classe: "fechar", "aria-label": "Fechar", aoClicar: () => j.close() }, "×"), criar("h2", { id: "area-titulo", texto: titulo }), ...partes.flat(3).filter(Boolean)); if (!j.open) j.showModal(); j.scrollTop = 0; return j;
+}
+const fecharJanela = () => document.getElementById("area-membro").close();
+const janelaCurta = (titulo, texto) => janelaTorneio(titulo, criar("p", { classe: "apoio", texto }), criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: fecharJanela }, "Fechar")));
+const campoTitular = nome => { const e = entradaForm("ins-titular", { autocomplete: "off" }); e.value = nome; return [e, campoForm("ins-titular", "Nome do titular da conta que vai pagar", e, "Só o nome, nunca o número da conta. Usamos só para conferir o seu Pix, e só a organização vê.")]; };
+const regraDevolucao = t => inscricaoDe(t).devolucao && criar("p", { classe: "nota-aprovacao" }, criar("b", { texto: "Devolução: " }), inscricaoDe(t).devolucao);
+
+function abrirInscricao(t) {
+  const eu = EU.membro, i = inscricaoDe(t), cheio = lotado(t), onde = `${t.nome}, ${textoQuando(t)}.`;
+  if (!eu && !aceitaConvidado(t)) { janelaTorneio("Quero jogar", criar("p", { classe: "apoio", texto: onde }), criar("p", { texto: "Este torneio é para membros do clube. Entrar no clube é grátis." }), criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: () => abrirArea(() => depoisDoId(t)) }, "Entrar com ID-OC"), criar("a", { classe: "botao contorno", href: "#inscricao", aoClicar: fecharJanela }, "Pedir entrada no clube"))); return; }
+  const recado = criar("p", { classe: "erro-campo", role: "alert" }), enviar = criar("button", { classe: "botao" }, cheio ? "Entrar na lista de espera" : !eu ? "Pedir vaga" : "Continuar para o Pix"), [titular, campoT] = campoTitular(eu?.nome || "");
+  const nome = entradaForm("ins-con-nome", { autocomplete: "name" }), zap = entradaForm("ins-con-zap", { type: "tel", autocomplete: "tel", maxlength: 25 });
+  const f = criar("form", { classe: "formulario" }, !eu && [campoForm("ins-con-nome", "Nome e sobrenome", nome), campoForm("ins-con-zap", "WhatsApp com DDD", zap, "Só a organização vê. É por ele que chega a resposta.")], i.pago && eu && !cheio && campoT, recado, enviar);
   f.addEventListener("submit", async e => {
-    e.preventDefault(); recado.textContent = ""; enviar.disabled = true;
+    e.preventDefault(); recado.textContent = ""; if (!eu && zap.value.replace(/\D/g, "").length < 10) { recado.textContent = "Confira o WhatsApp: precisa do DDD e do número."; zap.focus(); return; }
+    const rotulo = enviar.textContent; enviar.disabled = true; enviar.textContent = "Enviando…";
     try {
-      await enviarFormulario(`${checkin ? "Check-in" : "Inscrição"} ${nomeCurto(t)}: ${nome.value.trim()}`, { tipo: "torneio", momento, torneio: idTorneio(t), nome: nome.value.trim(), usuario: nick.value.trim().replace(/^@/, ""), id_publico: eu?.id_publico || "" });
-      try { localStorage.setItem(marcaPresenca(t, momento), "1"); } catch { /* o botão volta na próxima visita */ }
-      mostrarTorneios(); mostrarChaveamento();
-      j.replaceChildren(criar("h2", { id: "area-titulo", texto: checkin ? "Presença confirmada" : "Inscrição enviada" }), criar("p", { classe: "apoio", texto: checkin ? "Fique de olho no grupo: o chaveamento sai em instantes." : `${nomeCurto(t)}, ${textoQuando(t)}. Volte aqui uma hora antes para o check-in.` }), criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: () => j.close() }, "Fechar")));
-    } catch (erro) { console.warn("Formulário:", erro.message); recado.textContent = FALHOU; enviar.disabled = false; }
+      await enviarPresenca(t, "inscricao", eu ? { titular: i.pago && !cheio ? titular.value.trim() : "" } : { nome: nome.value.trim().replace(/\s+/g, " "), whatsapp: zap.value.trim() });
+      if (!eu) janelaCurta("Pedido enviado", "A organização confirma a sua vaga pelo WhatsApp." + (i.pago ? " O Pix vai junto com a confirmação." : "")); else if (cheio) janelaCurta("Você está na espera", "Se abrir uma vaga, a organização chama você. Não pague nada agora."); else abrirPix(t);
+    } catch (erro) { console.warn("Formulário:", erro.message); recado.textContent = FALHOU; enviar.disabled = false; enviar.textContent = rotulo; }
   });
-  j.replaceChildren(criar("button", { type: "button", classe: "fechar", "aria-label": "Fechar", aoClicar: () => j.close() }, "×"),
-    criar("h2", { id: "area-titulo", texto: checkin ? "Check-in" : "Quero jogar" }), criar("p", { classe: "apoio", texto: `${t.nome}, ${textoQuando(t)}.` }), ...(eu ? [] : [criar("p", {}, criar("button", { type: "button", classe: "seguir", aoClicar: () => abrirArea(() => abrirPresenca(t, momento)) }, "Entrar com ID-OC"), " preenche tudo para você.")]), f);
-  if (!j.open) j.showModal();
+  janelaTorneio(eu ? "Quero jogar" : "Jogar como convidado", criar("p", { classe: "apoio", texto: onde }), cheio && criar("p", { classe: "nota-aprovacao", texto: "As vagas acabaram. Você pode ficar na lista de espera, sem pagar nada." }),
+    i.pago && !cheio && criar("p", { classe: "preco-torneio" }, criar("b", { texto: emReais(valorDe(t, !eu)) }), i.ate ? ` até ${i.ate}` : ""), i.pago && regraDevolucao(t),
+    !eu && [criar("p", {}, "Já é membro? ", criar("button", { type: "button", classe: "seguir", aoClicar: () => abrirArea(() => depoisDoId(t)) }, "Entre com o ID-OC"), "."), criar("p", { classe: "apoio", texto: "Membros têm prioridade nas vagas. Convidado não entra no ranking do clube." })], f);
+}
+// Depois de entrar com o ID, volta para a inscrição, se ainda fizer sentido.
+const depoisDoId = t => { if (EU.membro && momentoDoTorneio(t) === "inscricao" && !minhaSituacao(t) && inscricaoDe(t).pago) abrirInscricao(t); else redesenharTorneios(); };
+
+function abrirPix(t) {
+  const i = inscricaoDe(t), eu = EU.membro; if (!eu || !chavePixServe(i.pix)) { janelaCurta("Pix indisponível", "Fale com a organização no grupo."); return; }
+  const texto = pixDoTorneio(t, eu.id_publico), caixa = criar("textarea", { id: "pix-texto", rows: 3, readonly: true, spellcheck: "false", "aria-label": "Pix copia e cola" }), recado = criar("p", { classe: "apoio", role: "status" }), avisou = minhaSituacao(t) === "avisou"; caixa.value = texto;
+  const copiar = criar("button", { type: "button", classe: "botao contorno", aoClicar: async () => { caixa.select(); try { await navigator.clipboard.writeText(texto); } catch { document.execCommand("copy"); } recado.textContent = "Copiado. Cole no app do seu banco, em Pix copia e cola."; } }, "Copiar o código");
+  janelaTorneio("Pagar com Pix", criar("p", { classe: "apoio", texto: `${nomeCurto(t)}, ${textoQuando(t)}.` }), criar("p", { classe: "preco-torneio" }, criar("b", { texto: emReais(valorDe(t)) }), i.ate ? ` até ${i.ate}` : ""),
+    criar("div", { classe: "pix-pagar" }, criar("div", { classe: "pix-qr" }, desenharQr(texto)), criar("div", {}, criar("ol", { classe: "passos-pix" }, criar("li", { texto: "Abra o app do seu banco e escolha Pix." }), criar("li", { texto: "Leia o QR Code ou cole o código." }), criar("li", {}, "Confira se vai para ", criar("b", { texto: i.recebedor }), "."), criar("li", { texto: "Pague e toque em Já paguei." })), caixa, criar("div", { classe: "acoes" }, copiar))), recado,
+    criar("p", { classe: "apoio", texto: `Seu código: ${codigoDoPagamento(t, eu.id_publico)}.${minhaFicha(t).titular ? ` Titular informado: ${minhaFicha(t).titular}.` : ""}` }), regraDevolucao(t),
+    criar("div", { classe: "acoes" }, botaoEnviar(avisou ? "Avisar de novo" : "Já paguei", async () => { await enviarPresenca(t, "pago", { titular: minhaFicha(t).titular }); janelaCurta("Aviso enviado", "A organização confere no banco. A sua presença aparece como confirmada quando o site for atualizado."); }, "botao destaque-botao"), criar("button", { type: "button", classe: "seguir", aoClicar: fecharJanela }, "Pagar depois")));
+}
+function abrirCancelar(t) {
+  const pagou = ["avisou", "confirmado"].includes(minhaSituacao(t)) && inscricaoDe(t).pago;
+  janelaTorneio("Cancelar a inscrição?", criar("p", { texto: `${nomeCurto(t)}, ${textoQuando(t)}. A sua vaga vai para outra pessoa.` }), pagou && (regraDevolucao(t) || criar("p", { classe: "apoio", texto: "Sobre a devolução, fale com a organização." })),
+    criar("div", { classe: "acoes" }, botaoEnviar("Cancelar inscrição", async () => { await enviarPresenca(t, "cancelar"); janelaCurta("Inscrição cancelada", "Obrigado por avisar. A organização já foi informada."); }, "botao"), criar("button", { type: "button", classe: "seguir", aoClicar: fecharJanela }, "Continuar inscrito")));
+}
+
+// Valor, prazo, vagas, local e prêmio, para o cartão e a página do torneio.
+function detalhesDoTorneio(t) {
+  if (!t.inscricao) return null; const i = inscricaoDe(t), acabou = situacaoTorneio(t) === "finalizado", l = [], premios = i.premios.map((v, k) => v > 0 && `${k + 1}º ${emReais(v)}`).filter(Boolean);
+  if (i.modo === "presencial") l.push(["Local", i.local || "Presencial, endereço a definir"]);
+  if (!acabou) { l.push(["Inscrição", i.pago ? emReais(i.valor) + (aceitaConvidado(t) && i.valorConvidado && i.valorConvidado !== i.valor ? `, convidado ${emReais(i.valorConvidado)}` : "") : "Grátis"]); if (i.ate) l.push(["Prazo", i.ate.replace(" ", ", às ")]); if (i.vagas) l.push(["Vagas", `${Math.min(i.ocupadas, i.vagas)} de ${i.vagas} ocupadas${i.espera.length ? `, ${i.espera.length} na espera` : ""}`]); l.push(["Quem joga", aceitaConvidado(t) ? "Membros e convidados" : "Membros do clube"]); }
+  if (premios.length || i.premioTexto) l.push(["Prêmio", [...premios, i.premioTexto].filter(Boolean).join(", ")]); else if (i.pago && !acabou) l.push(["Prêmio", "Sem prêmio em dinheiro"]);
+  return l.length ? criar("dl", { classe: "detalhes-torneio" }, l.map(([r, v]) => criar("div", {}, criar("dt", { texto: r }), criar("dd", { texto: v })))) : null;
 }
 
 // ---------- 3. Agenda ----------

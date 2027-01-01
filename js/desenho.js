@@ -1,6 +1,6 @@
 /* ============================================================
    js/desenho.js  —  FERRAMENTAS PARA DESENHAR IMAGENS
-   Atualizado em 30/12/2026 às 12:30
+   Atualizado em 01/01/2027 às 14:17
    Fonte, avatar com aro, fundo de tabuleiro e código de barras.
    Usado pelo card digital.
    ============================================================ */
@@ -51,6 +51,21 @@ function desenharAvatar(c, x, y, d, membro, nome, figura, tinta) {
 function fundoTabuleiro(c, L, A, tinta, casa) {
   c.fillStyle = tinta.fundo; c.fillRect(0, 0, L, A); c.fillStyle = tinta.casa;
   for (let i = 0; i * casa < L; i++) for (let k = 0; k * casa < A; k++) if ((i + k) % 2) c.fillRect(i * casa, k * casa, casa, casa);
+}
+
+// ---------- Tabuleiro ----------
+const figuraDaPeca = p => new Promise((ok, falhou) => {
+  const s = desenharPeca(p), branca = ehBranca(p); s.setAttribute("xmlns", "http://www.w3.org/2000/svg"); s.setAttribute("width", 180); s.setAttribute("height", 180); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("stroke-linecap", "round");
+  s.setAttribute("fill", branca ? "#fff" : "#111"); s.setAttribute("stroke", branca ? "#111" : "#f0f0f0"); s.setAttribute("stroke-width", branca ? 1.4 : 1.1); s.querySelectorAll(".traco").forEach(t => { t.setAttribute("fill", branca ? "#111" : "#f0f0f0"); t.setAttribute("stroke", "none"); });
+  const i = new Image(); i.onload = () => ok(i); i.onerror = falhou; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.outerHTML);
+});
+// Uma posição { casas, de, para } em um quadrado da imagem.
+async function desenharPosicao(c, pos, x0, y0, lado, deBrancas = true) {
+  const casa = lado / 8, nomes = [...new Set(pos.casas.filter(Boolean))], figuras = await Promise.all(nomes.map(figuraDaPeca));
+  for (let n = 0; n < 64; n++) {
+    const i = deBrancas ? n : 63 - n, x = x0 + n % 8 * casa, y = y0 + Math.floor(n / 8) * casa, cor = (Math.floor(i / 8) + i) % 2 ? "#55524a" : "#e6d9b0";
+    c.fillStyle = i === pos.de || i === pos.para ? mistura("#f2c230", cor, .3) : cor; c.fillRect(x, y, casa, casa); if (pos.casas[i]) c.drawImage(figuras[nomes.indexOf(pos.casas[i])], x + casa * .04, y + casa * .04, casa * .92, casa * .92);
+  }
 }
 
 // ---------- Código de barras Code 128 ----------

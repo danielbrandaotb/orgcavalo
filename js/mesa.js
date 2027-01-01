@@ -1,16 +1,28 @@
 /* ============================================================
    js/mesa.js  —  O QUE FICA EM VOLTA DO TABULEIRO
-   Atualizado em 01/01/2027 às 13:04
+   Atualizado em 01/01/2027 às 14:17
    Nomes, peças capturadas, coordenadas, notação, gráfico e destaques.
    As partidas dos torneios e as partidas contra o Cavalo usam o mesmo.
    ============================================================ */
 
 // ---------- 1. Preferências, neste aparelho ----------
-const NOTACOES = { icone: "peça", pt: "Cf3", en: "Nf3" }, MESA = { som: true, notacao: "icone", icones: true };
-try { const x = JSON.parse(localStorage.getItem("orgcavalo-mesa")); if (typeof x?.som === "boolean") MESA.som = x.som; if (typeof x?.icones === "boolean") MESA.icones = x.icones; if (NOTACOES[x?.notacao]) MESA.notacao = x.notacao; } catch { /* fica o padrão */ }
+const NOTACOES = { icone: "peça", pt: "Cf3", en: "Nf3" }, MESA = { som: true, notacao: "icone", icones: true, tabuleiro: "clube", pecas: "clube" };
+// Cores do tabuleiro [nome, casa clara, casa escura] e desenhos das peças. Só para membros.
+const TABULEIROS = { clube: ["Clube", "#e6d9b0", "#55524a"], madeira: ["Madeira", "#ecd3a8", "#9c6840"], campo: ["Campo", "#e9ead0", "#66874f"], mar: ["Mar", "#dde6ee", "#587a9c"], pedra: ["Pedra", "#dcdcdc", "#7b7b7b"], noite: ["Noite", "#a3a7bd", "#3d4160"] }, ESTILOS_PECAS = { clube: "Clube", reta: "Retas", letra: "Letras" };
+try { const x = JSON.parse(localStorage.getItem("orgcavalo-mesa")); if (typeof x?.som === "boolean") MESA.som = x.som; if (typeof x?.icones === "boolean") MESA.icones = x.icones; if (TABULEIROS[x?.tabuleiro]) MESA.tabuleiro = x.tabuleiro; if (ESTILOS_PECAS[x?.pecas]) MESA.pecas = x.pecas; if (NOTACOES[x?.notacao]) MESA.notacao = x.notacao; } catch { /* fica o padrão */ }
 // Com os ícones desligados, o estilo esconde os selos em todas as telas.
 const aplicarIcones = () => { document.documentElement.dataset.icones = MESA.icones ? "sim" : "nao"; }; aplicarIcones();
-function mudarMesa(novo) { Object.assign(MESA, novo); aplicarIcones(); try { localStorage.setItem("orgcavalo-mesa", JSON.stringify(MESA)); } catch { /* sem armazenamento */ } window.dispatchEvent(new Event("mesa")); }
+function mudarMesa(novo) { Object.assign(MESA, novo); aplicarIcones(); aplicarTabuleiro(); try { localStorage.setItem("orgcavalo-mesa", JSON.stringify(MESA)); } catch { /* sem armazenamento */ } window.dispatchEvent(new Event("mesa")); }
+
+const ehMembro = () => typeof EU !== "undefined" && Boolean(EU.membro);
+function aplicarTabuleiro() { const [, clara, escura] = TABULEIROS[ehMembro() ? MESA.tabuleiro : "clube"], s = document.documentElement.style; s.setProperty("--casa-clara-t", clara); s.setProperty("--casa-escura-t", escura); }
+// Peças retas, feitas só com formas simples. As de letra usam R D T B C P.
+const PECAS_RETAS = { P: '<path d="M15 33l4-12h7l4 12z"/><circle cx="22.5" cy="15.500" r="6"/><path d="M12 33h21v6H12z"/>', R: '<path d="M12 8h5v4h3V8h5v4h3V8h5v10H12z"/><path d="M15 18h15v15H15z"/><path d="M11 33h23v6H11z"/>', B: '<path d="M22.500 6l9 14-5 13h-8l-5-13z"/><path d="M22.500 14v9M18.500 18.500h8" fill="none"/><path d="M12 33h21v6H12z"/>',
+  Q: '<path d="M8 11l7.500 9 7-13 7 13L37 11l-4.500 22h-20z"/><path d="M11 33h23v6H11z"/>', K: '<path d="M20.500 4h4v4h4v4h-4v5h-4v-5h-4V8h4z"/><path d="M11 17h23l-4 16H15z"/><path d="M11 33h23v6H11z"/>', N: '<path d="M15 33l1-8-6-1-1-6 10-7 1-5 4 4c8 2 11 12 9 23z"/><circle class="traco" cx="18.500" cy="16" r="1.700"/><path d="M12 33h22v6H12z"/>' };
+function pecaDoTabuleiro(p) {
+  const estilo = ehMembro() ? MESA.pecas : "clube"; if (estilo === "clube") return desenharPeca(p);
+  const t = p.toUpperCase(), m = document.createElement("template"); m.innerHTML = `<svg viewBox="0 0 45 45" class="peca ${ehBranca(p) ? "branca" : "preta"}" aria-hidden="true">${estilo === "reta" ? PECAS_RETAS[t] : `<circle cx="22.500" cy="22.500" r="17.500"/><text class="traco" x="22.500" y="30.500" text-anchor="middle" font-size="23" font-weight="800">${{ ...EM_PORTUGUES, P: "P" }[t]}</text>`}</svg>`; return m.content.firstChild;
+}
 
 const ICONES = { voltar: '<path d="M9 7 4 12l5 5M4.500 12H15a5 5 0 0 1 0 10h-3"/>', dica: '<path d="M9 18h6M10 21.500h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.100 1 1.900V15.500h5v-.2c0-.8.4-1.400 1-1.900A6 6 0 0 0 12 3z"/>', analise: '<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>', desistir: '<path d="M5 21V4M5 4h12l-3 4 3 4H5"/>', antes: '<path d="M15 5l-7 7 7 7"/>', depois: '<path d="M9 5l7 7-7 7"/>',
   som: '<path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>', mudo: '<path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="M17 9.500l5 5M22 9.500l-5 5"/>',
@@ -38,12 +50,20 @@ function opcoesDaMesa() {
     criar("div", { classe: "opcao-notacao", role: "group", "aria-label": "Notação dos lances" }, Object.keys(NOTACOES).map(n => {
       const antes = MESA.notacao; MESA.notacao = n; const exemplo = escreverLance("Nf3"); MESA.notacao = antes;
       return criar("button", { type: "button", "aria-pressed": String(n === antes), "data-foco": "notacao-" + n, aoClicar: () => mudarMesa({ notacao: n }) }, exemplo);
-    })));
+    })), ehMembro() && blocoAparencia());
+}
+// Cores e peças, guardadas neste aparelho.
+let aparenciaAberta = false;
+function blocoAparencia() {
+  const d = criar("details", { classe: "aparencia", open: aparenciaAberta }, criar("summary", { "data-foco": "aparencia", texto: "Tabuleiro e peças" }),
+    criar("div", { classe: "amostras", role: "group", "aria-label": "Cor do tabuleiro" }, Object.entries(TABULEIROS).map(([id, [nome, clara, escura]]) => criar("button", { type: "button", "aria-pressed": String(MESA.tabuleiro === id), "data-foco": "tab-" + id, aoClicar: () => mudarMesa({ tabuleiro: id }) }, criar("i", { style: `background:conic-gradient(${escura} 25%,${clara} 0 50%,${escura} 0 75%,${clara} 0)` }), nome))),
+    criar("div", { classe: "amostras", role: "group", "aria-label": "Desenho das peças" }, Object.entries(ESTILOS_PECAS).map(([id, nome]) => { const antes = MESA.pecas; MESA.pecas = id; const pecas = [pecaDoTabuleiro("N"), pecaDoTabuleiro("q")]; MESA.pecas = antes; return criar("button", { type: "button", "aria-pressed": String(antes === id), "data-foco": "pecas-" + id, aoClicar: () => mudarMesa({ pecas: id }) }, criar("span", { classe: "amostra-pecas" }, pecas), nome); })));
+  d.addEventListener("toggle", () => { aparenciaAberta = d.open; }); return d;
 }
 // Depois de redesenhar, o teclado continua no mesmo botão.
 function manterFoco(lugar, desenhar) {
-  const foco = lugar?.contains(document.activeElement) && document.activeElement.dataset.foco; desenhar();
-  if (foco) lugar.querySelector(`[data-foco="${foco}"]`)?.focus({ preventScroll: true });
+  const a = lugar?.contains(document.activeElement) && document.activeElement.dataset, seletor = a && (a.foco ? `[data-foco="${a.foco}"]` : a.casa ? `.jogavel [data-casa="${a.casa}"]` : ""); desenhar();
+  if (seletor) lugar.querySelector(seletor)?.focus({ preventScroll: true });
 }
 
 // ---------- 3. Tabuleiro: coordenadas e selo no canto da casa ----------

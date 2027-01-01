@@ -1,6 +1,6 @@
 /* ============================================================
    js/entrar.js  —  ENTRAR COM ID-OC
-   Atualizado em 30/12/2026 às 14:40
+   Atualizado em 01/01/2027 às 14:17
    O ID completo (OC-001-8419) é a chave de acesso. Ele fica guardado
    só neste aparelho e é conferido de novo a cada visita: se o PIN
    mudar, a pessoa sai sozinha.
@@ -36,7 +36,7 @@ function depoisDeEntrar() {
   const b = document.getElementById("botao-entrar");
   b.replaceChildren(...(EU.membro ? [fotoMembro(EU.membro, "minima"), criar("span", { texto: EU.membro.nome.split(" ")[0] })] : [criar("span", {}, "Entrar", criar("span", { classe: "so-largo", texto: " com ID-OC" }))]));
   b.setAttribute("aria-label", EU.membro ? `Área de ${EU.membro.nome}` : "Entrar com ID-OC");
-  b.classList.toggle("dentro", Boolean(EU.membro));
+  b.classList.toggle("dentro", Boolean(EU.membro)); aplicarTabuleiro();
   mostrarInscricao(); mostrarTorneios(); mostrarChaveamento(); mostrarMural();
   if (!TREINO.ex) mostrarTreino();
   document.documentElement.classList.toggle("membro-dentro", Boolean(EU.membro));

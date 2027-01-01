@@ -1,6 +1,6 @@
 /* ============================================================
    js/treino.js  —  ESCOLA DO CLUBE
-   Atualizado em 01/01/2027 às 13:30
+   Atualizado em 01/01/2027 às 14:17
    Exercícios em um tabuleiro que joga. Vêm de dois lugares:
      dados/escola.js       erros das partidas do clube, já conferidos
      dados/exercicios.js   exercícios prontos, por tema e nível
@@ -161,13 +161,14 @@ function blocoLevar() {
 // ---------- 5. Tabuleiro do exercício ----------
 // Serve para os exercícios e para as partidas contra o Cavalo.
 // selos: { casa: selo } mostra o ícone do lance no canto da casa. setas: lances
-// sugeridos, do melhor para o pior. dosDois: a pessoa mexe as peças das duas cores.
-function tabuleiroDeJogo({ pos, brancas, de = -1, minhas = true, dicaDe = -1, dicaPara = -1, selos = {}, setas = [], dosDois = false, aoTocar, aoSoltar }) {
-  const ordem = [...Array(64).keys()], livres = de >= 0 ? lancesDa(pos, de) : [], vezDe = dosDois ? pos.brancas : brancas; if (!brancas) ordem.reverse();
-  return criar("div", { classe: "tabuleiro-partida jogavel" + (minhas ? "" : " fim"), role: "group", "aria-label": dosDois ? "Tabuleiro de análise" : `Tabuleiro. Você joga de ${brancas ? "brancas" : "pretas"}` }, ordem.map((i, posicao) => {
-    const p = pos.casas[i], minha = p && minhas && ehBranca(p) === vezDe && pos.brancas === vezDe, nome = p ? `${NOME_PECA[p.toUpperCase()]} ${ehBranca(p) ? "branca" : "preta"}` : "vazia";
-    const casa = criar("button", { type: "button", "data-casa": i, classe: ["casa", (Math.floor(i / 8) + i) % 2 ? "escura" : "", i === pos.de || i === pos.para ? "ultima" : "", i === de ? "pega" : "", livres.includes(i) ? "pode" : "", i === dicaDe ? "dica-de" : "", i === dicaPara ? "dica-para" : ""].join(" "), "aria-label": `${emCasa(i)}, ${nome}`, tabindex: minha || livres.includes(i) ? "0" : "-1", aoClicar: () => { if (minhas && pos.brancas === vezDe) aoTocar(i); } }, p ? desenharPeca(p) : "", coordenadas(i, posicao), selos[i] && seloNaCasa(selos[i], posicao));
-    if (minha && aoSoltar) deixarArrastar(casa, { pode: () => lancesDa(pos, i), aoSoltar }); return casa;
+// sugeridos, do melhor para o pior. preparar: vez do outro, aceita um lance
+// preparado, que fica marcado em pre. dosDois: a pessoa mexe as peças das duas cores.
+function tabuleiroDeJogo({ pos, brancas, de = -1, minhas = true, dicaDe = -1, dicaPara = -1, selos = {}, setas = [], dosDois = false, pre = null, preparar = false, aoTocar, aoSoltar }) {
+  const ordem = [...Array(64).keys()], alvos = i => preparar ? lancesPreparados(pos, i) : lancesDa(pos, i), livres = de >= 0 ? alvos(de) : [], vezDe = dosDois ? pos.brancas : brancas; if (!brancas) ordem.reverse();
+  return criar("div", { classe: "tabuleiro-partida jogavel" + (minhas || preparar ? "" : " fim"), role: "group", "aria-label": dosDois ? "Tabuleiro de análise" : `Tabuleiro. Você joga de ${brancas ? "brancas" : "pretas"}` }, ordem.map((i, posicao) => {
+    const p = pos.casas[i], minha = p && ehBranca(p) === vezDe && (preparar || minhas && pos.brancas === vezDe), nome = p ? `${NOME_PECA[p.toUpperCase()]} ${ehBranca(p) ? "branca" : "preta"}` : "vazia";
+    const casa = criar("button", { type: "button", "data-casa": i, classe: ["casa", (Math.floor(i / 8) + i) % 2 ? "escura" : "", i === pos.de || i === pos.para ? "ultima" : "", i === de ? "pega" : "", livres.includes(i) ? "pode" : "", i === dicaDe ? "dica-de" : "", i === dicaPara ? "dica-para" : "", pre && (i === pre.de || i === pre.para) ? "preparada" : ""].join(" "), "aria-label": `${emCasa(i)}, ${nome}`, tabindex: minha || livres.includes(i) ? "0" : "-1", aoClicar: () => { if (preparar || minhas && pos.brancas === vezDe) aoTocar(i); } }, p ? pecaDoTabuleiro(p) : "", coordenadas(i, posicao), selos[i] && seloNaCasa(selos[i], posicao));
+    if (minha && aoSoltar) deixarArrastar(casa, { pode: () => alvos(i), aoSoltar }); return casa;
   }), desenharSetas(setas, brancas));
 }
 function mostrarExercicio(recado = "", tipo = "") {
@@ -195,7 +196,7 @@ function moverNoTreino(de, para) {
   if (pos.casas[de].toUpperCase() === "P" && (para < 8 || para > 55)) escolherPromocao(uci, pos.brancas, tentarLance); else tentarLance(uci);
 }
 function escolherPromocao(uci, brancas, jogar) {
-  const lugar = document.querySelector(".recado-treino"); lugar.replaceChildren("Promover a: ", ...["q", "n", "r", "b"].map(l => criar("button", { type: "button", classe: "promove", "aria-label": NOME_PECA[l.toUpperCase()], aoClicar: () => jogar(uci + l) }, desenharPeca(brancas ? l.toUpperCase() : l)))); lugar.querySelector("button").focus();
+  const lugar = document.querySelector(".recado-treino"); lugar.replaceChildren("Promover a: ", ...["q", "n", "r", "b"].map(l => criar("button", { type: "button", classe: "promove", "aria-label": NOME_PECA[l.toUpperCase()], aoClicar: () => jogar(uci + l) }, pecaDoTabuleiro(brancas ? l.toUpperCase() : l)))); lugar.querySelector("button").focus();
 }
 function tentarLance(uci) {
   const { pos, ex, passo } = TREINO, depois = jogarUci(pos, uci); TREINO.de = -1;

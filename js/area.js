@@ -1,6 +1,6 @@
 /* ============================================================
    js/area.js  —  ÁREA DO MEMBRO
-   Atualizado em 30/12/2026 às 14:40
+   Atualizado em 01/01/2027 às 14:17
    O que aparece depois de entrar com o ID-OC, em quatro abas:
      Início     próximo jogo, campanha e metas
      Meu card   card digital
@@ -115,9 +115,9 @@ function abaPartidas(j, mostrar) {
       acharMembro(r.nome) && criar("button", { type: "button", classe: "seguir", aoClicar: () => { DUELO.a = EU.membro.nome; DUELO.b = r.nome; mostrarRivais(); j.close(); location.hash = "#ranking"; setTimeout(() => document.getElementById("rivais").scrollIntoView(), 60); } }, "Comparar"))))];
 }
 // O tabuleiro do Início muda para cá enquanto a pessoa revê a partida, e volta quando ela sai.
-function pegarTabuleiro(lugar, partida, virado, voltar) {
+function pegarTabuleiro(lugar, partida, virado, voltar, rotulo = "Voltar para as partidas") {
   const s = document.getElementById("secao-partida"); AREA.vaga = document.createComment("partida"); AREA.escondida = s.hidden; s.before(AREA.vaga);
-  lugar.replaceChildren(criar("button", { type: "button", classe: "seguir", aoClicar: voltar }, "Voltar para as partidas"), s); s.hidden = false;
+  lugar.replaceChildren(criar("button", { type: "button", classe: "seguir", aoClicar: voltar }, rotulo), s); s.hidden = false;
   abrirPartida(partida); REVISAO.virado = virado; irPara(0);
 }
 function devolverTabuleiro() {
@@ -163,7 +163,7 @@ function formFalta() {
   const qual = listaForm("av-torneio", l.map(t => [idTorneio(t), `${nomeCurto(t)}, ${textoQuando(t)}`])), motivo = criar("input", { type: "text", id: "av-motivo", maxlength: 120 });
   return formAviso("Avise assim que souber. Sem você na lista, ninguém fica esperando.", [campoForm("av-torneio", "Torneio", qual), campoForm("av-motivo", "Motivo (opcional)", motivo)], "Avisar que não vou", () => ({
     resumo: "Falta", dados: { torneio: qual.value, texto: motivo.value.trim() },
-    depois: () => { const t = l.find(x => idTorneio(x) === qual.value); for (const m of ["inscricao", "checkin"]) try { localStorage.removeItem(marcaPresenca(t, m)); } catch { /* nada guardado */ } mostrarTorneios(); mostrarChaveamento(); }
+    depois: () => { const t = l.find(x => idTorneio(x) === qual.value); ["inscricao", "checkin", "pago", "ficha"].forEach(m => porMarca(t, m, "")); porMarca(t, "saida", "1"); redesenharTorneios(); }
   }), "Obrigado por avisar. Se mudar de ideia, fale no grupo.");
 }
 function formDados() {
