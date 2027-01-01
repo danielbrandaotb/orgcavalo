@@ -1,6 +1,6 @@
 /* ============================================================
    js/curso.js  —  ESCOLA O.C. (página estudo.html)
-   Atualizado em 01/01/2027 às 18:11
+   Atualizado em 01/01/2027 às 19:30
    As lições ficam em dados/curso/, uma lista por módulo, e só são
    baixadas quando alguém abre o módulo.
    Endereços: estudo.html#aula/garfo/0, #licao/garfo, #modulo/taticas, #revisao, #nivel,
@@ -19,14 +19,17 @@ function carregarCurso(arquivo) {
 }
 const lerLicao = async id => { const l = acharLicao(id); await carregarCurso(l.m); return CURSO.licoes[l.m].find(x => x.id === id); };
 // l: lições feitas. c: aulas da trilha. d: dias de estudo. rec: recorde da ofensiva. x: exercícios certos. r: o que volta para revisão. p: provas. u: última lição aberta.
-const CHAVE_CURSO = "orgcavalo-curso", CURSO_VAZIO = () => ({ l: {}, c: {}, x: {}, r: {}, p: {}, d: [], rec: 0, u: "" });
-const limparCurso = x => { const o = k => x?.[k] && typeof x[k] === "object" && !Array.isArray(x[k]) ? x[k] : {}, so = (y, f) => Object.fromEntries(Object.entries(y).filter(([, v]) => f(v))); return { l: so(o("l"), v => DATA_CERTA.test(v)), c: so(o("c"), v => DATA_CERTA.test(v)), x: so(o("x"), v => v === 1), r: so(o("r"), v => v && DATA_CERTA.test(v.em) && acharLicao(v.l) && Number.isInteger(v.passo)), p: so(o("p"), v => v && Number.isInteger(v.c) && Number.isInteger(v.t) && DATA_CERTA.test(v.em)), d: Array.isArray(x?.d) ? x.d.filter(v => DATA_CERTA.test(v)) : [], rec: Number.isInteger(x?.rec) ? Math.min(9999, Math.max(0, x.rec)) : 0, u: acharLicao(x?.u) ? x.u : "" }; };
+const CHAVE_CURSO = "orgcavalo-curso", CURSO_VAZIO = () => ({ l: {}, c: {}, x: {}, r: {}, p: {}, d: [], rec: 0, u: "", n: 0, z: "" });
+const limparCurso = x => { const o = k => x?.[k] && typeof x[k] === "object" && !Array.isArray(x[k]) ? x[k] : {}, so = (y, f) => Object.fromEntries(Object.entries(y).filter(([, v]) => f(v))); return { l: so(o("l"), v => DATA_CERTA.test(v)), c: so(o("c"), v => DATA_CERTA.test(v)), x: so(o("x"), v => v === 1), r: so(o("r"), v => v && DATA_CERTA.test(v.em) && acharLicao(v.l) && Number.isInteger(v.passo)), p: so(o("p"), v => v && Number.isInteger(v.c) && Number.isInteger(v.t) && DATA_CERTA.test(v.em)), d: Array.isArray(x?.d) ? x.d.filter(v => DATA_CERTA.test(v)) : [], rec: Number.isInteger(x?.rec) ? Math.min(9999, Math.max(0, x.rec)) : 0, u: acharLicao(x?.u) ? x.u : "", n: [1, 2, 3].includes(x?.n) ? x.n : 0, z: /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(x?.z) ? x.z : "" }; };
+// Cada ID-OC tem a sua gaveta. O que foi guardado antes disso fica com quem entrar primeiro neste aparelho.
+const gavetaDe = m => `${CHAVE_CURSO}:${m.id_publico}`;
+function adotarAntigo() { try { const a = localStorage.getItem(CHAVE_CURSO), g = gavetaDe(EU.membro); if (a && !localStorage.getItem(g)) localStorage.setItem(g, JSON.stringify({ ...JSON.parse(a), n: nivelEscolhido })); if (a) localStorage.removeItem(CHAVE_CURSO); } catch { /* sem armazenamento */ } }
 let progressoSolto = CURSO_VAZIO();   // de quem não entrou: vale até fechar a página
 function lerCurso() {
   if (!EU.membro) return progressoSolto;
-  try { return limparCurso(JSON.parse(localStorage.getItem(CHAVE_CURSO))); } catch { return CURSO_VAZIO(); }
+  try { return limparCurso(JSON.parse(localStorage.getItem(gavetaDe(EU.membro)))); } catch { return CURSO_VAZIO(); }
 }
-function mudarCurso(f) { const x = lerCurso(); f(x); if (!EU.membro) progressoSolto = x; else try { localStorage.setItem(CHAVE_CURSO, JSON.stringify(x)); } catch { /* sem armazenamento */ } return x; }
+function mudarCurso(f) { const x = lerCurso(); f(x); if (!EU.membro) progressoSolto = x; else { try { localStorage.setItem(gavetaDe(EU.membro), JSON.stringify(x)); } catch { /* sem armazenamento */ } prepararEnvio(); } return x; }
 // Errou: volta amanhã, depois em 3, 7 e 21 dias. Acertou todas: sai da lista.
 function agendar(chave, dados, limpo) {
   mudarCurso(x => { const antes = x.r[chave]; if (!limpo) x.r[chave] = { ...dados, passo: 0, em: somarDias(hojeTreino(), ESPERAS[0]) }; else if (antes) { if (antes.passo + 1 >= ESPERAS.length) delete x.r[chave]; else x.r[chave] = { ...antes, passo: antes.passo + 1, em: somarDias(hojeTreino(), ESPERAS[antes.passo + 1]) }; } });
@@ -34,10 +37,10 @@ function agendar(chave, dados, limpo) {
 const paraRever = () => Object.entries(lerCurso().r).filter(([, v]) => v.em <= hojeTreino() && acharLicao(v.l));
 // O rating do teste ou a força do treino dizem por onde começar.
 function nivelDoAluno() { const t = lerProgresso(), r = t.testes.at(-1)?.r || (t.tentados > 9 ? t.forca : 0); return r ? { r, n: r < 1000 ? 1 : r < 1500 ? 2 : 3 } : null; }
-// O nível escolhido vale para todos, com ou sem ID-OC. Sem escolha, a página pergunta.
+// O nível do membro acompanha o ID-OC; o do visitante fica no aparelho. Sem escolha, a página pergunta.
 const CHAVE_NIVEL = "orgcavalo-curso-nivel"; let nivelEscolhido = 0; try { nivelEscolhido = Number(localStorage.getItem(CHAVE_NIVEL)) || 0; } catch { /* sem armazenamento */ }
-const meuNivel = () => [1, 2, 3].includes(nivelEscolhido) ? nivelEscolhido : 0, noNivel = l => l.n >= (meuNivel() || 1);
-function gravarNivel(n) { nivelEscolhido = n; try { localStorage.setItem(CHAVE_NIVEL, n); } catch { /* vale só nesta visita */ } }
+const meuNivel = () => EU.membro ? lerCurso().n : [1, 2, 3].includes(nivelEscolhido) ? nivelEscolhido : 0, noNivel = l => l.n >= (meuNivel() || 1);
+function gravarNivel(n) { if (EU.membro) { mudarCurso(x => { x.n = n; }); return; } nivelEscolhido = n; try { localStorage.setItem(CHAVE_NIVEL, n); } catch { /* vale só nesta visita */ } }
 
 // Lição feita: terminou todas as aulas dela, ou passou na prova da trilha. Cada lição tem aulas curtas (campo c do índice).
 const licaoFeita = (x, l) => Boolean(x.l[l.id] || x.p[l.m]?.ok), aulaFeita = (x, l, k) => licaoFeita(x, l) || Boolean(x.c[`${l.id}/${k}`]);
@@ -64,15 +67,74 @@ const emDias = n => `${n} ${n === 1 ? "dia" : "dias"}`;
 // Cópia do progresso, para levar a outro aparelho. Abrir junta com o que já existe: nada é perdido.
 const DATA_CERTA = /^\d{4}-\d\d-\d\d$/;
 function baixarCopia() {
-  const b = new Blob([JSON.stringify({ copia: "escola-orgcavalo", membro: EU.membro.id_publico, nivel: meuNivel(), dados: lerCurso() })], { type: "application/json" }), url = URL.createObjectURL(b), a = criar("a", { href: url, download: `escola-oc-${EU.membro.id_publico}.json` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  const b = new Blob([JSON.stringify({ copia: "escola-orgcavalo", membro: EU.membro.id_publico, dados: lerCurso() })], { type: "application/json" }), url = URL.createObjectURL(b), a = criar("a", { href: url, download: `escola-oc-${EU.membro.id_publico}.json` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 function juntarCopia(texto) {
   let c; try { c = JSON.parse(texto); } catch { c = null; } if (c?.copia !== "escola-orgcavalo" || !c.dados || typeof c.dados !== "object") return "Este arquivo não é uma cópia da Escola.";
   if (c.membro !== EU.membro.id_publico) return "Esta cópia é de outro membro."; const y = limparCurso(c.dados);
-  mudarCurso(x => {
+  mudarCurso(x => juntarProgresso(x, y)); return "";
+}
+// Junta dois progressos sem perder nada. Se um deles foi reiniciado depois, o anterior não volta.
+function juntarProgresso(x, y) {
+  if (y.z > x.z) Object.assign(x, structuredClone(y)); else if (y.z === x.z) {
     x.l = { ...y.l, ...x.l }; x.c = { ...y.c, ...x.c }; x.x = { ...y.x, ...x.x }; x.r = { ...y.r, ...x.r }; for (const [m, p] of Object.entries(y.p)) if (!x.p[m] || p.ok && !x.p[m].ok) x.p[m] = p;
-    x.d = [...new Set([...x.d, ...y.d])].sort().slice(-800); x.rec = Math.max(x.rec, y.rec); x.u ||= y.u;
-  }); if (!meuNivel() && [1, 2, 3].includes(c.nivel)) gravarNivel(c.nivel); return "";
+    x.d = [...new Set([...x.d, ...y.d])].sort().slice(-800); x.rec = Math.max(x.rec, y.rec); x.u ||= y.u; x.n ||= y.n;
+  }
+}
+
+// ---------- 1B. Progresso pelo ID-OC, em qualquer aparelho ----------
+// Vai para uma tabela do Baserow só da Escola: formulário público para enviar e lista pública para ler.
+// O conteúdo sai daqui trancado com o ID completo (com o PIN). Quem olha a lista vê a matrícula e texto embaralhado.
+const NUVEM = { estado: "", chave: null, dono: "", campos: null, pronto: null, timer: 0, ultimo: 0, mudou: false, vez: 0 };
+const pedaco = url => encodeURIComponent((url || "").split(/[?#]/)[0].replace(/\/+$/, "").split("/").pop()), VISTAS = "https://api.baserow.io/api/database/views/";
+const nuvemLigada = () => /^https:\/\/\S+\/form\//.test(CONFIG.escolaFormulario || "") && /^https:\/\/\S+\/public\/grid\//.test(CONFIG.escolaLista || ""), emTexto = b => { let s = ""; for (const c of new Uint8Array(b)) s += String.fromCharCode(c); return btoa(s); }, emBytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function chaveDaNuvem() {
+  if (NUVEM.dono === EU.codigo && NUVEM.chave) return NUVEM.chave; const dono = EU.codigo, k = await crypto.subtle.importKey("raw", new TextEncoder().encode(dono), "PBKDF2", false, ["deriveKey"]);
+  const chave = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode("escola-orgcavalo"), iterations: 210000 }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); NUVEM.chave = chave; NUVEM.dono = dono; return chave;
+}
+const pedirJson = async (url, o = {}) => { const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15000), ...o }); if (!r.ok) throw new Error("erro " + r.status); return r.json(); };
+async function camposDaNuvem() {
+  if (NUVEM.campos) return NUVEM.campos; const l = (await pedirJson(`${VISTAS}form/${pedaco(CONFIG.escolaFormulario)}/submit/`)).fields.map(f => f.field), curto = l.find(f => f.type === "text"), longo = l.find(f => f.type === "long_text");
+  if (!curto || !longo) throw new Error("faltam campos"); return NUVEM.campos = { curto: `field_${curto.id}`, longo: `field_${longo.id}` };
+}
+async function trancar(x) { const iv = crypto.getRandomValues(new Uint8Array(12)), c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await chaveDaNuvem(), new TextEncoder().encode(JSON.stringify(x))); return `escola1.${emTexto(iv)}.${emTexto(c)}`; }
+async function abrirTrancado(t) { const [v, iv, c] = String(t).split("."); if (v !== "escola1" || !c) return null; try { return limparCurso(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: emBytes(iv) }, await chaveDaNuvem(), emBytes(c))))); } catch { return null; } }
+// O envio mais novo que abre com este ID. O que outra pessoa mandar com a matrícula alheia não abre, e é ignorado.
+async function lerDaNuvem() {
+  const c = await camposDaNuvem(), m = EU.membro.id_publico, url = n => `${VISTAS}grid/${pedaco(CONFIG.escolaLista)}/public/rows/?limit=50&offset=${n}&filter__${c.curto}__equal=${encodeURIComponent("escola " + m)}`;
+  let r = await pedirJson(url(0)); if (r.count > 50) r = await pedirJson(url(r.count - 50)); for (const l of r.results.sort((a, b) => b.id - a.id)) { if (l[c.curto] !== "escola " + m) continue; const x = await abrirTrancado(l[c.longo]); if (x) return x; } return null;
+}
+function mudarEstadoDaNuvem(e) { NUVEM.estado = e; const p = document.querySelector(".estado-nuvem"); if (p) p.textContent = textoDaNuvem(); }
+const textoDaNuvem = () => ({ salvo: "Guardado no seu ID-OC. Entre com ele em qualquer aparelho para continuar.", enviando: "Guardando no seu ID-OC…", espera: "Vai para o seu ID-OC em instantes ou quando você sair da página.", falta: "Ainda não foi para o seu ID-OC. Está neste aparelho e vai assim que a internet voltar." })[NUVEM.estado] || "Procurando o seu progresso…";
+// Deixa o envio pronto, para dar tempo mesmo se a pessoa fechar a página. Manda no máximo a cada 5 minutos ou ao sair.
+function prepararEnvio() {
+  if (!nuvemLigada() || !EU.membro || !EU.codigo) return; NUVEM.mudou = true; NUVEM.pronto = null; mudarEstadoDaNuvem("espera"); clearTimeout(NUVEM.timer); const vez = ++NUVEM.vez, m = EU.membro.id_publico;
+  NUVEM.timer = setTimeout(async () => { try { const c = await camposDaNuvem(), t = await trancar(lerCurso()); if (vez !== NUVEM.vez) return; NUVEM.pronto = JSON.stringify({ [c.curto]: "escola " + m, [c.longo]: t }); if (document.hidden || Date.now() - NUVEM.ultimo > 3e5) enviarParaNuvem(); else NUVEM.timer = setTimeout(enviarParaNuvem, 3e5 - (Date.now() - NUVEM.ultimo)); } catch { mudarEstadoDaNuvem("falta"); } }, 1200);
+}
+async function enviarParaNuvem() {
+  const corpo = NUVEM.pronto; if (!corpo) return; NUVEM.pronto = null; clearTimeout(NUVEM.timer); const vez = NUVEM.vez, antes = NUVEM.ultimo; NUVEM.ultimo = Date.now(); mudarEstadoDaNuvem("enviando");
+  try { await pedirJson(`${VISTAS}form/${pedaco(CONFIG.escolaFormulario)}/submit/`, { method: "POST", keepalive: corpo.length < 6e4, headers: { "Content-Type": "application/json" }, body: corpo }); if (vez === NUVEM.vez) NUVEM.mudou = false; mudarEstadoDaNuvem("salvo"); } catch { NUVEM.ultimo = antes; if (vez === NUVEM.vez) NUVEM.pronto = corpo; mudarEstadoDaNuvem("falta"); }
+}
+// Ao entrar: busca o que está no ID-OC, junta com o deste aparelho e devolve se faltava algo lá.
+async function sincronizar() {
+  if (!nuvemLigada() || !EU.membro || !EU.codigo) return; const m = EU.membro;
+  try {
+    const la = await lerDaNuvem(); if (EU.membro !== m) return; const antes = JSON.stringify(lerCurso()), x = lerCurso(), igual = (a, b) => { const o = y => JSON.stringify(Object.keys(y).sort().map(k => [k, y[k] && typeof y[k] === "object" && !Array.isArray(y[k]) ? Object.entries(y[k]).sort((p, q) => p[0] < q[0] ? -1 : 1) : y[k]])); return o(a) === o(b); };
+    if (la) juntarProgresso(x, la); if (la && !igual(JSON.parse(antes), x)) { try { localStorage.setItem(gavetaDe(m), JSON.stringify(x)); } catch { /* sem armazenamento */ } if (!/^#(licao|aula|prova|revisao|aberturas)/.test(location.hash)) abrirEndereco(); }
+    if (la ? igual(la, x) : igual(x, CURSO_VAZIO())) mudarEstadoDaNuvem("salvo"); else prepararEnvio();
+  } catch { mudarEstadoDaNuvem("falta"); }
+}
+// Quem escolheu o nível antes de entrar não precisa escolher de novo.
+function nivelDoVisitante() { if (EU.membro && !lerCurso().n && [1, 2, 3].includes(nivelEscolhido)) { mudarCurso(x => { x.n = nivelEscolhido; }); if (document.querySelector(".niveis")) abrirEndereco(); } }
+document.addEventListener("visibilitychange", () => { if (document.hidden) enviarParaNuvem(); });
+window.addEventListener("online", () => { if (NUVEM.mudou || NUVEM.estado === "falta") sincronizar(); });
+
+// Reiniciar: só com a palavra escrita. A hora fica anotada, para o progresso velho de outro aparelho não voltar.
+function pedirReinicio() {
+  const d = document.getElementById("area-membro"), palavra = criar("input", { type: "text", id: "palavra-reiniciar", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", "aria-describedby": "reiniciar-erro" }), erro = criar("p", { id: "reiniciar-erro", classe: "erro-campo", role: "alert" }), x = lerCurso();
+  const f = criar("form", { classe: "formulario" }, criar("label", { for: "palavra-reiniciar", texto: "Para confirmar, escreva REINICIAR" }), palavra, erro, criar("div", { classe: "acoes" }, criar("button", { classe: "botao" }, "Apagar e recomeçar"), botaoCurso("Cancelar", () => d.close(), "botao contorno")));
+  f.addEventListener("submit", e => { e.preventDefault(); if (palavra.value.trim().toUpperCase() !== "REINICIAR") { erro.textContent = "Escreva REINICIAR para confirmar. Nada foi apagado."; palavra.focus(); return; } mudarCurso(y => { Object.keys(y).forEach(k => delete y[k]); Object.assign(y, CURSO_VAZIO(), { z: new Date().toISOString() }); }); NUVEM.ultimo = 0; d.close(); if (/^#?(inicio)?$/.test(location.hash)) abrirEndereco(); else irPara("inicio"); });
+  d.replaceChildren(botaoCurso("×", () => d.close(), "fechar", { "aria-label": "Fechar" }), criar("h2", { id: "area-titulo", texto: "Reiniciar o progresso?" }), criar("p", { texto: `Você vai perder as aulas feitas (${LICOES.reduce((s, l) => s + aulasFeitas(x, l), 0)}), os exercícios certos (${Object.keys(x.x).length}), a ofensiva de ${emDias(minhaOfensiva().n)}, o recorde, as provas e a revisão da Escola, em todos os aparelhos. Não dá para desfazer.` }), criar("p", { classe: "apoio", texto: "Treinar, o rating e os torneios não mudam." }), f); if (!d.open) d.showModal(); palavra.focus();
 }
 
 // ---------- 2. Peças da página ----------
@@ -138,7 +200,7 @@ function telaInicial(id) {
     criar("aside", { classe: "lado-escola", "aria-label": "Seu estudo" }, quadroDaOfensiva(),
       criar("section", {}, criar("h2", { texto: "Revisão do dia" }), criar("p", { classe: "apoio", texto: rever ? `${rever} ${rever === 1 ? "item voltou" : "itens voltaram"} para você acertar.` : "Nada para hoje. O que você errar volta aqui." }), rever > 0 && criar("div", { classe: "acoes" }, botaoCurso(`Revisar ${rever}`, () => irPara("revisao"), "botao menor"))),
       criar("section", {}, criar("h2", { texto: "Seu nível" }), criar("p", {}, criar("strong", { texto: NOME_NIVEL[meuNivel()] }), ` (${NIVEL_CURSO[meuNivel()].toLowerCase()})`), criar("dl", { classe: "numeros-curso" }, [["Lições feitas", `${feitas} de ${minhas.length}`], ["Exercícios certos", String(Object.keys(x.x).length)]].map(([r, v]) => criar("div", {}, criar("dt", { texto: r }), criar("dd", { texto: v })))), criar("a", { classe: "seguir", href: "#nivel" }, "Trocar de nível")),
-      criar("section", {}, criar("h2", { texto: "Aberturas" }), criar("p", { classe: "apoio", texto: "Procure qualquer abertura por nome ou lances." }), criar("a", { classe: "botao contorno menor", href: "#aberturas" }, "Abrir a biblioteca")), EU.membro && quadroDaCopia(), semEntrar())),
+      criar("section", {}, criar("h2", { texto: "Aberturas" }), criar("p", { classe: "apoio", texto: "Procure qualquer abertura por nome ou lances." }), criar("a", { classe: "botao contorno menor", href: "#aberturas" }, "Abrir a biblioteca")), EU.membro && criar("section", {}, criar("h2", { texto: "Seu progresso" }), nuvemLigada() ? criar("p", { classe: "apoio estado-nuvem", role: "status", texto: textoDaNuvem() }) : quadroDaCopia(), criar("button", { type: "button", classe: "seguir", aoClicar: pedirReinicio }, "Reiniciar progresso")), semEntrar())),
     criar("h2", { classe: "todas-trilhas", texto: "Todas as trilhas" }),
     criar("ol", { classe: "modulos" }, CURSO.modulos.map(y => { const [g, h] = conta(y); return criar("li", {}, criar("a", { href: "#modulo/" + y.id, "aria-current": y === m && "true" }, criar("h3", { texto: y.t }), criar("p", { classe: "apoio", texto: `${y.s}. ${y.d}` }), criar("span", { classe: "pe-modulo" }, h > 0 && barraDe(g, h), criar("span", { texto: x.p[y.id]?.ok ? "Trilha feita ✓" : h ? `${g} de ${h} aulas` : "Abaixo do seu nível" })))); })));
 }
@@ -413,6 +475,7 @@ const ordemFixa = q => { const k = [...q.q].reduce((a, c) => a + c.charCodeAt(0)
 // ---------- 11. Entrar, endereços e teclado ----------
 // Nesta página não há torneios nem mural: só o nome de quem entrou.
 function depoisDeEntrar() {
+  if (EU.membro) { adotarAntigo(); NUVEM.estado = ""; if (nuvemLigada() && EU.codigo) sincronizar().then(nivelDoVisitante); else nivelDoVisitante(); }
   const b = document.getElementById("botao-entrar"); b.replaceChildren(...(EU.membro ? [fotoMembro(EU.membro, "minima"), criar("span", { texto: EU.membro.nome.split(" ")[0] })] : [criar("span", {}, "Entrar", criar("span", { classe: "so-largo", texto: " com ID-OC" }))]));
   b.setAttribute("aria-label", EU.membro ? `Área de ${EU.membro.nome}` : "Entrar com ID-OC"); b.classList.toggle("dentro", Boolean(EU.membro)); aplicarTabuleiro(); document.documentElement.classList.toggle("membro-dentro", Boolean(EU.membro));
   if (!/^#(licao|aula|prova|revisao)/.test(location.hash)) abrirEndereco(); else CASA.desenhar?.();

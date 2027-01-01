@@ -1,6 +1,6 @@
 /* ============================================================
    css/curso.css  —  ESCOLA O.C. (página estudo.html)
-   Atualizado em 01/01/2027 às 18:11
+   Atualizado em 01/01/2027 às 19:30
    Cores, fonte e tabuleiro vêm de css/estilo.css.
    ============================================================ */
 
@@ -33,6 +33,7 @@
 .dias-seguidos strong { font-size: 3.25rem; line-height: 1; font-weight: 800; font-stretch: 125%; font-variant-numeric: tabular-nums; } .ofensiva.acesa .dias-seguidos strong, .ganho-ofensiva strong { color: var(--ouro); }
 .ofensiva ol { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 14px 0 12px; } .ofensiva li { display: grid; place-items: center; aspect-ratio: 1; border-radius: 4px; background: var(--casa); color: var(--apoio); font-size: 0.875rem; font-weight: 600; } .ofensiva .fez { background: var(--destaque); color: #000; } .ofensiva .hoje { outline: 2px solid var(--borda); outline-offset: 2px; }
 .todas-trilhas { margin: 56px 0 0; font-size: 1.5rem; }
+.copia { padding-top: 0; border: 0; }
 /* A aula */
 .topo-aula { display: flex; align-items: center; gap: 16px; padding-top: 16px; } .barra-aula { flex: 1; } .barra-aula .barra-curso { height: 14px; border-radius: 7px; } .barra-aula i { transition: width .3s; }
 .sair-aula { display: grid; place-items: center; width: 44px; height: 44px; font-size: 2rem; line-height: 1; text-decoration: none; border-radius: 4px; } .sair-aula:hover { background: var(--casa); } .nome-aula { margin: 4px 0 16px; }
