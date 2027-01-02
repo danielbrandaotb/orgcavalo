@@ -1,6 +1,6 @@
 /* ============================================================
    css/estilo.css  —  APARÊNCIA DO SITE
-   Atualizado em 02/01/2027 às 09:10
+   Atualizado em 02/01/2027 às 11:44
    ÍNDICE
      1. Temas e cores        6. Partida em destaque
      2. Fonte e base         7. Membros, aro e perfil
@@ -26,6 +26,13 @@
   --texto: #000; --apoio: #454545; --discreto: #676767;
   --ouro: color-mix(in srgb, var(--destaque) 48%, #000); --vitoria: #15803d; --empate: #666; --derrota: #c81e1e; --pioneiro: #6d4fd1; --bronze: #9a5215;
 }
+/* Temas de Personalizar: trocam só as cores do escuro. O nome e a amostra de cada um estão em js/tema.js. */
+[data-cor="noite"] { --destaque: #7cc4ff; --fundo: #07101f; --suave: #0d192d; --casa: #1a2a45; --casa-escura: #0f1c33; --linha: #24375a; --borda: #55709c; --apoio: #b7c6de; --discreto: #8fa3c2; }
+[data-cor="mata"] { --destaque: #8fd694; --fundo: #06130c; --suave: #0c1e14; --casa: #183226; --casa-escura: #0e2218; --linha: #224432; --borda: #52806a; --apoio: #b5cdbf; --discreto: #8baa99; }
+[data-cor="vinho"] { --destaque: #ff9db0; --fundo: #17060c; --suave: #240c15; --casa: #3b1826; --casa-escura: #2a0f1a; --linha: #4d2333; --borda: #93596d; --apoio: #ddbdc7; --discreto: #b9919e; }
+[data-cor="grafite"] { --destaque: #ffffff; --fundo: #1b1c1e; --suave: #242528; --casa: #34363a; --casa-escura: #292b2e; --linha: #404347; --borda: #7a7d83; --apoio: #c6c8cc; --discreto: #a3a6ab; }
+/* O último lance, a marca BOT, o 1º lugar e as medalhas continuam dourados. */
+[data-cor] :is(.tabuleiro-partida, .marca-bot, tr.lugar-1, .podio, .campeoes) { --destaque: #f2c230; --ouro: #f2c230; }
 .inverso, .suave { background: var(--fundo); color: var(--texto); }
 .suave { background: var(--suave); }
 
@@ -76,7 +83,7 @@ dd { margin: 0; }
 #menu { display: flex; align-self: stretch; gap: 4px; }
 #menu a, #menu button { position: relative; display: flex; align-items: center; padding: 0 14px; text-decoration: none; font-weight: 500; color: var(--apoio); }
 #menu .menu-estreito { display: none; }
-html:not(.membro-dentro) #menu .so-membro { display: none; }   /* Treinar só aparece para quem entrou com o ID-OC */
+html:not(.membro-dentro) #menu .so-membro, html:not(.membro-dentro) .atalhos-clube .so-membro { display: none; }   /* Treinar e Escola só aparecem para quem entrou com o ID-OC */
 #menu a:hover, #menu a[aria-current] { color: var(--texto); }
 #menu a[aria-current]::after { content: ""; position: absolute; inset: auto 14px -1px; height: 4px; background: var(--destaque); }
 .botao-tema { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
@@ -708,7 +715,7 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
 /* Lance preparado, abertura, aparência e partida do chaveamento */
 .jogavel .casa.preparada { background: color-mix(in srgb, #d9534f 62%, var(--casa-clara-t, #e6d9b0)); } .jogavel .casa.escura.preparada { background: color-mix(in srgb, #d9534f 62%, var(--casa-escura-t, #55524a)); }
 .nome-abertura { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 600; }
-.aparencia { flex-basis: 100%; } .aparencia summary { min-height: 40px; padding: 8px 0; cursor: pointer; font-weight: 600; } .amostras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.amostras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
 .amostras button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border: 2px solid var(--linha); border-radius: 4px; font-size: 0.875rem; font-weight: 600; } .amostras button[aria-pressed="true"] { border-color: var(--destaque); } .amostras i { width: 36px; height: 36px; border-radius: 3px; } .amostra-pecas { display: flex; padding: 2px 4px; background: #a59c80; border-radius: 3px; } .amostra-pecas .peca { width: 32px; height: 32px; }
 .peca text { font-family: inherit; } .ver-partida { margin-top: 2px; font-size: 0.9375rem; }
 .passos-jogo .botao { min-height: 44px; padding: 0 14px; }
@@ -725,3 +732,33 @@ tr.zona td.pos { box-shadow: inset 4px 0 0 var(--destaque); } #ranking-zona p { 
 .calendario time { width: 56px; text-align: center; line-height: 1.1; } .calendario time b { display: block; font-size: 1.625rem; font-weight: 800; font-stretch: 118%; } .calendario time span { color: var(--apoio); font-size: 0.875rem; }
 .calendario li > div { flex: 1; min-width: 0; } .calendario div strong, .calendario div span { display: block; } .calendario .super time b { color: var(--ouro); }
 #hall h3 { margin-top: 28px; } #hall h3 + .lista-hall { margin-top: 16px; }
+
+/* ===== 9D. PERSONALIZAR, MODO FOCO E TECLAS ===== */
+.personalizar h3 { margin: 24px 0 10px; } .personalizar .amostras i.amostra-tema { border: 1px solid var(--borda); } .exemplo-mesa { max-width: 264px; margin: 24px auto 0; }
+.pe-mesa { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+.botao-mesa { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--apoio); font-size: 0.9375rem; font-weight: 600; } .botao-mesa .icone { width: 20px; height: 20px; } .botao-mesa:hover { color: var(--texto); }
+.botao-foco, .opcao-teclas { display: none; }
+@media (min-width: 801px) and (pointer: fine) { .botao-foco, .opcao-teclas { display: inline-flex; } }
+.pgn-do-jogo { width: 100%; max-width: 560px; margin-top: 12px; padding: 10px; background: transparent; color: var(--texto); font: inherit; font-size: 0.875rem; border: 2px solid var(--borda); border-radius: 4px; }
+.janela-teclas h2 { margin: 0 48px 0 0; } .janela-teclas { width: min(440px, calc(100vw - 24px)); } .lista-teclas { margin-top: 16px; } .lista-teclas div { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-top: 1px solid var(--linha); } .lista-teclas dt { display: flex; flex: none; gap: 6px; width: 120px; }
+kbd { min-width: 34px; padding: 3px 9px; border: 1px solid var(--borda); border-bottom-width: 3px; border-radius: 4px; background: var(--suave); font: inherit; font-size: 0.9375rem; font-weight: 700; text-align: center; }
+/* Modo foco: a mesa cobre a página. O lado só volta quando o Cavalo pergunta algo ou há uma promoção. */
+html.modo-foco, .modo-foco body { overflow: hidden; }
+.modo-foco :is(.tela-jogo, .tela-analise, #secao-partida .partida) { --lado: min(100dvh - 156px, 100vw - 48px); position: fixed; inset: 0; z-index: 40; display: flex !important; align-items: center; justify-content: center; gap: 28px; margin: 0 !important; background: var(--fundo); }
+.modo-foco .mesa { width: var(--lado); margin: 0; }
+.modo-foco #secao-partida .partida > div:first-child > :not(.mesa, #partida-teste), .modo-foco #partida-teste > :not(.recado-treino), .modo-foco .pe-mesa > :not(.botao-foco) { display: none; }
+.modo-foco #partida-teste { position: fixed; right: 24px; top: 50%; width: 260px; }
+.modo-foco .pe-mesa .botao-foco { position: fixed; top: 14px; right: 20px; display: inline-flex; }
+.modo-foco :is(.tela-jogo, .tela-analise, #secao-partida .partida) > div:last-child:not(.precisa, :has(.recado-treino:not(:empty))) { display: none; }
+.modo-foco :is(.tela-jogo, .tela-analise):has(> div:last-child:is(.precisa, :has(.recado-treino:not(:empty)))) { --lado: min(100dvh - 156px, 100vw - 360px); }
+.modo-foco :is(.tela-jogo, .tela-analise) > div:last-child { flex: none; width: 284px; } .modo-foco :is(.tela-jogo, .tela-analise) > div:last-child > :not(.treinador, .acoes, .recado-treino) { display: none; }
+.modo-foco :is(.tela-jogo, .tela-analise) > div:last-child:not(.precisa) > :not(.recado-treino) { display: none; }
+/* Celular, partida em andamento: os lances em uma linha, logo embaixo do tabuleiro, e a abertura pequena. */
+@media (max-width: 800px) {
+  .ao-vivo > div:last-child { display: flex; flex-direction: column; min-width: 0; }
+  .ao-vivo .nome-abertura { order: -2; display: block; margin: 0 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--apoio); font-size: 0.875rem; font-weight: 500; } .ao-vivo .nome-abertura .selo { display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
+  .ao-vivo .lances { order: -1; display: flex; flex: none; max-height: none; margin: 0 0 12px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; } .ao-vivo .lances::-webkit-scrollbar { display: none; }
+  .ao-vivo > .precisa :is(.nome-abertura, .lances) { order: 0; margin-top: 14px; }   /* o Cavalo perguntou: a pergunta vem primeiro */
+  .ao-vivo .lances li { flex: none; } .ao-vivo .lances .numero { width: auto; padding-left: 10px; } .ao-vivo .lances .numero:empty { display: none; } .ao-vivo .lances button { min-height: 40px; padding: 0 8px; }
+  .pe-mesa { padding-inline: var(--margem); } .pe-mesa .botao-desenhar { margin-left: 0 !important; } #area-membro .pe-mesa { padding-inline: 0; }
+}

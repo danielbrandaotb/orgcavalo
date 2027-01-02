@@ -1,6 +1,6 @@
 /* ============================================================
    js/som.js  —  SOM DAS PEÇAS
-   Atualizado em 01/01/2027 às 13:04
+   Atualizado em 02/01/2027 às 11:44
    Os sons são criados aqui, na hora: uma batida curta de madeira. Não há
    arquivo de áudio para baixar. Só tocam quando alguém mexe uma peça.
    ============================================================ */
@@ -35,6 +35,7 @@ const SONS = {
   roque: (c, t) => { bater(c, t); bater(c, t + 0.11, { tom: 190 }); },
   xeque: (c, t) => { bater(c, t, { tom: 240, forca: 0.55, estalo: 0.8 }); avisar(c, t + 0.03, 740); },
   promocao: (c, t) => { bater(c, t); avisar(c, t + 0.04, 523, 0.1); avisar(c, t + 0.12, 784, 0.1, 0.2); },
+  pouco: (c, t) => [0, 0.16, 0.32].forEach(x => avisar(c, t + x, 880, 0.26, 0.1)),   // o relógio ficou vermelho
   fim: (c, t) => { bater(c, t, { forca: 0.55 }); [392, 494, 587].forEach(n => avisar(c, t + 0.08, n, 0.07, 0.42)); }
 };
 // Que som combina com o lance escrito: Nxf3+, O-O, e8=Q...

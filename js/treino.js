@@ -1,6 +1,6 @@
 /* ============================================================
    js/treino.js  —  ESCOLA DO CLUBE
-   Atualizado em 02/01/2027 às 09:10
+   Atualizado em 02/01/2027 às 11:44
    Exercícios em um tabuleiro que joga. Vêm de dois lugares:
      dados/escola.js       erros das partidas do clube, já conferidos
      dados/exercicios.js   exercícios prontos, por tema e nível
@@ -141,7 +141,8 @@ function mostrarTreino(vazio = "") {
       rev.length > 0 && linha("Revisão", rev.length === 1 ? "1 exercício que você errou voltou hoje." : `${rev.length} exercícios que você errou voltaram hoje.`, "Revisar", () => treinar("revisar")),
       linha("Meus erros", temTorneioAgora() ? "Fechado durante o torneio do clube." : `${resumoDeMeusErros() || "Traga as suas últimas partidas do Chess.com e veja onde você mais erra."}${falta(meus) ? ` ${falta(meus)} de ${meus.length} exercícios para resolver.` : ""}`, !temTorneioAgora() && "Abrir", abrirMeusErros),
       outros.length > 0 && linha("Erros do clube", falta(outros) ? `${falta(outros)} de ${outros.length} para resolver, das partidas ${EU.membro ? "dos outros membros" : "dos torneios"}.` : "Todos resolvidos.", falta(outros) > 0 && "Treinar", () => treinar("clube")),
-      linha("Finais essenciais", `${Object.keys(x.finais).filter(acharFinal).length} de ${FINAIS.length} conseguidos, contra o Cavalo na força máxima.`, "Abrir", mostrarFinais)),
+      linha("Finais essenciais", `${Object.keys(x.finais).filter(acharFinal).length} de ${FINAIS.length} conseguidos, contra o Cavalo na força máxima.`, "Abrir", mostrarFinais),
+      linha("Personalizar", "Tema do site, cor do tabuleiro e desenho das peças.", "Abrir", abrirPersonalizar)),
     EXERCICIOS.length > 0 && [criar("h2", { texto: "Exercícios por tema" }), criar("p", { classe: "apoio", texto: `São ${EXERCICIOS.length}. No nível automático, a dificuldade acompanha os seus acertos.` }),
       criar("div", { classe: "formulario duplo" }, escolher("treino-tema", "Tema", [["", "Todos misturados"], ...Object.entries(TEMAS).filter(([t]) => EXERCICIOS.some(e => e.tema === t))], TREINO.tema, v => { TREINO.tema = v; }), escolher("treino-nivel", "Nível", [[0, `Automático (${NIVEL_TREINO[nivelPela(x.forca)]})`], [1, "Iniciante"], [2, "Intermediário"], [3, "Avançado"]], TREINO.nivel, v => { TREINO.nivel = Number(v); }),
         criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: () => treinar("prontos") }, "Começar")))],
@@ -167,13 +168,14 @@ function blocoLevar() {
 // selos: { casa: selo } mostra o ícone do lance no canto da casa. setas: lances
 // sugeridos, do melhor para o pior. ameaca: o lance que o adversário quer. preparar: vez do outro, aceita um lance
 // preparado, que fica marcado em pre. dosDois: a pessoa mexe as peças das duas cores.
-function tabuleiroDeJogo({ pos, brancas, de = -1, minhas = true, dicaDe = -1, dicaPara = -1, selos = {}, setas = [], setasIguais = false, ameaca = "", dosDois = false, pre = null, preparar = false, aoTocar, aoSoltar }) {
-  const ordem = [...Array(64).keys()], alvos = i => preparar ? lancesPreparados(pos, i) : lancesDa(pos, i), livres = de >= 0 ? alvos(de) : [], vezDe = dosDois ? pos.brancas : brancas; if (!brancas) ordem.reverse();
+// brancas: quem joga. virado: mostra do outro lado, sem mudar quem joga.
+function tabuleiroDeJogo({ pos, brancas, virado = false, de = -1, minhas = true, dicaDe = -1, dicaPara = -1, selos = {}, setas = [], setasIguais = false, ameaca = "", dosDois = false, pre = null, preparar = false, aoTocar, aoSoltar }) {
+  const ordem = [...Array(64).keys()], alvos = i => preparar ? lancesPreparados(pos, i) : lancesDa(pos, i), livres = de >= 0 ? alvos(de) : [], vezDe = dosDois ? pos.brancas : brancas; if (brancas === virado) ordem.reverse();
   return comDesenhos(criar("div", { classe: "tabuleiro-partida jogavel" + (minhas || preparar ? "" : " fim"), role: "group", "aria-label": dosDois ? "Tabuleiro de análise" : `Tabuleiro. Você joga de ${brancas ? "brancas" : "pretas"}` }, ordem.map((i, posicao) => {
     const p = pos.casas[i], minha = p && ehBranca(p) === vezDe && (preparar || minhas && pos.brancas === vezDe), nome = p ? `${NOME_PECA[p.toUpperCase()]} ${ehBranca(p) ? "branca" : "preta"}` : "vazia";
     const casa = criar("button", { type: "button", "data-casa": i, classe: ["casa", (Math.floor(i / 8) + i) % 2 ? "escura" : "", i === pos.de || i === pos.para ? "ultima" : "", i === de ? "pega" : "", livres.includes(i) ? "pode" : "", i === dicaDe ? "dica-de" : "", i === dicaPara ? "dica-para" : "", pre && (i === pre.de || i === pre.para) ? "preparada" : ""].join(" "), "aria-label": `${emCasa(i)}, ${nome}`, tabindex: minha || livres.includes(i) ? "0" : "-1", aoClicar: () => { if (preparar || minhas && pos.brancas === vezDe) aoTocar(i); } }, p ? pecaDoTabuleiro(p) : "", coordenadas(i, posicao), selos[i] && seloNaCasa(selos[i], posicao));
     if (minha && aoSoltar) deixarArrastar(casa, { pode: () => alvos(i), aoSoltar }); return casa;
-  }), desenharSetas(setas, brancas, { iguais: setasIguais, ameaca })), pos);
+  }), desenharSetas(setas, brancas !== virado, { iguais: setasIguais, ameaca })), pos);
 }
 function mostrarExercicio(recado = "", tipo = "") {
   if (esperarArrasto(() => mostrarExercicio(recado, tipo))) return;

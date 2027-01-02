@@ -1,6 +1,6 @@
 /* ============================================================
    js/mostrar-partida.js  —  PARTIDA EM DESTAQUE (Início)
-   Atualizado em 01/01/2027 às 22:15
+   Atualizado em 02/01/2027 às 11:44
    Lê dados/partidas.js e monta um tabuleiro para rever a partida
    lance a lance. A primeira da lista abre primeiro. Nomes, peças
    capturadas, gráfico e destaques vêm de js/mesa.js.
@@ -132,7 +132,7 @@ function mostrarTeste() {
 function mostrarNomes() {
   const tabuleiro = document.getElementById("partida-tabuleiro"); let mesa = tabuleiro.closest(".mesa"); if (!mesa) { mesa = criar("div", { classe: "mesa" }); tabuleiro.before(mesa); mesa.append(tabuleiro); }
   const { p } = REVISAO, t = testando("revisao") ? TESTAR.pos.slice(1) : [], material = materialAte([...REVISAO.pos.slice(0, REVISAO.atual + 1), ...t], REVISAO.atual + t.length), faixa = brancas => faixaJogador({ nome: (brancas ? p.brancas : p.pretas) || (brancas ? "Brancas" : "Pretas"), brancas, material });
-  mesa.replaceChildren(faixa(REVISAO.virado), tabuleiro, faixa(!REVISAO.virado), botaoDesenhar());
+  mesa.replaceChildren(faixa(REVISAO.virado), tabuleiro, faixa(!REVISAO.virado), ...botoesDaMesa());
 }
 
 function prepararPartida() {

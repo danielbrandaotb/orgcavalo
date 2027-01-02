@@ -1,6 +1,6 @@
 /* ============================================================
    js/mesa.js  —  O QUE FICA EM VOLTA DO TABULEIRO
-   Atualizado em 01/01/2027 às 22:15
+   Atualizado em 02/01/2027 às 11:44
    Nomes, peças capturadas, coordenadas, notação, gráfico e destaques.
    As partidas dos torneios e as partidas contra o Cavalo usam o mesmo.
    ============================================================ */
@@ -16,7 +16,7 @@ const aplicarIcones = () => { document.documentElement.dataset.icones = MESA.ico
 function mudarMesa(novo) { Object.assign(MESA, novo); aplicarIcones(); aplicarTabuleiro(); try { localStorage.setItem("orgcavalo-mesa", JSON.stringify(MESA)); } catch { /* sem armazenamento */ } window.dispatchEvent(new Event("mesa")); }
 
 const ehMembro = () => typeof EU !== "undefined" && Boolean(EU.membro);
-function aplicarTabuleiro() { const [, clara, escura] = TABULEIROS[ehMembro() ? MESA.tabuleiro : "clube"], s = document.documentElement.style; s.setProperty("--casa-clara-t", clara); s.setProperty("--casa-escura-t", escura); }
+function aplicarTabuleiro() { if (typeof corDoMembro === "function") corDoMembro(ehMembro()); const [, clara, escura] = TABULEIROS[ehMembro() ? MESA.tabuleiro : "clube"], s = document.documentElement.style; s.setProperty("--casa-clara-t", clara); s.setProperty("--casa-escura-t", escura); }
 // Peças retas, feitas só com formas simples.
 const PECAS_RETAS = { P: '<path d="M15 33l4-12h7l4 12z"/><circle cx="22.5" cy="15.500" r="6"/><path d="M12 33h21v6H12z"/>', R: '<path d="M12 8h5v4h3V8h5v4h3V8h5v10H12z"/><path d="M15 18h15v15H15z"/><path d="M11 33h23v6H11z"/>', B: '<path d="M22.500 6l9 14-5 13h-8l-5-13z"/><path d="M22.500 14v9M18.500 18.500h8" fill="none"/><path d="M12 33h21v6H12z"/>',
   Q: '<path d="M8 11l7.500 9 7-13 7 13L37 11l-4.500 22h-20z"/><path d="M11 33h23v6H11z"/>', K: '<path d="M20.500 4h4v4h4v4h-4v5h-4v-5h-4V8h4z"/><path d="M11 17h23l-4 16H15z"/><path d="M11 33h23v6H11z"/>', N: '<path d="M15 33l1-8-6-1-1-6 10-7 1-5 4 4c8 2 11 12 9 23z"/><circle class="traco" cx="18.500" cy="16" r="1.700"/><path d="M12 33h22v6H12z"/>' };
@@ -46,7 +46,7 @@ function pecaDoTabuleiro(p) {
   const m = document.createElement("template"); m.innerHTML = `<svg viewBox="0 0 45 45" class="peca ${ehBranca(p) ? "branca" : "preta"} peca-${estilo}" aria-hidden="true">${DESENHO_ESTILO[estilo](p.toUpperCase())}</svg>`; return m.content.firstChild;
 }
 
-const ICONES = { lapis: '<path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19zM14 6.500l3.500 3.500"/>', ameaca: '<path d="M12 3 2.500 20h19zM12 10v4.500M12 17.300v.2"/>', voltar: '<path d="M9 7 4 12l5 5M4.500 12H15a5 5 0 0 1 0 10h-3"/>', dica: '<path d="M9 18h6M10 21.500h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.100 1 1.900V15.500h5v-.2c0-.8.4-1.400 1-1.900A6 6 0 0 0 12 3z"/>', analise: '<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>', desistir: '<path d="M5 21V4M5 4h12l-3 4 3 4H5"/>', antes: '<path d="M15 5l-7 7 7 7"/>', depois: '<path d="M9 5l7 7-7 7"/>',
+const ICONES = { foco: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', virar: '<path d="M7 20V5M3.500 8.500 7 5l3.500 3.500M17 4v15M13.500 15.500 17 19l3.500-3.500"/>', teclas: '<path d="M3 6.500h18v11H3zM6.500 10h.2M10 10h.2M13.500 10h.2M17 10h.2M8 14h8"/>', lapis: '<path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19zM14 6.500l3.500 3.500"/>', ameaca: '<path d="M12 3 2.500 20h19zM12 10v4.500M12 17.300v.2"/>', voltar: '<path d="M9 7 4 12l5 5M4.500 12H15a5 5 0 0 1 0 10h-3"/>', dica: '<path d="M9 18h6M10 21.500h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.100 1 1.900V15.500h5v-.2c0-.8.4-1.400 1-1.900A6 6 0 0 0 12 3z"/>', analise: '<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>', desistir: '<path d="M5 21V4M5 4h12l-3 4 3 4H5"/>', antes: '<path d="M15 5l-7 7 7 7"/>', depois: '<path d="M9 5l7 7-7 7"/>',
   som: '<path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>', mudo: '<path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="M17 9.500l5 5M22 9.500l-5 5"/>',
   // Ritmos: bala, raio, cronômetro e tartaruga
   bullet: '<path d="M3.500 8.500h10c4 0 6.500 1.800 7.500 3.500-1 1.700-3.500 3.500-7.500 3.500h-10zM6.500 8.500v7M13.500 8.500v7" fill="none"/>', blitz: '<path d="M13.500 2.500 5 13.500h6l-1.500 8 9-11.500h-6z" fill="currentColor"/>', rapida: '<circle cx="12" cy="14" r="7.500"/><path d="M12 14V9.500M9.500 2.500h5M12 2.500v4M18 7l1.500-1.500"/>',
@@ -64,7 +64,7 @@ function escreverLance(san) {
 // Troca só os lances dentro de uma frase. O resto do texto fica igual.
 const comLances = texto => String(texto).split(/(\b(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|(?:[a-h]x)?[a-h][18]=[QRBN])[+#]?)/).map((t, i) => i % 2 ? criar("span", { classe: "lance-escrito" }, escreverLance(t)) : t);
 
-// Som, ícones e notação, embaixo da lista de lances.
+// Som, ícones, notação e a lista das teclas, embaixo da lista de lances.
 function opcoesDaMesa() {
   return criar("div", { classe: "opcoes-mesa" },
     criar("button", { type: "button", classe: "opcao-som", "aria-pressed": String(MESA.som), "aria-label": "Som das peças", "data-foco": "som", aoClicar: () => { mudarMesa({ som: !MESA.som }); tocarSom("movimento"); } }, icone(MESA.som ? "som" : "mudo"), MESA.som ? "Som ligado" : "Som desligado"),
@@ -72,15 +72,20 @@ function opcoesDaMesa() {
     criar("div", { classe: "opcao-notacao", role: "group", "aria-label": "Notação dos lances" }, Object.keys(NOTACOES).map(n => {
       const antes = MESA.notacao; MESA.notacao = n; const exemplo = escreverLance("Nf3"); MESA.notacao = antes;
       return criar("button", { type: "button", "aria-pressed": String(n === antes), "data-foco": "notacao-" + n, aoClicar: () => mudarMesa({ notacao: n }) }, exemplo);
-    })), ehMembro() && blocoAparencia());
+    })), typeof mostrarTeclas === "function" && criar("button", { type: "button", classe: "opcao-som opcao-teclas", "data-foco": "teclas", aoClicar: mostrarTeclas }, icone("teclas"), "Teclas"));
 }
-// Cores e peças, guardadas neste aparelho.
-let aparenciaAberta = false;
-function blocoAparencia() {
-  const d = criar("details", { classe: "aparencia", open: aparenciaAberta }, criar("summary", { "data-foco": "aparencia", texto: "Tabuleiro e peças" }),
-    criar("div", { classe: "amostras", role: "group", "aria-label": "Cor do tabuleiro" }, Object.entries(TABULEIROS).map(([id, [nome, clara, escura]]) => criar("button", { type: "button", "aria-pressed": String(MESA.tabuleiro === id), "data-foco": "tab-" + id, aoClicar: () => mudarMesa({ tabuleiro: id }) }, criar("i", { style: `background:conic-gradient(${escura} 25%,${clara} 0 50%,${escura} 0 75%,${clara} 0)` }), nome))),
-    criar("div", { classe: "amostras", role: "group", "aria-label": "Desenho das peças" }, Object.entries(ESTILOS_PECAS).map(([id, nome]) => { const antes = MESA.pecas; MESA.pecas = id; const pecas = [pecaDoTabuleiro("N"), pecaDoTabuleiro("q")]; MESA.pecas = antes; return criar("button", { type: "button", "aria-pressed": String(antes === id), "data-foco": "pecas-" + id, aoClicar: () => mudarMesa({ pecas: id }) }, criar("span", { classe: "amostra-pecas" }, pecas), nome); })));
-  d.addEventListener("toggle", () => { aparenciaAberta = d.open; }); return d;
+// Personalizar: tema do site, tabuleiro e peças. Abre em Treinar e na tela antes da partida, nunca no meio dela.
+const POSICAO_EXEMPLO = "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4";
+function abrirPersonalizar() {
+  const d = document.getElementById("area-membro"); if (!ehMembro() || !d) return;
+  const opcao = (foco, marcado, aoClicar, ...x) => criar("button", { type: "button", "aria-pressed": String(marcado), "data-foco": foco, aoClicar }, ...x), grupo = (nome, itens) => [criar("h3", { texto: nome }), criar("div", { classe: "amostras", role: "group", "aria-label": nome }, itens)];
+  const desenhar = () => manterFoco(d, () => d.replaceChildren(criar("button", { type: "button", classe: "fechar", "aria-label": "Fechar", aoClicar: () => d.close() }, "×"), criar("div", { classe: "personalizar" }, criar("h2", { id: "area-titulo", texto: "Personalizar" }), criar("p", { classe: "apoio", texto: "Muda na hora e fica guardado neste aparelho." }),
+    ...grupo("Tema do site", Object.entries(TEMAS_SITE).map(([id, [nome, fundo, destaque]]) => opcao("tema-" + id, temaAtual() === id, () => { escolherTema(id); desenhar(); }, criar("i", { classe: "amostra-tema", style: `background:linear-gradient(135deg,${fundo} 62%,${destaque} 62%)` }), nome))),
+    criar("div", { classe: "exemplo-mesa", "aria-hidden": "true", inert: true }, tabuleiroDeJogo({ pos: lerFen(POSICAO_EXEMPLO), brancas: true, minhas: false })),
+    ...grupo("Tabuleiro", Object.entries(TABULEIROS).map(([id, [nome, clara, escura]]) => opcao("tab-" + id, MESA.tabuleiro === id, () => { mudarMesa({ tabuleiro: id }); desenhar(); }, criar("i", { style: `background:conic-gradient(${escura} 25%,${clara} 0 50%,${escura} 0 75%,${clara} 0)` }), nome))),
+    ...grupo("Peças", Object.entries(ESTILOS_PECAS).map(([id, nome]) => { const antes = MESA.pecas; MESA.pecas = id; const pecas = [pecaDoTabuleiro("N"), pecaDoTabuleiro("q")]; MESA.pecas = antes; return opcao("pecas-" + id, antes === id, () => { mudarMesa({ pecas: id }); desenhar(); }, criar("span", { classe: "amostra-pecas" }, pecas), nome); })),
+    criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: () => d.close() }, "Pronto")))));
+  desenhar(); if (!d.open) d.showModal(); d.addEventListener("close", () => { if (d.querySelector(".personalizar")) d.replaceChildren(); }, { once: true });
 }
 // Depois de redesenhar, o teclado continua no mesmo botão.
 function manterFoco(lugar, desenhar) {
@@ -157,6 +162,10 @@ document.addEventListener("pointerdown", e => {
 function ligarDesenho(sim) { DESENHO.celular = sim; document.documentElement.classList.toggle("desenhando", sim); document.querySelectorAll(".botao-desenhar").forEach(b => { b.setAttribute("aria-pressed", String(sim)); b.lastChild.textContent = sim ? "Parar de desenhar" : "Desenhar"; }); }
 const botaoDesenhar = () => criar("button", { type: "button", classe: "botao-desenhar", "aria-pressed": String(DESENHO.celular), "data-foco": "desenhar", aoClicar: () => ligarDesenho(!DESENHO.celular) }, icone("lapis"), criar("span", { texto: DESENHO.celular ? "Parar de desenhar" : "Desenhar" }));
 
+// Embaixo do tabuleiro: virar (onde não há outro botão para isso), modo foco e Desenhar. O foco é de js/atalhos.js e só aparece no computador.
+const botaoDaMesa = (nome, texto, aoClicar, mais = {}) => criar("button", { type: "button", classe: "botao-mesa", "data-foco": "mesa-" + nome, aoClicar, ...mais }, icone(nome), criar("span", { texto }));
+const botoesDaMesa = virar => [criar("div", { classe: "pe-mesa" }, virar && botaoDaMesa("virar", "Virar", virar), typeof mudarFoco === "function" && botaoDaMesa("foco", "Modo foco", () => mudarFoco(), { classe: "botao-mesa botao-foco" }), botaoDesenhar())];
+
 // ---------- 4. Nome, peças capturadas e relógio ----------
 const VALE = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 }, ORDEM_PECAS = "PNBRQ";
 // O que cada lado capturou até a posição k, e quantos pontos as brancas têm a mais.
@@ -179,7 +188,7 @@ function faixaJogador({ nome, rating = "", bot = false, brancas, material, relog
     relogio !== null && criar("span", { classe: "relogio-jogo " + (brancas ? "das-brancas" : "das-pretas"), role: "timer", "data-relogio": brancas ? 0 : 1, texto: relogio }));
 }
 // Junta as duas faixas e o tabuleiro. Quem joga (ou vê) fica embaixo.
-const montarMesa = (tabuleiro, deCima, deBaixo) => criar("div", { classe: "mesa" }, deCima, tabuleiro, deBaixo, botaoDesenhar());
+const montarMesa = (tabuleiro, deCima, deBaixo, virar) => criar("div", { classe: "mesa" }, deCima, tabuleiro, deBaixo, ...botoesDaMesa(virar));
 
 // ---------- 5. Gráfico, destaques e resumo ----------
 const DESTAQUES = ["brilhante", "excelente", "traicoeiro", "chancePerdida", "erro", "capivarada"];

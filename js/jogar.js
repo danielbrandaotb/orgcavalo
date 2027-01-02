@@ -1,6 +1,6 @@
 /* ============================================================
    js/jogar.js  —  JOGAR CONTRA O CAVALO
-   Atualizado em 02/01/2027 às 09:10
+   Atualizado em 02/01/2027 às 11:44
    Dois modos:
      Treino      volta lance, dá dica, mostra análise e aponta os erros
      Pra valer   sem ajuda; o resultado entra no placar deste aparelho
@@ -11,7 +11,7 @@
 const RATINGS = [100, 400, 600, 900, 1200, 1600, 2000, 2400, 2800, 3200], CHAVE_JOGO = "orgcavalo-jogo";
 const nomeRating = n => n >= 3200 ? "3200 (máximo)" : String(n);
 // p: a partida guardada. pos: todas as posições dela. O resto é só da tela.
-const JOGO = { p: null, pos: [], de: -1, ver: -1, fala: "", pergunta: null, dica: 0, analise: false, linhas: null, pensando: false, erro: "", sair: false, lendo: 0, pre: null };
+const JOGO = { p: null, pos: [], de: -1, ver: -1, fala: "", pergunta: null, dica: 0, analise: false, linhas: null, pensando: false, erro: "", sair: false, lendo: 0, pre: null, virado: false };
 // Ritmos de jogo: [minutos, segundos somados a cada lance]
 const RITMOS = [["bullet", "Bullet", [[1, 0], [1, 1], [2, 1]]], ["blitz", "Blitz", [[3, 0], [3, 2], [5, 0]]], ["rapida", "Rápida", [[10, 0], [10, 5], [15, 10]]], ["classica", "Clássica", [[30, 0], [45, 15], [60, 30]]]];
 const nomeRitmo = r => r ? `${r[0]}+${r[1]}` : "sem relógio", ritmoCerto = t => RITMOS.flatMap(r => r[2]).find(r => nomeRitmo(r) === t) || null;
@@ -50,10 +50,13 @@ function acabouTempo(lado) {
   const sobrou = JOGO.pos.at(-1).casas.filter(x => x && ehBranca(x) === (lado === 1) && x.toUpperCase() !== "K"), fraco = !sobrou.length || sobrou.length === 1 && "NB".includes(sobrou[0].toUpperCase());
   const t = [...JOGO.p.tempos.at(-1)]; t[lado] = 0; JOGO.p.tempos[JOGO.p.tempos.length - 1] = t; acabarJogo({ brancas: fraco ? 0.5 : lado, como: "tempo" });
 }
+const tempoCurto = () => Math.min(30000, JOGO.p.ritmo[0] * 6000);
 function baterRelogio() {
   const p = JOGO.p; if (!p?.ritmo || p.fim || !naTelaDoJogo()) return; const lado = JOGO.pos.at(-1).brancas ? 0 : 1;
   if (p.desde && restante(lado) <= 0) { acabouTempo(lado); return; }
-  document.querySelectorAll(".tela-jogo [data-relogio]").forEach(e => { const l = Number(e.dataset.relogio), t = restante(l); e.textContent = escreverTempo(t); e.classList.toggle("correndo", Boolean(p.desde) && l === lado); e.classList.toggle("acabando", t < Math.min(30000, p.ritmo[0] * 6000)); });
+  // Um aviso só por partida, e só do tempo da pessoa.
+  const meu = p.brancas ? 0 : 1; if (p.desde && lado === meu && !p.avisou && restante(meu) < tempoCurto()) { p.avisou = true; guardarJogo(); tocarSom("pouco"); }
+  document.querySelectorAll(".tela-jogo [data-relogio]").forEach(e => { const l = Number(e.dataset.relogio), t = restante(l); e.textContent = escreverTempo(t); e.classList.toggle("correndo", Boolean(p.desde) && l === lado); e.classList.toggle("acabando", t < tempoCurto()); });
 }
 setInterval(baterRelogio, 100);
 // No Treino, sair da página também para o relógio.
@@ -82,13 +85,13 @@ function escolherJogo() {
     grupo("Modo", "modo", [["treino", "Treino", "Aponto os seus erros. Dá para voltar lance, pedir dica e ver a análise.", temTorneioAgora()], ["valer", "Pra valer", "Sem dica, sem voltar lance e sem análise. Entra no seu placar."]], "larga"),
     grupo("Rating aproximado do Cavalo", "elo", RATINGS.map(n => [n, n === 3200 ? "3200" : String(n), n === sugerido ? "o seu" : n === 3200 ? "máximo" : ""]), "ratings"),
     grupo("Você joga de", "cor", [["brancas", "Brancas"], ["pretas", "Pretas"], ["sorteio", "Sorteio"]]), ritmos, criar("p", { classe: "apoio nota-ritmo", texto: "Minutos + segundos ganhos a cada lance. No Treino, o relógio para enquanto eu explico e quando você sai. No Pra valer, ele continua." }), linha,
-    criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: () => comecarJogo({ modo: ESCOLHA.modo, elo: ESCOLHA.elo, brancas: ESCOLHA.cor === "sorteio" ? Math.random() < 0.5 : ESCOLHA.cor === "brancas", ritmo: ritmoCerto(ESCOLHA.ritmo) }) }, "Começar")),
+    criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: () => comecarJogo({ modo: ESCOLHA.modo, elo: ESCOLHA.elo, brancas: ESCOLHA.cor === "sorteio" ? Math.random() < 0.5 : ESCOLHA.cor === "brancas", ritmo: ritmoCerto(ESCOLHA.ritmo) }) }, "Começar"), ehMembro() && criar("button", { type: "button", classe: "seguir", aoClicar: abrirPersonalizar }, "Personalizar")),
     criar("p", { classe: "apoio credito-motor" }, "O rating é aproximado: foi medido em partidas entre os níveis e pode não bater com o do Chess.com. O computador é o ", criar("a", { href: "https://github.com/nmrugg/stockfish.js", target: "_blank", rel: "noopener noreferrer" }, "Stockfish 19"), ", de licença ", criar("a", { href: "stockfish/LICENSE-STOCKFISH.txt", target: "_blank" }, "GPL-3.0"), ", e joga dentro do seu aparelho.")));
   placar(); document.getElementById("jogo-titulo")?.focus({ preventScroll: true });
 }
 function comecarJogo({ modo, elo, brancas, fen = INICIAL, final = "", ritmo = null, daqui = false }) {
-  pararMotor(); pararTeste(); JOGO.p = { modo, elo, brancas, fen, final, daqui, lances: [], notas: [], selos: {}, ritmo, tempos: ritmo && [[ritmo[0] * 60000, ritmo[0] * 60000]], desde: null, fim: null }; JOGO.pos = posicoesDe(JOGO.p);
-  carregarAberturas(); Object.assign(JOGO, { de: -1, ver: -1, pre: null, aviso: "", resumo: false, pergunta: null, dica: 0, analise: false, linhas: null, pensando: false, erro: "", sair: false, lendo: 0, fala: final ? acharFinal(final).fala : modo === "valer" ? "Boa sorte." : "Vamos lá. Se você errar, eu aviso." });
+  pararMotor(); pararTeste(); JOGO.p = { modo, elo, brancas, fen, final, daqui, lances: [], notas: [], selos: {}, ritmo, tempos: ritmo && [[ritmo[0] * 60000, ritmo[0] * 60000]], desde: null, fim: null, em: hojeTreino() }; JOGO.pos = posicoesDe(JOGO.p);
+  carregarAberturas(); Object.assign(JOGO, { virado: false, promove: null, de: -1, ver: -1, pre: null, aviso: "", resumo: false, pergunta: null, dica: 0, analise: false, linhas: null, pensando: false, erro: "", sair: false, lendo: 0, fala: final ? acharFinal(final).fala : modo === "valer" ? "Boa sorte." : "Vamos lá. Se você errar, eu aviso." });
   TREINO.ex = null; guardarJogo(); mostrarJogo(); document.getElementById("jogo-titulo")?.focus({ preventScroll: true }); seguirJogo();
 }
 
@@ -218,7 +221,7 @@ function acabarJogo(fim) {
   if (!x.dias.includes(hojeTreino())) x.dias.push(hojeTreino()); gravarProgresso(x);
   const como = fim.como === "mate" ? "" : fim.como === "desistência" ? " Você desistiu." : fim.como === "tempo" ? (meu === 0.5 ? " O tempo acabou, mas não havia peças para dar mate." : meu ? " O meu tempo acabou." : " O seu tempo acabou.") : ` Foi por ${fim.como}.`;
   JOGO.fala = f ? (passou ? "Isso! Esse final você já sabe." : f.empate ? "Não deu. Aqui o objetivo é empatar. Tente de novo." : "Não deu. Aqui dá para ganhar. Tente de novo.") : meu === 1 ? "Você ganhou! Parabéns." + como : meu === 0.5 ? "Empate. Boa partida." + como : fim.como === "desistência" ? "Você desistiu. Vamos ver onde complicou?" : fim.como === "tempo" ? "O seu tempo acabou. Vamos ver a partida?" : "Dei mate. Boa partida, vamos ver os erros?";
-  if (fim.como !== "mate") tocarSom("fim"); guardarJogo(); mostrarJogo(); document.getElementById("jogo-titulo")?.focus({ preventScroll: true });
+  if (fim.como !== "mate") tocarSom("fim"); guardarJogo(); if (typeof mudarFoco === "function") mudarFoco(false); mostrarJogo(); document.getElementById("jogo-titulo")?.focus({ preventScroll: true });
 }
 // Se o lance jogado deu mais do que a conta prometia, a conta de antes é que estava curta: ela herda o valor.
 function acertarNotas(j = JOGO) {
@@ -249,10 +252,31 @@ function comentarLance(k) {
   return (["erro", "capivarada"].includes(id) ? (meu ? explicarErro(k) : `${explicarErroDele(k)} Foi ${id === "erro" ? "um erro meu" : "uma capivarada minha"}.`) : `${lance} ${frase}`) + melhor;
 }
 
+// A partida em PGN, para colar em qualquer site de xadrez.
+function pgnDoJogo() {
+  const p = JOGO.p, r = p.fim.brancas === 1 ? "1-0" : p.fim.brancas === 0 ? "0-1" : "1/2-1/2", eu = EU.membro?.nome || "Você", cavalo = `Cavalo (${p.elo})`;
+  const dados = [["Event", "Partida contra o Cavalo"], ["Site", "Organização Cavalo"], ["Date", (p.em || hojeTreino()).replaceAll("-", ".")], ["Round", "-"], ["White", p.brancas ? eu : cavalo], ["Black", p.brancas ? cavalo : eu], ["Result", r], ...(p.fen === INICIAL ? [] : [["SetUp", "1"], ["FEN", p.fen]]), ...(p.ritmo ? [["TimeControl", `${p.ritmo[0] * 60}+${p.ritmo[1]}`]] : [])];
+  const n0 = Number(p.fen.split(" ")[5]) || 1, lances = p.lances.map((u, i) => { const { brancas } = JOGO.pos[i], n = n0 + Math.floor((i + recuo()) / 2); return (brancas ? `${n}. ` : i ? "" : `${n}... `) + emSan(JOGO.pos[i], u); });
+  return dados.map(([k, v]) => `[${k} "${String(v).replace(/["\\]/g, "")}"]`).join("\n") + "\n\n" + [...lances, r].join(" ") + "\n";
+}
+async function copiarPgn() {
+  const b = document.getElementById("copiar-pgn"), texto = pgnDoJogo();
+  try { await navigator.clipboard.writeText(texto); b.textContent = "PGN copiado"; } catch {
+    // Sem permissão para copiar: mostra o texto já marcado.
+    let c = document.getElementById("pgn-do-jogo"); if (!c) { c = criar("textarea", { id: "pgn-do-jogo", classe: "pgn-do-jogo", rows: 5, readonly: true, "aria-label": "PGN da partida" }); b.closest(".acoes").after(c); } c.value = texto; c.focus(); c.select(); b.textContent = "Copie o texto marcado";
+  }
+}
+// Abre a partida na tela de Análise. Se a revisão já foi feita, aproveita as contas dela.
+function levarParaAnalise() {
+  const p = JOGO.p, eu = EU.membro?.nome || "Você", virado = JOGO.virado; sairDoJogo(); carregarAberturas(); novaAnalise(p.fen, [...p.lances], p.brancas ? [eu, "Cavalo"] : ["Cavalo", eu]); LIVRE.p.colada = true; LIVRE.baixo = p.brancas !== virado;
+  if (p.lida) { Object.assign(LIVRE.p, { notas: [...p.notas], selos: { ...p.selos }, lida: true }); mostrarAnalise(); calcularAnalise(); } else lerAnalise();
+  document.getElementById("analise-titulo")?.focus({ preventScroll: true });
+}
+
 // ---------- 7. Tela ----------
 const ferramenta = (nome, texto, aoClicar, mais = {}) => criar("button", { type: "button", classe: "ferramenta", "data-foco": nome, aoClicar, ...mais }, icone(nome), criar("span", { texto }));
 // Sair da tela: o Cavalo para de pensar e, no Treino, o relógio também.
-function sairDoJogo() { pararMotor(); pararTeste(); JOGO.pensando = false; JOGO.pre = null; if (JOGO.p && !JOGO.p.fim && (JOGO.p.modo === "treino" || !minhaVez())) pausarRelogio(); }
+function sairDoJogo() { if (typeof mudarFoco === "function") mudarFoco(false); pararMotor(); pararTeste(); JOGO.pensando = false; JOGO.pre = null; if (JOGO.p && !JOGO.p.fim && (JOGO.p.modo === "treino" || !minhaVez())) pausarRelogio(); }
 const voltarAosTreinos = () => criar("button", { type: "button", classe: "seguir", aoClicar: () => { sairDoJogo(); mostrarTreino(); } }, "Voltar aos treinos");
 // O treinador é o cavalo das peças do clube.
 function falaDoCavalo(texto, id = "", titulo = "", ...mais) {
@@ -262,7 +286,7 @@ function falaDoCavalo(texto, id = "", titulo = "", ...mais) {
 function moverPeca(de, para) {
   const atual = JOGO.pos.at(-1), p = JOGO.p; if (podePreparar()) { if (lancesPreparados(atual, de).includes(para)) { Object.assign(JOGO, { pre: { de, para }, de: -1 }); mostrarJogo(); } return; }
   if (p.fim || JOGO.pergunta || JOGO.pensando || !minhaVez() || !lancesDa(atual, de).includes(para)) return;
-  const u = emCasa(de) + emCasa(para); if (atual.casas[de].toUpperCase() === "P" && (para < 8 || para > 55)) escolherPromocao(u, p.brancas, jogarMeu); else jogarMeu(u);
+  const u = emCasa(de) + emCasa(para); if (atual.casas[de].toUpperCase() === "P" && (para < 8 || para > 55)) { JOGO.promove = { u, n: p.lances.length }; escolherPromocao(u, p.brancas, jogarMeu); } else jogarMeu(u);
 }
 // Os selos que aparecem no tabuleiro: { casa: selo }.
 function selosNoTabuleiro(k, lida) {
@@ -284,8 +308,9 @@ function mostrarJogo() {
   const melhor = JOGO.dica && p.notas[ultimo]?.melhor || "", notaVista = JOGO.analise || lida ? p.notas[k] : null, selos = lida ? selosDoJogo() : [], r = recuo(), ir = n => { JOGO.resumo = false; verLance(n); };
   // Partida terminada: dá para mexer as peças e testar outro lance, sem mudar a partida.
   const rever = p.fim && !JOGO.lendo, teste = rever && testando("jogo"), vista = teste ? TESTAR.pos.at(-1) : pos, podeAmeaca = (rever || ajuda && vez) && !semSaida(vista), fala = podeAmeaca && textoDaAmeaca(vista, !rever);
-  const tabuleiro = rever ? tabuleiroDeTeste({ dono: "jogo", pos, brancas: p.brancas, setas: setasDoJogo(k, lida, vez), selos: selosNoTabuleiro(k, lida), redesenhar: mostrarJogo }) : tabuleiroDeJogo({ pos, brancas: p.brancas, ameaca: podeAmeaca ? setaDaAmeaca(pos) : "", de: vez || preparando ? JOGO.de : -1, minhas: vez, pre: preparando ? JOGO.pre : null, preparar: preparando, setas: setasDoJogo(k, lida, vez), dicaDe: melhor && !vendo ? casaDe(melhor.slice(0, 2)) : -1, dicaPara: melhor && !vendo && JOGO.dica >= 2 ? casaDe(melhor.slice(2, 4)) : -1, selos: selosNoTabuleiro(k, lida), aoSoltar: moverPeca, aoTocar: i => {
-    const atual = JOGO.pos.at(-1), peca = atual.casas[i], tinha = JOGO.pre; JOGO.pre = null; if (JOGO.de >= 0 && (preparando ? lancesPreparados(atual, JOGO.de) : lancesDa(atual, JOGO.de)).includes(i) && JOGO.de !== i) { moverPeca(JOGO.de, i); return; }
+  const baixo = p.brancas !== JOGO.virado, virar = () => { JOGO.virado = !JOGO.virado; mostrarJogo(); };   // quem fica embaixo
+  const tabuleiro = rever ? tabuleiroDeTeste({ dono: "jogo", pos, brancas: baixo, setas: setasDoJogo(k, lida, vez), selos: selosNoTabuleiro(k, lida), redesenhar: mostrarJogo }) : tabuleiroDeJogo({ pos, brancas: p.brancas, virado: JOGO.virado, ameaca: podeAmeaca ? setaDaAmeaca(pos) : "", de: vez || preparando ? JOGO.de : -1, minhas: vez, pre: preparando ? JOGO.pre : null, preparar: preparando, setas: setasDoJogo(k, lida, vez), dicaDe: melhor && !vendo ? casaDe(melhor.slice(0, 2)) : -1, dicaPara: melhor && !vendo && JOGO.dica >= 2 ? casaDe(melhor.slice(2, 4)) : -1, selos: selosNoTabuleiro(k, lida), aoSoltar: moverPeca, aoTocar: i => {
+    const atual = JOGO.pos.at(-1), peca = atual.casas[i], tinha = JOGO.pre; JOGO.pre = JOGO.promove = null; if (JOGO.de >= 0 && (preparando ? lancesPreparados(atual, JOGO.de) : lancesDa(atual, JOGO.de)).includes(i) && JOGO.de !== i) { moverPeca(JOGO.de, i); return; }
     if (tinha) { JOGO.de = -1; mostrarJogo(); return; }
     JOGO.de = peca && ehBranca(peca) === p.brancas && JOGO.de !== i ? i : -1; mostrarJogo(); document.querySelector(`#treino [data-casa="${i}"]`)?.focus({ preventScroll: true });
   } });
@@ -297,14 +322,16 @@ function mostrarJogo() {
       !lida && p.lances.length > 1 && !temTorneioAgora() && !JOGO.lendo && !p.final && criar("button", { type: "button", classe: "botao", aoClicar: lerErros }, "Revisão da partida"),
       !JOGO.lendo && criar("button", { type: "button", classe: p.final && p.fim.meu !== 1 ? "botao" : "botao contorno", aoClicar: () => p.final ? abrirFinal(p.final) : comecarJogo({ modo: p.modo === "treino" && temTorneioAgora() ? "valer" : p.modo, elo: p.elo, brancas: p.fen === INICIAL ? !p.brancas : p.brancas, fen: p.fen, ritmo: p.ritmo, daqui: p.daqui }) }, p.final ? "Tentar de novo" : "Jogar de novo"),
       !JOGO.lendo && !p.final && p.lances.length > 1 && criar("button", { type: "button", classe: "botao contorno", id: "compartilhar-jogo", aoClicar: compartilharResultado }, "Compartilhar resultado"),
+      !JOGO.lendo && !p.final && p.lances.length > 1 && !temTorneioAgora() && criar("button", { type: "button", classe: "botao contorno", id: "jogo-na-analise", aoClicar: levarParaAnalise }, "Abrir na Análise"),
+      !JOGO.lendo && !p.final && p.lances.length > 1 && criar("button", { type: "button", classe: "seguir", id: "copiar-pgn", aoClicar: copiarPgn }, "Copiar PGN"),
       !JOGO.lendo && p.daqui && criar("button", { type: "button", classe: "botao contorno", aoClicar: abrirAnalise }, "Voltar à análise"),
       !JOGO.lendo && criar("button", { type: "button", classe: "seguir", aoClicar: () => p.final ? mostrarFinais() : escolherJogo() }, p.final ? "Outros finais" : "Mudar o rating"))
     : JOGO.pergunta ? criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao destaque-botao", id: "voltar-erro", aoClicar: voltarLance }, "Voltar o lance"), criar("button", { type: "button", classe: "botao contorno", aoClicar: () => { JOGO.pergunta = null; JOGO.fala = "Então vamos."; mostrarJogo(); seguirJogo(); } }, "Seguir assim"),
       !JOGO.pergunta.mostrou && p.notas[ultimo - 1]?.melhor && criar("button", { type: "button", classe: "seguir", aoClicar: () => { JOGO.pergunta.mostrou = true; JOGO.fala += ` O melhor lance era ${emSan(JOGO.pos[ultimo - 1], p.notas[ultimo - 1].melhor)}.`; mostrarJogo(); } }, "Ver o melhor lance"))
     : criar("div", { classe: "ferramentas-jogo" }, ajuda && ferramenta("voltar", "Voltar lance", voltarLance, { disabled: !p.lances.some((_, i) => meuLance(i + 1)) }), ajuda && ferramenta("dica", JOGO.dica ? "Mostrar lance" : "Dica", pedirDica, { disabled: !vez || JOGO.dica > 1 }), ajuda && ferramenta("analise", JOGO.analise ? "Esconder análise" : "Mostrar análise", ligarAnalise, { "aria-pressed": String(JOGO.analise) }), ajuda && !p.final && botaoDaAmeaca(),
       ferramenta("desistir", JOGO.sair ? "Confirmar" : p.modo === "treino" ? "Encerrar" : "Desistir", () => { if (JOGO.sair) acabarJogo({ brancas: p.brancas ? 0 : 1, como: "desistência" }); else { JOGO.sair = true; mostrarJogo(); } }, { classe: "ferramenta" + (JOGO.sair ? " confirma" : "") }));
-  const rolagem = document.querySelector(".tela-jogo .lances")?.scrollTop, tela = document.getElementById("treino");
-  manterFoco(tela, () => preencher("treino", voltarAosTreinos(), criar("div", { classe: "partida exercicio tela-jogo" }, montarMesa(tabuleiro, faixa(false), faixa(true)), criar("div", {},
+  const faixaAntes = document.querySelector(".tela-jogo .lances"), ladoAntes = faixaAntes?.dataset.ver === `${k}/${ultimo}` ? faixaAntes.scrollLeft : null, rolagem = faixaAntes?.scrollTop, tela = document.getElementById("treino");
+  manterFoco(tela, () => preencher("treino", voltarAosTreinos(), criar("div", { classe: "partida exercicio tela-jogo" + (p.fim ? "" : " ao-vivo") }, montarMesa(tabuleiro, faixa(JOGO.virado), faixa(!JOGO.virado), virar), criar("div", { classe: JOGO.pergunta || JOGO.erro ? "precisa" : "" },
     falaDoCavalo(JOGO.erro || fala || lance || (JOGO.pergunta ? JOGO.fala + " Quer voltar?" : JOGO.fala), "jogo-titulo", p.final ? acharFinal(p.final).nome : `Cavalo ${nomeRating(p.elo)}`),
     JOGO.erro && criar("div", { classe: "acoes" }, criar("button", { type: "button", classe: "botao", aoClicar: () => { JOGO.erro = ""; seguirJogo(); mostrarJogo(); } }, "Tentar de novo")),
     !p.fim && criar("p", { classe: "vez" }, corDaCasa(p.brancas), vendo ? ` Vendo o lance ${Math.ceil((k + r) / 2)}. O tabuleiro está parado.` : ` Você joga de ${p.brancas ? "brancas" : "pretas"}. ${JOGO.pre ? "Lance preparado. Toque no tabuleiro para cancelar." : JOGO.pensando ? "Pensando…" : vez ? "Sua vez." : ""}`),
@@ -320,7 +347,11 @@ function mostrarJogo() {
     lida && criar("div", { classe: "resumo-selos aberto" }, resumoDaPartida({ nomes: p.brancas ? [eu, "Cavalo"] : ["Cavalo", eu], precisao: precisaoDe(chancesDoJogo(), selos.map((s, i) => i < r ? { id: "forcado", origem: "auto" } : s)), selos, atual: () => k + r, aoIr: n => ir(n - r) })),
     acoes, opcoesDaMesa()))));
   const l = document.querySelector(".tela-jogo .lances"), atual = l?.querySelector("[aria-current]"); if (l) { l.scrollTop = rolagem ?? 0; if (atual) { const y = atual.offsetTop; if (y < l.scrollTop || y > l.scrollTop + l.clientHeight - 40) l.scrollTop = y - l.clientHeight / 2; } }
-  baterRelogio();
+  // No celular, a lista da partida em andamento é uma linha só: o lance atual fica à vista, e a pessoa pode arrastar.
+  if (l) { l.dataset.ver = `${k}/${ultimo}`; if (l.scrollWidth > l.clientWidth) l.scrollLeft = ladoAntes ?? (atual ? atual.offsetLeft - l.clientWidth / 2 : 0); }
+  // A tela foi refeita com a promoção aberta: a escolha continua.
+  if (JOGO.promove && vez && JOGO.promove.n === p.lances.length) escolherPromocao(JOGO.promove.u, p.brancas, jogarMeu);
+  baterRelogio(); if (typeof cuidarDaTela === "function") cuidarDaTela();
 }
 ["mesa", "aberturas"].forEach(e => window.addEventListener(e, () => { if (naTelaDoJogo()) mostrarJogo(); }));
 // As setas do teclado só mostram os lances. Nunca jogam.

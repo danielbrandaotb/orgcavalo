@@ -1,6 +1,6 @@
 /* ============================================================
    js/analise.js  —  ANÁLISE LIVRE, NA ABA TREINAR
-   Atualizado em 01/01/2027 às 22:15
+   Atualizado em 02/01/2027 às 11:44
    A pessoa mexe as peças dos dois lados ou cola uma partida (PGN) ou uma
    posição (FEN). As setas mostram os melhores lances. Fica fechada durante
    um torneio e com uma partida Pra valer em andamento.
