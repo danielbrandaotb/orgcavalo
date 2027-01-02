@@ -1,6 +1,6 @@
 /* ============================================================
    css/curso.css  —  ESCOLA O.C. (página estudo.html)
-   Atualizado em 01/01/2027 às 22:15
+   Atualizado em 02/01/2027 às 07:55
    Cores, fonte e tabuleiro vêm de css/estilo.css.
    ============================================================ */
 
@@ -107,6 +107,23 @@
 .achados-abertura strong, .achados-abertura .apoio { display: block; }
 .achados-abertura .apoio { font-size: 0.9375rem; overflow-wrap: anywhere; }
 
+/* ===== 5B. TREINADOR DE ABERTURAS E GAMBITOS ===== */
+.botoes-aberturas { display: flex; flex-wrap: wrap; gap: 10px; } .botoes-aberturas .botao.contorno { margin-top: 0; }
+.meu-repertorio { margin-top: 28px; padding: 20px 0 4px; border-top: 1px solid var(--linha); } .meu-repertorio h2 { margin: 0 0 10px; font-size: 1.5rem; } .meu-repertorio li { padding: 7px 0; } .meu-repertorio a { font-weight: 600; } .meu-repertorio .acoes { margin-top: 14px; }
+.lista-aberturas { margin-top: 20px; border-top: 1px solid var(--linha); } .lista-aberturas > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 16px 40px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--linha); } .lista-aberturas h3 { margin: 0 0 4px; font-size: 1.25rem; }
+.lados-abertura { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.lado-abertura { display: grid; gap: 8px; align-content: start; padding: 14px 16px; border: 2px solid var(--borda); border-radius: 4px; text-decoration: none; } .lado-abertura:hover { border-color: var(--texto); background: var(--suave); } .lado-abertura.meu { border-color: var(--destaque); } .lado-abertura .apoio { font-size: 0.9375rem; }
+.lados { display: flex; flex-wrap: wrap; gap: 4px; margin: 24px 0 0; } .lados a { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-bottom: 4px solid var(--linha); color: var(--apoio); font-weight: 600; text-decoration: none; } .lados a:hover { color: var(--texto); } .lados [aria-current] { border-color: var(--destaque); color: var(--texto); }
+.abertura { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 32px 56px; align-items: start; margin-top: 24px; } .quadro-abertura { position: sticky; top: 88px; } .motivo { min-height: 3em; margin-top: 12px; }
+.abertura h2 { margin: 0 0 8px; font-size: 1.375rem; } .recomendada { margin-bottom: 20px; } .abertura > div > .acoes { margin: 4px 0 32px; }
+.arvore ul { margin-left: 7px; border-left: 2px solid var(--borda); } .arvore li { position: relative; padding: 12px 0 6px 18px; } .arvore li::before { content: ""; position: absolute; left: 0; top: 28px; width: 12px; border-top: 2px solid var(--borda); }
+.trecho { display: flex; flex-wrap: wrap; gap: 0 2px; } .trecho button { display: inline-flex; align-items: center; min-height: 32px; padding: 0 5px; border-radius: 4px; font-weight: 600; } .trecho button:hover { background: var(--casa); } .trecho [aria-current] { background: var(--destaque) !important; color: #000; } .trecho .numero { margin-right: 3px; color: var(--apoio); font-weight: 400; } .trecho [aria-current] .numero { color: inherit; }
+.folha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 6px 0 6px 5px; padding: 12px 14px; background: var(--suave); border-radius: 4px; } .folha strong, .folha .apoio { display: block; } .folha .apoio { font-size: 0.9375rem; } .folha .acoes { flex: none; gap: 8px; margin: 0; }
+.folha .estado-linha { display: flex; align-items: center; gap: 10px; margin-top: 4px; } .passos-linha { display: inline-flex; gap: 3px; } .passos-linha i { width: 14px; height: 6px; border-radius: 3px; background: var(--borda); } .passos-linha .cheio { background: var(--destaque); }
+.topo-aula .cor-peca, .meu-repertorio .cor-peca, .lado-abertura .cor-peca { display: inline-block; margin-right: 4px; vertical-align: -2px; } .topo-aula .nome-aula { flex: 1; margin: 0; } .lugar-aula { margin-top: 12px; } .nome-variante { margin: -6px 0 12px; font-weight: 600; }
+.cuidado { max-width: 62ch; margin: 4px 0 18px; padding: 12px 16px; border-left: 4px solid var(--derrota); background: var(--suave); } .cuidado .seguir { min-height: 40px; }
+.rating-cavalo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 14px 0; } .rating-cavalo select { min-height: 44px; padding: 0 12px; border: 2px solid var(--borda); border-radius: 4px; background: var(--fundo); color: var(--texto); font: inherit; }
+
 /* ===== 6. APRESENTAÇÃO ===== */
 .apresentacao { inset: 0; margin: 0; animation: none; width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: var(--fundo); color: var(--texto); outline: none; }
 .apresentacao[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
@@ -154,6 +171,7 @@
   .biblioteca { grid-template-columns: minmax(0, 1fr); } .biblioteca > div:last-child { order: -1; } .achados-abertura { max-height: 420px; }
   .barra-slide { padding: 6px; gap: 0; } .barra-slide button.texto { padding: 0 8px; font-size: 0.875rem; } .barra-slide span { margin-inline: 6px auto; font-size: 0.8125rem; white-space: nowrap; }
   .aula-pronta .pula-slide, .barra-slide .botao-desenhar span { display: none; } .barra-slide .botao-desenhar { min-width: 44px; margin: 0 !important; padding: 0; justify-content: center; }
+  .lista-aberturas > li { grid-template-columns: minmax(0, 1fr); } .abertura { grid-template-columns: minmax(0, 1fr); gap: 20px; } .quadro-abertura { position: static; } .lados a { flex: 1; justify-content: center; padding: 0 8px; } .arvore ul { margin-left: 2px; } .arvore li { padding-left: 12px; } .arvore li::before { width: 7px; }
   .aulas-prontas li { grid-template-columns: auto minmax(0, 1fr); gap: 14px 16px; align-items: start; padding: 22px 0; } .aulas-prontas .botao { grid-column: 2; justify-self: start; }
 }
 @media (max-width: 800px) and (orientation: portrait) {

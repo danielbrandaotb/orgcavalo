@@ -1,10 +1,10 @@
 /* ============================================================
    js/curso.js  —  ESCOLA O.C. (página estudo.html)
-   Atualizado em 01/01/2027 às 22:15
+   Atualizado em 02/01/2027 às 07:55
    As lições ficam em dados/curso/, uma lista por módulo, e só são
    baixadas quando alguém abre o módulo.
    Endereços: estudo.html#aula/garfo/0, #licao/garfo, #modulo/taticas, #revisao, #nivel,
-   #aberturas, #prova/taticas, #apresentacoes e #apresentacoes/peao.
+   #aberturas, #prova/taticas, #apresentacoes e #apresentacoes/peao. Os do treinador: js/repertorio.js.
    Ler é livre. O progresso fica guardado para quem entra com o ID-OC.
    ============================================================ */
 
@@ -18,9 +18,9 @@ function carregarCurso(arquivo) {
   });
 }
 const lerLicao = async id => { const l = acharLicao(id); await carregarCurso(l.m); return CURSO.licoes[l.m].find(x => x.id === id); };
-// l: lições feitas. c: aulas da trilha. d: dias de estudo. rec: recorde da ofensiva. x: exercícios certos. r: o que volta para revisão. p: provas. u: última lição aberta.
-const CHAVE_CURSO = "orgcavalo-curso", CURSO_VAZIO = () => ({ l: {}, c: {}, x: {}, r: {}, p: {}, d: [], rec: 0, u: "", n: 0, z: "" });
-const limparCurso = x => { const o = k => x?.[k] && typeof x[k] === "object" && !Array.isArray(x[k]) ? x[k] : {}, so = (y, f) => Object.fromEntries(Object.entries(y).filter(([, v]) => f(v))); return { l: so(o("l"), v => DATA_CERTA.test(v)), c: so(o("c"), v => DATA_CERTA.test(v)), x: so(o("x"), v => v === 1), r: so(o("r"), v => v && DATA_CERTA.test(v.em) && acharLicao(v.l) && Number.isInteger(v.passo)), p: so(o("p"), v => v && Number.isInteger(v.c) && Number.isInteger(v.t) && DATA_CERTA.test(v.em)), d: Array.isArray(x?.d) ? x.d.filter(v => DATA_CERTA.test(v)) : [], rec: Number.isInteger(x?.rec) ? Math.min(9999, Math.max(0, x.rec)) : 0, u: acharLicao(x?.u) ? x.u : "", n: [1, 2, 3].includes(x?.n) ? x.n : 0, z: /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(x?.z) ? x.z : "" }; };
+// a: linhas do treinador. o: repertório (js/repertorio.js). l: lições feitas. c: aulas da trilha. d: dias de estudo. rec: recorde da ofensiva. x: exercícios certos. r: o que volta para revisão. p: provas. u: última lição aberta.
+const CHAVE_CURSO = "orgcavalo-curso", CURSO_VAZIO = () => ({ l: {}, c: {}, x: {}, r: {}, p: {}, a: {}, o: {}, d: [], rec: 0, u: "", n: 0, z: "" });
+const limparCurso = x => { const o = k => x?.[k] && typeof x[k] === "object" && !Array.isArray(x[k]) ? x[k] : {}, so = (y, f) => Object.fromEntries(Object.entries(y).filter(([, v]) => f(v))); return { l: so(o("l"), v => DATA_CERTA.test(v)), c: so(o("c"), v => DATA_CERTA.test(v)), x: so(o("x"), v => v === 1), r: so(o("r"), v => v && DATA_CERTA.test(v.em) && acharLicao(v.l) && Number.isInteger(v.passo)), p: so(o("p"), v => v && Number.isInteger(v.c) && Number.isInteger(v.t) && DATA_CERTA.test(v.em)), a: limparLinhas(o("a")), o: limparLados(o("o")), d: Array.isArray(x?.d) ? x.d.filter(v => DATA_CERTA.test(v)) : [], rec: Number.isInteger(x?.rec) ? Math.min(9999, Math.max(0, x.rec)) : 0, u: acharLicao(x?.u) ? x.u : "", n: [1, 2, 3].includes(x?.n) ? x.n : 0, z: /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(x?.z) ? x.z : "" }; };
 // Cada ID-OC tem a sua gaveta. O que foi guardado antes disso fica com quem entrar primeiro neste aparelho.
 const gavetaDe = m => `${CHAVE_CURSO}:${m.id_publico}`;
 function adotarAntigo() { try { const a = localStorage.getItem(CHAVE_CURSO), g = gavetaDe(EU.membro); if (a && !localStorage.getItem(g)) localStorage.setItem(g, JSON.stringify({ ...JSON.parse(a), n: nivelEscolhido })); if (a) localStorage.removeItem(CHAVE_CURSO); } catch { /* sem armazenamento */ } }
@@ -34,7 +34,7 @@ function mudarCurso(f) { const x = lerCurso(); f(x); if (!EU.membro) progressoSo
 function agendar(chave, dados, limpo) {
   mudarCurso(x => { const antes = x.r[chave]; if (!limpo) x.r[chave] = { ...dados, passo: 0, em: somarDias(hojeTreino(), ESPERAS[0]) }; else if (antes) { if (antes.passo + 1 >= ESPERAS.length) delete x.r[chave]; else x.r[chave] = { ...antes, passo: antes.passo + 1, em: somarDias(hojeTreino(), ESPERAS[antes.passo + 1]) }; } });
 }
-const paraRever = () => Object.entries(lerCurso().r).filter(([, v]) => v.em <= hojeTreino() && acharLicao(v.l));
+const paraRever = () => [...Object.entries(lerCurso().r).filter(([, v]) => v.em <= hojeTreino() && acharLicao(v.l)), ...linhasParaRever().map(k => ["abertura:" + k, {}])];
 // O rating do teste ou a força do treino dizem por onde começar.
 function nivelDoAluno() { const t = lerProgresso(), r = t.testes.at(-1)?.r || (t.tentados > 9 ? t.forca : 0); return r ? { r, n: r < 1000 ? 1 : r < 1500 ? 2 : 3 } : null; }
 // O nível do membro acompanha o ID-OC; o do visitante fica no aparelho. Sem escolha, a página pergunta.
@@ -77,7 +77,7 @@ function juntarCopia(texto) {
 // Junta dois progressos sem perder nada. Se um deles foi reiniciado depois, o anterior não volta.
 function juntarProgresso(x, y) {
   if (y.z > x.z) Object.assign(x, structuredClone(y)); else if (y.z === x.z) {
-    x.l = { ...y.l, ...x.l }; x.c = { ...y.c, ...x.c }; x.x = { ...y.x, ...x.x }; x.r = { ...y.r, ...x.r }; for (const [m, p] of Object.entries(y.p)) if (!x.p[m] || p.ok && !x.p[m].ok) x.p[m] = p;
+    x.l = { ...y.l, ...x.l }; x.c = { ...y.c, ...x.c }; x.x = { ...y.x, ...x.x }; x.r = { ...y.r, ...x.r }; for (const [m, p] of Object.entries(y.p)) if (!x.p[m] || p.ok && !x.p[m].ok) x.p[m] = p; juntarLinhas(x, y);
     x.d = [...new Set([...x.d, ...y.d])].sort().slice(-800); x.rec = Math.max(x.rec, y.rec); x.u ||= y.u; x.n ||= y.n;
   }
 }
@@ -104,6 +104,8 @@ async function lerDaNuvem() {
   const c = await camposDaNuvem(), m = EU.membro.id_publico, url = n => `${VISTAS}grid/${pedaco(CONFIG.escolaLista)}/public/rows/?limit=50&offset=${n}&filter__${c.curto}__equal=${encodeURIComponent("escola " + m)}`;
   let r = await pedirJson(url(0)); if (r.count > 50) r = await pedirJson(url(r.count - 50)); for (const l of r.results.sort((a, b) => b.id - a.id)) { if (l[c.curto] !== "escola " + m) continue; const x = await abrirTrancado(l[c.longo]); if (x) return x; } return null;
 }
+// Nestas telas a pessoa está no meio de alguma coisa: entrar ou sincronizar não recomeça a tela.
+const NO_MEIO = /^#(licao|aula|prova|revisao|aberturas|apresentacoes|treinador\/treinar|abertura\/[^/]+\/\w+\/)/;
 function mudarEstadoDaNuvem(e) { NUVEM.estado = e; const p = document.querySelector(".estado-nuvem"); if (p) p.textContent = textoDaNuvem(); }
 const textoDaNuvem = () => ({ salvo: "Guardado no seu ID-OC. Entre com ele em qualquer aparelho para continuar.", enviando: "Guardando no seu ID-OC…", espera: "Vai para o seu ID-OC em instantes ou quando você sair da página.", falta: "Ainda não foi para o seu ID-OC. Está neste aparelho e vai assim que a internet voltar." })[NUVEM.estado] || "Procurando o seu progresso…";
 // Deixa o envio pronto, para dar tempo mesmo se a pessoa fechar a página. Manda no máximo a cada 5 minutos ou ao sair.
@@ -120,7 +122,7 @@ async function sincronizar() {
   if (!nuvemLigada() || !EU.membro || !EU.codigo) return; const m = EU.membro;
   try {
     const la = await lerDaNuvem(); if (EU.membro !== m) return; const antes = JSON.stringify(lerCurso()), x = lerCurso(), igual = (a, b) => { const o = y => JSON.stringify(Object.keys(y).sort().map(k => [k, y[k] && typeof y[k] === "object" && !Array.isArray(y[k]) ? Object.entries(y[k]).sort((p, q) => p[0] < q[0] ? -1 : 1) : y[k]])); return o(a) === o(b); };
-    if (la) juntarProgresso(x, la); if (la && !igual(JSON.parse(antes), x)) { try { localStorage.setItem(gavetaDe(m), JSON.stringify(x)); } catch { /* sem armazenamento */ } if (!/^#(licao|aula|prova|revisao|aberturas|apresentacoes)/.test(location.hash)) abrirEndereco(); }
+    if (la) juntarProgresso(x, la); if (la && !igual(JSON.parse(antes), x)) { try { localStorage.setItem(gavetaDe(m), JSON.stringify(x)); } catch { /* sem armazenamento */ } if (!NO_MEIO.test(location.hash)) abrirEndereco(); }
     if (la ? igual(la, x) : igual(x, CURSO_VAZIO())) mudarEstadoDaNuvem("salvo"); else prepararEnvio();
   } catch { mudarEstadoDaNuvem("falta"); }
 }
@@ -134,7 +136,7 @@ function pedirReinicio() {
   const d = document.getElementById("area-membro"), palavra = criar("input", { type: "text", id: "palavra-reiniciar", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", "aria-describedby": "reiniciar-erro" }), erro = criar("p", { id: "reiniciar-erro", classe: "erro-campo", role: "alert" }), x = lerCurso();
   const f = criar("form", { classe: "formulario" }, criar("label", { for: "palavra-reiniciar", texto: "Para confirmar, escreva REINICIAR" }), palavra, erro, criar("div", { classe: "acoes" }, criar("button", { classe: "botao" }, "Apagar e recomeçar"), botaoCurso("Cancelar", () => d.close(), "botao contorno")));
   f.addEventListener("submit", e => { e.preventDefault(); if (palavra.value.trim().toUpperCase() !== "REINICIAR") { erro.textContent = "Escreva REINICIAR para confirmar. Nada foi apagado."; palavra.focus(); return; } mudarCurso(y => { Object.keys(y).forEach(k => delete y[k]); Object.assign(y, CURSO_VAZIO(), { z: new Date().toISOString() }); }); NUVEM.ultimo = 0; d.close(); if (/^#?(inicio)?$/.test(location.hash)) abrirEndereco(); else irPara("inicio"); });
-  d.replaceChildren(botaoCurso("×", () => d.close(), "fechar", { "aria-label": "Fechar" }), criar("h2", { id: "area-titulo", texto: "Reiniciar o progresso?" }), criar("p", { texto: `Você vai perder as aulas feitas (${LICOES.reduce((s, l) => s + aulasFeitas(x, l), 0)}), os exercícios certos (${Object.keys(x.x).length}), a ofensiva de ${emDias(minhaOfensiva().n)}, o recorde, as provas e a revisão da Escola, em todos os aparelhos. Não dá para desfazer.` }), criar("p", { classe: "apoio", texto: "Treinar, o rating e os torneios não mudam." }), f); if (!d.open) d.showModal(); palavra.focus();
+  d.replaceChildren(botaoCurso("×", () => d.close(), "fechar", { "aria-label": "Fechar" }), criar("h2", { id: "area-titulo", texto: "Reiniciar o progresso?" }), criar("p", { texto: `Você vai perder as aulas feitas (${LICOES.reduce((s, l) => s + aulasFeitas(x, l), 0)}), os exercícios certos (${Object.keys(x.x).length}), a ofensiva de ${emDias(minhaOfensiva().n)}, o recorde, as provas, a revisão e o treinador de aberturas da Escola, em todos os aparelhos. Não dá para desfazer.` }), criar("p", { classe: "apoio", texto: "Treinar, o rating e os torneios não mudam." }), f); if (!d.open) d.showModal(); palavra.focus();
 }
 
 // ---------- 2. Peças da página ----------
@@ -200,7 +202,7 @@ function telaInicial(id) {
     criar("aside", { classe: "lado-escola", "aria-label": "Seu estudo" }, quadroDaOfensiva(),
       criar("section", {}, criar("h2", { texto: "Revisão do dia" }), criar("p", { classe: "apoio", texto: rever ? `${rever} ${rever === 1 ? "item voltou" : "itens voltaram"} para você acertar.` : "Nada para hoje. O que você errar volta aqui." }), rever > 0 && criar("div", { classe: "acoes" }, botaoCurso(`Revisar ${rever}`, () => irPara("revisao"), "botao menor"))),
       criar("section", {}, criar("h2", { texto: "Seu nível" }), criar("p", {}, criar("strong", { texto: NOME_NIVEL[meuNivel()] }), ` (${NIVEL_CURSO[meuNivel()].toLowerCase()})`), criar("dl", { classe: "numeros-curso" }, [["Lições feitas", `${feitas} de ${minhas.length}`], ["Exercícios certos", String(Object.keys(x.x).length)]].map(([r, v]) => criar("div", {}, criar("dt", { texto: r }), criar("dd", { texto: v })))), criar("a", { classe: "seguir", href: "#nivel" }, "Trocar de nível")),
-      criar("section", {}, criar("h2", { texto: "Aberturas" }), criar("p", { classe: "apoio", texto: "Procure qualquer abertura por nome ou lances." }), criar("a", { classe: "botao contorno menor", href: "#aberturas" }, "Abrir a biblioteca")),
+      criar("section", {}, criar("h2", { texto: "Aberturas" }), criar("p", { classe: "apoio", texto: "Monte o seu repertório, aprenda o motivo de cada lance e treine contra o Cavalo." }), criar("div", { classe: "acoes botoes-aberturas" }, criar("a", { classe: "botao menor", href: "#treinador" }, "Treinar aberturas"), criar("a", { classe: "botao contorno menor", href: "#gambitos" }, "Refutar gambitos"), criar("a", { classe: "botao contorno menor", href: "#aberturas" }, "Abrir a biblioteca"))),
       criar("section", {}, criar("h2", { texto: "Apresentações" }), criar("p", { classe: "apoio", texto: "Três aulas prontas, de uns 40 minutos, para dar na frente da turma." }), criar("a", { classe: "botao contorno menor", href: "#apresentacoes" }, "Ver as apresentações")), EU.membro && criar("section", {}, criar("h2", { texto: "Seu progresso" }), nuvemLigada() ? criar("p", { classe: "apoio estado-nuvem", role: "status", texto: textoDaNuvem() }) : quadroDaCopia(), criar("button", { type: "button", classe: "seguir", aoClicar: pedirReinicio }, "Reiniciar progresso")), semEntrar())),
     criar("h2", { classe: "todas-trilhas", texto: "Todas as trilhas" }),
     criar("ol", { classe: "modulos" }, CURSO.modulos.map(y => { const [g, h] = conta(y); return criar("li", {}, criar("a", { href: "#modulo/" + y.id, "aria-current": y === m && "true" }, criar("h3", { texto: y.t }), criar("p", { classe: "apoio", texto: `${y.s}. ${y.d}` }), criar("span", { classe: "pe-modulo" }, h > 0 && barraDe(g, h), criar("span", { texto: x.p[y.id]?.ok ? "Trilha feita ✓" : h ? `${g} de ${h} aulas` : "Abaixo do seu nível" })))); })));
@@ -249,7 +251,7 @@ function mesaViva({ lugar, brancas, lado, tentar, estado }) {
   const mover = (a, b) => { const { pos } = estado(); if (!lancesDa(pos, a).includes(b)) return; const uci = emCasa(a) + emCasa(b); de = -1; if (pos.casas[a].toUpperCase() === "P" && (b < 8 || b > 55)) escolherPromocao(uci, pos.brancas, tentar); else tentar(uci); };
   function desenhar() {
     const e = estado(); if (esperarArrasto(desenhar)) return;
-    const t = tabuleiroDeJogo({ pos: e.pos, brancas, de, minhas: !e.parado, dicaDe: e.dicaDe ?? -1, dicaPara: e.dicaPara ?? -1, selos: e.selos || {}, aoTocar: i => { const p = e.pos.casas[i]; if (de >= 0 && lancesDa(e.pos, de).includes(i)) { mover(de, i); return; } de = p && ehBranca(p) === brancas && de !== i ? i : -1; desenhar(); lugar.querySelector(`[data-casa="${i}"]`)?.focus({ preventScroll: true }); }, aoSoltar: mover });
+    const t = tabuleiroDeJogo({ pos: e.pos, brancas, de, minhas: !e.parado, dicaDe: e.dicaDe ?? -1, dicaPara: e.dicaPara ?? -1, selos: e.selos || {}, setas: e.setas || [], ameaca: e.ameaca || "", aoTocar: i => { const p = e.pos.casas[i]; if (de >= 0 && lancesDa(e.pos, de).includes(i)) { mover(de, i); return; } de = p && ehBranca(p) === brancas && de !== i ? i : -1; desenhar(); lugar.querySelector(`[data-casa="${i}"]`)?.focus({ preventScroll: true }); }, aoSoltar: mover });
     lugar.replaceChildren(criar("div", { classe: "partida exercicio aula" }, criar("div", {}, criar("div", { classe: "mesa" }, e.cima, t, e.baixo, botaoDesenhar())), criar("div", {}, ...lado().flat(3).filter(Boolean)))); mostrarAtual(lugar);
   }
   CASA.teclas = null; CASA.desenhar = desenhar; return desenhar;
@@ -316,11 +318,11 @@ function jogarPosicao(lugar, licao, i, seguir) {
   function julgar() {
     const p = pos(), acaba = (t, bom) => { fim = t; ok = bom; };
     if (ehMate(p)) acaba(p.brancas === eu ? "Você levou mate." : "Xeque-mate. Você conseguiu!", p.brancas !== eu);
-    else if (semSaida(p)) acaba("Afogado: empate.", g.meta === "empatar"); else if (semForca(p.casas)) acaba("Não há peças para dar mate: empate.", g.meta === "empatar");
-    else if (h.filter(x => chaveDa(x) === chaveDa(p)).length >= 3) acaba("A posição se repetiu três vezes: empate.", g.meta === "empatar");
+    else if (semSaida(p)) acaba("Afogado: empate.", g.meta !== "vencer"); else if (semForca(p.casas)) acaba("Não há peças para dar mate: empate.", g.meta !== "vencer");
+    else if (h.filter(x => chaveDa(x) === chaveDa(p)).length >= 3) acaba("A posição se repetiu três vezes: empate.", g.meta !== "vencer");
     else if (g.meta === "empatar" && meus() >= 30) acaba("Você segurou 30 lances. Posição defendida!", true); else if (g.meta === "vencer" && meus() >= 70) acaba("Passaram 70 lances sem decidir. Tente um caminho mais curto.", false);
     else if (g.meta === "vencer" && !sozinho && soRei(p.casas, !eu) && p.casas.some(x => x && ehBranca(x) === eu && /q/i.test(x)) && p.brancas !== eu && !p.casas.some((x, c) => x && ehBranca(x) === eu && /q/i.test(x) && atacada(p.casas, c, !eu))) acaba("O peão virou dama e o rei dele está sozinho. Posição ganha!", true);
-    if (fim && ok) mudarCurso(x => { x.x[`jogo-${licao.id}-${i}`] = 1; });
+    if (fim && ok && g.meta) mudarCurso(x => { x.x[`jogo-${licao.id}-${i}`] = 1; });
   }
   const aplicar = u => { tocarLance(emSan(pos(), u)); h.push(jogarUci(pos(), u)); uci.push(u); julgar(); };
   async function cavalo() {
@@ -329,8 +331,8 @@ function jogarPosicao(lugar, licao, i, seguir) {
   }
   const tentar = u => { aplicar(u); desenhar(); cavalo(); };
   const desenhar = mesaViva({ lugar, brancas: eu, estado: () => ({ pos: pos(), parado: Boolean(fim) || pensando || pos().brancas !== eu }), tentar,
-    lado: () => [criar("h2", { tabindex: "-1", texto: g.t }), criar("p", {}, corDaCasa(eu), ` Você joga de ${eu ? "brancas" : "pretas"}. Objetivo: ${g.meta}. O Cavalo joga com rating aproximado de ${g.elo}.`), recadoDe(falha || fim || (pensando ? "O Cavalo está pensando…" : reiEmXeque(pos().casas, pos().brancas) ? "Xeque." : ""), falha || fim && !ok ? "ruim" : fim ? "bom" : ""), uci.length > 0 && criar("p", { classe: "apoio", texto: `${meus()} ${meus() === 1 ? "lance" : "lances"}` }),
-      criar("div", { classe: "acoes" }, falha && botaoCurso("Tentar de novo", cavalo), fim && ok && botaoCurso("Continuar", seguir, "botao", { id: "curso-seguir" }), (fim && !ok || uci.length > 1) && botaoCurso("Recomeçar", () => { pararMotor(); jogarPosicao(lugar, licao, i, seguir); }, fim && !ok ? "botao" : "botao contorno"), !fim && !pensando && uci.length > 1 && botaoCurso("Voltar um lance", () => { const n = pos().brancas === eu ? 2 : 1; h.splice(-n); uci.splice(-n); desenhar(); }, "botao contorno"), !(fim && ok) && botaoCurso("Pular", () => { pararMotor(); seguir(); }, "seguir")), opcoesDaMesa()] });
+    lado: () => [criar("h2", { tabindex: "-1", texto: g.t }), criar("p", {}, corDaCasa(eu), ` Você joga de ${eu ? "brancas" : "pretas"}. ${g.meta ? `Objetivo: ${g.meta}. O Cavalo joga com rating aproximado de ${g.elo}.` : "A abertura acabou. Agora é com você."}`), g.escolha?.(), recadoDe(falha || fim || (pensando ? "O Cavalo está pensando…" : reiEmXeque(pos().casas, pos().brancas) ? "Xeque." : ""), falha || fim && !ok ? "ruim" : fim ? "bom" : ""), uci.length > 0 && criar("p", { classe: "apoio", texto: `${meus()} ${meus() === 1 ? "lance" : "lances"}` }), !fim && g.plano?.(),
+      criar("div", { classe: "acoes" }, falha && botaoCurso("Tentar de novo", cavalo), fim && ok && botaoCurso("Continuar", seguir, "botao", { id: "curso-seguir" }), (fim && !ok || uci.length > 1) && botaoCurso("Recomeçar", () => { pararMotor(); jogarPosicao(lugar, licao, i, seguir); }, fim && !ok ? "botao" : "botao contorno"), !fim && !pensando && uci.length > 1 && botaoCurso("Voltar um lance", () => { const n = pos().brancas === eu ? 2 : 1; h.splice(-n); uci.splice(-n); desenhar(); }, "botao contorno"), !(fim && ok) && botaoCurso(g.meta ? "Pular" : "Voltar à árvore", () => { pararMotor(); seguir(); }, "seguir")), opcoesDaMesa()] });
   desenhar(); cavalo();
 }
 
@@ -393,7 +395,8 @@ async function telaRevisao() {
   document.title = "Revisão — Escola O.C."; const lugar = criar("div", {}), fila = paraRever(), endereco = location.hash; let i = 0; pagina(voltarPara("", "Escola O.C."), criar("h1", { classe: "titulo-licao", texto: "Revisão" }), lugar);
   const um = async () => {
     if (location.hash !== endereco) return; if (i >= fila.length) { CASA.desenhar = null; if (fila.length) mudarCurso(marcarDia); lugar.replaceChildren(criar("p", { texto: fila.length ? `Revisão do dia feita. Ofensiva: ${emDias(minhaOfensiva().n)}. O que você acertou volta mais tarde; o que errou, amanhã.` : "Nada para revisar hoje. O que você errar nas lições aparece aqui." }), criar("div", { classe: "acoes" }, botaoCurso("Voltar à escola", () => irPara(""))), semEntrar() || ""); return; }
-    const [chave, v] = fila[i++], [tipo, a, b] = chave.split(":"); let l; try { l = await lerLicao(v.l); } catch (e) { lugar.replaceChildren(criar("p", { role: "alert", texto: e.message })); return; }
+    const [chave, v] = fila[i++], [tipo, a, b, c] = chave.split(":"); let l;
+    if (tipo === "abertura") { try { await carregarCurso("repertorio"); } catch (e) { lugar.replaceChildren(criar("p", { role: "alert", texto: e.message })); return; } if (location.hash !== endereco) return; const z = acharAbertura(a), y = z?.lados[b]?.linhas.find(y => y.id === c); if (!y) { mudarCurso(x => { delete x.a[`${a}:${b}:${c}`]; }); um(); return; } treinarAbertura(lugar, z, b, y, { seguir: um, rotulo: "Continuar" }); return; } try { l = await lerLicao(v.l); } catch (e) { lugar.replaceChildren(criar("p", { role: "alert", texto: e.message })); return; }
     if (tipo === "linha" && l.partes[b]?.d) { treinarLinha(lugar, l, Number(b), um); return; }
     const e = (l.ex || []).find(x => x.id === a) || doClube(l.id).find(x => x.id === a); if (!e) { mudarCurso(x => { delete x.r[chave]; }); um(); return; }
     fazerExercicio(lugar, e, { titulo: `Revisão: ${l.t}`, conta: `${i} de ${fila.length}`, aoFim: limpo => { if (limpo) mudarCurso(x => { x.x[a] = 1; }); agendar(chave, { l: l.id }, limpo); um(); } });
@@ -505,14 +508,14 @@ function depoisDeEntrar() {
   if (EU.membro) { adotarAntigo(); NUVEM.estado = ""; if (nuvemLigada() && EU.codigo) sincronizar().then(nivelDoVisitante); else nivelDoVisitante(); }
   const b = document.getElementById("botao-entrar"); b.replaceChildren(...(EU.membro ? [fotoMembro(EU.membro, "minima"), criar("span", { texto: EU.membro.nome.split(" ")[0] })] : [criar("span", {}, "Entrar", criar("span", { classe: "so-largo", texto: " com ID-OC" }))]));
   b.setAttribute("aria-label", EU.membro ? `Área de ${EU.membro.nome}` : "Entrar com ID-OC"); b.classList.toggle("dentro", Boolean(EU.membro)); aplicarTabuleiro(); document.documentElement.classList.toggle("membro-dentro", Boolean(EU.membro));
-  if (!/^#(licao|aula|prova|revisao|apresentacoes)/.test(location.hash)) abrirEndereco(); else CASA.desenhar?.();
+  if (!NO_MEIO.test(location.hash)) abrirEndereco(); else CASA.desenhar?.();
 }
 function abrirArea() {
   const j = document.getElementById("area-membro"); if (EU.membro) { location.href = "./"; return; }
   j.replaceChildren(botaoCurso("×", () => j.close(), "fechar", { "aria-label": "Fechar" }), ...telaDeEntrar(j, () => {})); j.querySelector('a[href="#inscricao"]')?.setAttribute("href", "./#inscricao"); if (!j.open) j.showModal();
 }
-const TELAS_CURSO = { licao: telaLicao, aula: telaAula, nivel: telaDeNivel, modulo: telaInicial, prova: telaProva, revisao: telaRevisao, aberturas: telaAberturas, apresentacoes: telaApresentacoes };
-function abrirEndereco() { const [t, id, k] = decodeURIComponent(location.hash.slice(1)).split("/"); pararMotor(); ++CASA.vez; CASA.teclas = CASA.desenhar = null; (TELAS_CURSO[t] || (() => telaInicial()))(id, k); scrollTo(0, 0); }
+const TELAS_CURSO = { licao: telaLicao, aula: telaAula, nivel: telaDeNivel, modulo: telaInicial, prova: telaProva, revisao: telaRevisao, aberturas: telaAberturas, apresentacoes: telaApresentacoes, treinador: telaTreinador, gambitos: telaGambitos, abertura: telaAbertura };
+function abrirEndereco() { const [t, ...x] = decodeURIComponent(location.hash.slice(1)).split("/"); pararMotor(); ++CASA.vez; CASA.teclas = CASA.desenhar = null; (TELAS_CURSO[t] || (() => telaInicial()))(...x); scrollTo(0, 0); }
 window.addEventListener("hashchange", abrirEndereco);
 window.addEventListener("mesa", () => CASA.desenhar?.());
 document.addEventListener("keydown", e => { if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const f = CASA.teclas?.[e.key]; if (f) { e.preventDefault(); f(); } });
