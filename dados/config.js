@@ -1,11 +1,11 @@
 /* ============================================================
    dados/config.js  —  AJUSTES GERAIS DO SITE
-   Última alteração: 01/01/2027 às 20:39
+   Última alteração: 02/01/2027 às 07:53
    ============================================================ */
 
 const CONFIG = {
   // Data mostrada no rodapé.
-  atualizadoEm: "01/01/2027",
+  atualizadoEm: "02/01/2027",
 
   // Usuário e nome do repositório no GitHub.
   repositorio: "danielbrandaotb/orgcavalo",

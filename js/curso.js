@@ -1,10 +1,10 @@
 /* ============================================================
    js/curso.js  —  ESCOLA O.C. (página estudo.html)
-   Atualizado em 01/01/2027 às 19:30
+   Atualizado em 01/01/2027 às 22:15
    As lições ficam em dados/curso/, uma lista por módulo, e só são
    baixadas quando alguém abre o módulo.
    Endereços: estudo.html#aula/garfo/0, #licao/garfo, #modulo/taticas, #revisao, #nivel,
-   #aberturas e #prova/taticas.
+   #aberturas, #prova/taticas, #apresentacoes e #apresentacoes/peao.
    Ler é livre. O progresso fica guardado para quem entra com o ID-OC.
    ============================================================ */
 
@@ -120,7 +120,7 @@ async function sincronizar() {
   if (!nuvemLigada() || !EU.membro || !EU.codigo) return; const m = EU.membro;
   try {
     const la = await lerDaNuvem(); if (EU.membro !== m) return; const antes = JSON.stringify(lerCurso()), x = lerCurso(), igual = (a, b) => { const o = y => JSON.stringify(Object.keys(y).sort().map(k => [k, y[k] && typeof y[k] === "object" && !Array.isArray(y[k]) ? Object.entries(y[k]).sort((p, q) => p[0] < q[0] ? -1 : 1) : y[k]])); return o(a) === o(b); };
-    if (la) juntarProgresso(x, la); if (la && !igual(JSON.parse(antes), x)) { try { localStorage.setItem(gavetaDe(m), JSON.stringify(x)); } catch { /* sem armazenamento */ } if (!/^#(licao|aula|prova|revisao|aberturas)/.test(location.hash)) abrirEndereco(); }
+    if (la) juntarProgresso(x, la); if (la && !igual(JSON.parse(antes), x)) { try { localStorage.setItem(gavetaDe(m), JSON.stringify(x)); } catch { /* sem armazenamento */ } if (!/^#(licao|aula|prova|revisao|aberturas|apresentacoes)/.test(location.hash)) abrirEndereco(); }
     if (la ? igual(la, x) : igual(x, CURSO_VAZIO())) mudarEstadoDaNuvem("salvo"); else prepararEnvio();
   } catch { mudarEstadoDaNuvem("falta"); }
 }
@@ -200,7 +200,8 @@ function telaInicial(id) {
     criar("aside", { classe: "lado-escola", "aria-label": "Seu estudo" }, quadroDaOfensiva(),
       criar("section", {}, criar("h2", { texto: "Revisão do dia" }), criar("p", { classe: "apoio", texto: rever ? `${rever} ${rever === 1 ? "item voltou" : "itens voltaram"} para você acertar.` : "Nada para hoje. O que você errar volta aqui." }), rever > 0 && criar("div", { classe: "acoes" }, botaoCurso(`Revisar ${rever}`, () => irPara("revisao"), "botao menor"))),
       criar("section", {}, criar("h2", { texto: "Seu nível" }), criar("p", {}, criar("strong", { texto: NOME_NIVEL[meuNivel()] }), ` (${NIVEL_CURSO[meuNivel()].toLowerCase()})`), criar("dl", { classe: "numeros-curso" }, [["Lições feitas", `${feitas} de ${minhas.length}`], ["Exercícios certos", String(Object.keys(x.x).length)]].map(([r, v]) => criar("div", {}, criar("dt", { texto: r }), criar("dd", { texto: v })))), criar("a", { classe: "seguir", href: "#nivel" }, "Trocar de nível")),
-      criar("section", {}, criar("h2", { texto: "Aberturas" }), criar("p", { classe: "apoio", texto: "Procure qualquer abertura por nome ou lances." }), criar("a", { classe: "botao contorno menor", href: "#aberturas" }, "Abrir a biblioteca")), EU.membro && criar("section", {}, criar("h2", { texto: "Seu progresso" }), nuvemLigada() ? criar("p", { classe: "apoio estado-nuvem", role: "status", texto: textoDaNuvem() }) : quadroDaCopia(), criar("button", { type: "button", classe: "seguir", aoClicar: pedirReinicio }, "Reiniciar progresso")), semEntrar())),
+      criar("section", {}, criar("h2", { texto: "Aberturas" }), criar("p", { classe: "apoio", texto: "Procure qualquer abertura por nome ou lances." }), criar("a", { classe: "botao contorno menor", href: "#aberturas" }, "Abrir a biblioteca")),
+      criar("section", {}, criar("h2", { texto: "Apresentações" }), criar("p", { classe: "apoio", texto: "Três aulas prontas, de uns 40 minutos, para dar na frente da turma." }), criar("a", { classe: "botao contorno menor", href: "#apresentacoes" }, "Ver as apresentações")), EU.membro && criar("section", {}, criar("h2", { texto: "Seu progresso" }), nuvemLigada() ? criar("p", { classe: "apoio estado-nuvem", role: "status", texto: textoDaNuvem() }) : quadroDaCopia(), criar("button", { type: "button", classe: "seguir", aoClicar: pedirReinicio }, "Reiniciar progresso")), semEntrar())),
     criar("h2", { classe: "todas-trilhas", texto: "Todas as trilhas" }),
     criar("ol", { classe: "modulos" }, CURSO.modulos.map(y => { const [g, h] = conta(y); return criar("li", {}, criar("a", { href: "#modulo/" + y.id, "aria-current": y === m && "true" }, criar("h3", { texto: y.t }), criar("p", { classe: "apoio", texto: `${y.s}. ${y.d}` }), criar("span", { classe: "pe-modulo" }, h > 0 && barraDe(g, h), criar("span", { texto: x.p[y.id]?.ok ? "Trilha feita ✓" : h ? `${g} de ${h} aulas` : "Abaixo do seu nível" })))); })));
 }
@@ -217,7 +218,7 @@ function posicoesDaParte(p) {
 const numeroDoLance = (p, k) => { const [, vez, , , , n] = (p.fen || INICIAL).split(" "), meio = (Number(n) - 1) * 2 + (vez === "b" ? 1 : 0) + k - 1; return { n: Math.floor(meio / 2) + 1, brancas: meio % 2 === 0 }; };
 const SINAL_TEXTO = ["", "!", "?", "!!", "??", "!?", "?!"], SINAL_SELO = ["", "excelente", "erro", "brilhante", "capivarada", "", "imprecisao"];
 function tabuleiroParado(x, brancas) {
-  const t = tabuleiroDeJogo({ pos: x.pos, brancas, minhas: false, selos: SINAL_SELO[x.n] && x.pos.para >= 0 ? { [x.pos.para]: SINAL_SELO[x.n] } : {}, setas: x.s.filter(s => s.length === 4), aoTocar() {} });
+  const t = tabuleiroDeJogo({ pos: x.pos, brancas, minhas: false, selos: SINAL_SELO[x.n] && x.pos.para >= 0 ? { [x.pos.para]: SINAL_SELO[x.n] } : {}, setas: x.s.filter(s => s.length === 4), setasIguais: true, aoTocar() {} });
   x.s.filter(s => s.length === 2).forEach(s => t.querySelector(`[data-casa="${casaDe(s)}"]`)?.classList.add("realce")); t.classList.remove("fim"); return t;
 }
 function listaDeLances(p, l, atual, aoIr) {
@@ -231,7 +232,7 @@ function mostrarParte(lugar, licao, i, seguir) {
   const textoEm = n => { for (let j = n; j >= 0; j--) if (l[j].c) return { c: l[j].c, j }; return { c: "", j: 0 }; };
   function desenhar() {
     const x = l[k], t = textoEm(k), { n, brancas } = numeroDoLance(p, k), fim = k === l.length - 1;
-    lugar.replaceChildren(criar("div", { classe: "partida exercicio aula" }, criar("div", {}, criar("div", { classe: "mesa" }, tabuleiroParado(x, (p.v === "b") !== virado)),
+    lugar.replaceChildren(criar("div", { classe: "partida exercicio aula" }, criar("div", {}, criar("div", { classe: "mesa" }, tabuleiroParado(x, (p.v === "b") !== virado), botaoDesenhar()),
       criar("div", { classe: "controles" }, botaoCurso("«", () => ir(0), "", { "aria-label": "Início", disabled: !k }), botaoCurso("‹", () => ir(k - 1), "", { "aria-label": "Lance anterior", disabled: !k }), botaoCurso("›", () => ir(k + 1), "", { "aria-label": "Próximo lance", disabled: fim }), botaoCurso("»", () => ir(l.length - 1), "", { "aria-label": "Fim", disabled: fim }), criar("p", {}, k ? [`${n}${brancas ? "." : "..."} `, ...[escreverLance(x.san)].flat()] : "Posição inicial"), botaoCurso("Virar", () => { virado = !virado; desenhar(); }, "virar"))),
       criar("div", {}, criar("h2", { tabindex: "-1" }, comLances(p.t)), criar("div", { classe: "explica", "aria-live": "polite" }, t.c ? criar("p", { classe: t.j === k ? "" : "apoio" }, comLances(t.c)) : criar("p", { classe: "apoio", texto: "Avance os lances com as setas do teclado ou com os botões." })),
         fim && p.p && criar("dl", { classe: "planos" }, p.p.map(([quem, plano]) => criar("div", {}, criar("dt", { texto: quem }), criar("dd", {}, comLances(plano))))),
@@ -249,7 +250,7 @@ function mesaViva({ lugar, brancas, lado, tentar, estado }) {
   function desenhar() {
     const e = estado(); if (esperarArrasto(desenhar)) return;
     const t = tabuleiroDeJogo({ pos: e.pos, brancas, de, minhas: !e.parado, dicaDe: e.dicaDe ?? -1, dicaPara: e.dicaPara ?? -1, selos: e.selos || {}, aoTocar: i => { const p = e.pos.casas[i]; if (de >= 0 && lancesDa(e.pos, de).includes(i)) { mover(de, i); return; } de = p && ehBranca(p) === brancas && de !== i ? i : -1; desenhar(); lugar.querySelector(`[data-casa="${i}"]`)?.focus({ preventScroll: true }); }, aoSoltar: mover });
-    lugar.replaceChildren(criar("div", { classe: "partida exercicio aula" }, criar("div", {}, criar("div", { classe: "mesa" }, e.cima, t, e.baixo)), criar("div", {}, ...lado().flat(3).filter(Boolean)))); mostrarAtual(lugar);
+    lugar.replaceChildren(criar("div", { classe: "partida exercicio aula" }, criar("div", {}, criar("div", { classe: "mesa" }, e.cima, t, e.baixo, botaoDesenhar())), criar("div", {}, ...lado().flat(3).filter(Boolean)))); mostrarAtual(lugar);
   }
   CASA.teclas = null; CASA.desenhar = desenhar; return desenhar;
 }
@@ -328,7 +329,7 @@ function jogarPosicao(lugar, licao, i, seguir) {
   }
   const tentar = u => { aplicar(u); desenhar(); cavalo(); };
   const desenhar = mesaViva({ lugar, brancas: eu, estado: () => ({ pos: pos(), parado: Boolean(fim) || pensando || pos().brancas !== eu }), tentar,
-    lado: () => [criar("h2", { tabindex: "-1", texto: g.t }), criar("p", {}, corDaCasa(eu), ` Você joga de ${eu ? "brancas" : "pretas"}. Objetivo: ${g.meta}. O Cavalo joga com rating ${g.elo}.`), recadoDe(falha || fim || (pensando ? "O Cavalo está pensando…" : reiEmXeque(pos().casas, pos().brancas) ? "Xeque." : ""), falha || fim && !ok ? "ruim" : fim ? "bom" : ""), uci.length > 0 && criar("p", { classe: "apoio", texto: `${meus()} ${meus() === 1 ? "lance" : "lances"}` }),
+    lado: () => [criar("h2", { tabindex: "-1", texto: g.t }), criar("p", {}, corDaCasa(eu), ` Você joga de ${eu ? "brancas" : "pretas"}. Objetivo: ${g.meta}. O Cavalo joga com rating aproximado de ${g.elo}.`), recadoDe(falha || fim || (pensando ? "O Cavalo está pensando…" : reiEmXeque(pos().casas, pos().brancas) ? "Xeque." : ""), falha || fim && !ok ? "ruim" : fim ? "bom" : ""), uci.length > 0 && criar("p", { classe: "apoio", texto: `${meus()} ${meus() === 1 ? "lance" : "lances"}` }),
       criar("div", { classe: "acoes" }, falha && botaoCurso("Tentar de novo", cavalo), fim && ok && botaoCurso("Continuar", seguir, "botao", { id: "curso-seguir" }), (fim && !ok || uci.length > 1) && botaoCurso("Recomeçar", () => { pararMotor(); jogarPosicao(lugar, licao, i, seguir); }, fim && !ok ? "botao" : "botao contorno"), !fim && !pensando && uci.length > 1 && botaoCurso("Voltar um lance", () => { const n = pos().brancas === eu ? 2 : 1; h.splice(-n); uci.splice(-n); desenhar(); }, "botao contorno"), !(fim && ok) && botaoCurso("Pular", () => { pararMotor(); seguir(); }, "seguir")), opcoesDaMesa()] });
   desenhar(); cavalo();
 }
@@ -433,7 +434,7 @@ async function telaAberturas() {
   const abrir = a => {
     escolhida = a; let pos = posicaoInicialDoCurso(), k; const sans = a.lances.split(" "), pp = montarPartida(a.lances), p = { m: [], v: /^(Defesa|Siciliana|Índia)/.test(a.nome) ? "p" : "b" };
     pp.slice(1).forEach(x => { const u = emCasa(x.de) + emCasa(x.para) + (/=([QRBN])/.exec(x.lance)?.[1].toLowerCase() || ""); p.m.push({ u }); }); const l = posicoesDaParte(p); k = l.length - 1;
-    const ir = n => { if (n < 0 || n >= l.length) return; k = n; desenhar(); }, desenhar = () => quadro.replaceChildren(criar("h2", { texto: a.nome }), criar("p", { classe: "apoio", texto: `Código ${a.eco}` }), criar("div", { classe: "mesa" }, tabuleiroParado(l[k], p.v === "b")), criar("div", { classe: "controles" }, botaoCurso("‹", () => ir(k - 1), "", { "aria-label": "Lance anterior", disabled: !k }), botaoCurso("›", () => ir(k + 1), "", { "aria-label": "Próximo lance", disabled: k === l.length - 1 }), botaoCurso("Virar", () => { p.v = p.v === "b" ? "p" : "b"; desenhar(); }, "virar")), listaDeLances(p, l, k, ir)); CASA.teclas = { ArrowRight: () => ir(k + 1), ArrowLeft: () => ir(k - 1) }; CASA.desenhar = desenhar; desenhar(); mostrar(false);
+    const ir = n => { if (n < 0 || n >= l.length) return; k = n; desenhar(); }, desenhar = () => quadro.replaceChildren(criar("h2", { texto: a.nome }), criar("p", { classe: "apoio", texto: `Código ${a.eco}` }), criar("div", { classe: "mesa" }, tabuleiroParado(l[k], p.v === "b"), botaoDesenhar()), criar("div", { classe: "controles" }, botaoCurso("‹", () => ir(k - 1), "", { "aria-label": "Lance anterior", disabled: !k }), botaoCurso("›", () => ir(k + 1), "", { "aria-label": "Próximo lance", disabled: k === l.length - 1 }), botaoCurso("Virar", () => { p.v = p.v === "b" ? "p" : "b"; desenhar(); }, "virar")), listaDeLances(p, l, k, ir)); CASA.teclas = { ArrowRight: () => ir(k + 1), ArrowLeft: () => ir(k - 1) }; CASA.desenhar = desenhar; desenhar(); mostrar(false);
   };
   const mostrar = (mudou = true) => { const t = busca.value.trim(), s = simplificar(t), lances = t.toLowerCase().replace(/\d+\.\s*/g, ""), eco = /^[a-e]\d{0,2}$/i.test(t); const r = !t ? todas.filter(a => !a.nome.includes(":")) : todas.filter(a => a.chave.includes(s) || a.jogo.startsWith(lances) || eco && a.eco.startsWith(t.toUpperCase())).sort((a, b) => a.lances.length - b.lances.length);   // a mais curta é a família
     aviso.textContent = t ? `${r.length} ${r.length === 1 ? "abertura" : "aberturas"}${r.length > 300 ? ". Estas são as 300 mais curtas" : ""}` : `${todas.length} aberturas e variantes. Estas são as famílias principais.`; lista.replaceChildren(...r.slice(0, 300).map(a => criar("li", {}, criar("button", { type: "button", "aria-current": a === escolhida && "true", aoClicar: () => abrir(a) }, criar("strong", { texto: a.nome }), criar("span", { classe: "apoio" }, comLances(a.lances)))))); if (mudou) lista.scrollTop = 0; };
@@ -448,10 +449,13 @@ function slidesDa(l) {
   for (const p of l.partes) { const q = posicoesDaParte(p); let c = ""; q.forEach((x, k) => { if (x.c) c = x.c; s.push({ tipo: "mesa", p, x, k, c, novo: Boolean(x.c), ultimo: k === q.length - 1 }); }); if (p.p) s.push({ tipo: "planos", p, x: q.at(-1) }); }
   (l.quiz || []).forEach(q => { s.push({ tipo: "pergunta", q }); s.push({ tipo: "pergunta", q, resposta: true }); }); (l.ex || []).slice(0, 4).forEach((e, i, t) => { s.push({ tipo: "exercicio", e, i, t: t.length }); s.push({ tipo: "exercicio", e, i, t: t.length, resposta: true }); }); s.push({ tipo: "fim", l: l.lembre }); return s;
 }
-function apresentar(l) {
-  const s = slidesDa(l), d = criar("dialog", { classe: "apresentacao", "aria-label": "Apresentação: " + l.t }); let i = 0, notas = false, escuro = false;
+// aula: uma das três apresentações prontas. Nela, cada slide tem as suas notas, e um clique também avança.
+function apresentar(l, aula = false) {
+  const s = aula ? passosDaAula(l) : slidesDa(l), d = criar("dialog", { classe: "apresentacao" + (aula ? " aula-pronta" : ""), "aria-label": "Apresentação: " + l.t }); let i = 0, notas = false, escuro = false;
   const mesaDe = (x, v) => criar("div", { classe: "mesa-slide" }, tabuleiroParado(x, v === "b"));
   function corpo(z) {
+    if (z.tipo === "parte") return criar("div", { classe: "slide capa parte" }, criar("h1", { texto: z.t }), criar("p", {}, comLances(z.x)));
+    if (z.tipo === "lista") return criar("div", { classe: "slide" }, criar("h2", { texto: z.t }), criar("ul", { classe: "lembretes" }, z.l.map(t => criar("li", {}, comLances(t)))));
     if (z.tipo === "capa") return criar("div", { classe: "slide capa" }, criar("img", { src: "img/logo/cavalo.svg", alt: "" }), criar("h1", { texto: z.t }), criar("p", { texto: z.x }));
     if (z.tipo === "mesa") { const { n, brancas } = numeroDoLance(z.p, z.k); return criar("div", { classe: "slide com-mesa" }, mesaDe(z.x, z.p.v), criar("div", {}, criar("h2", {}, comLances(z.p.t)), z.k > 0 && criar("p", { classe: "lance-slide" }, `${n}${brancas ? "." : "..."} `, escreverLance(z.x.san), SINAL_TEXTO[z.x.n]), z.c && criar("p", { classe: "fala" + (z.novo ? "" : " velha") }, comLances(z.c)))); }
     if (z.tipo === "planos") return criar("div", { classe: "slide com-mesa" }, mesaDe(z.x, z.p.v), criar("div", {}, criar("h2", { texto: "Planos" }), criar("dl", { classe: "planos" }, z.p.p.map(([q, t]) => criar("div", {}, criar("dt", { texto: q }), criar("dd", {}, comLances(t)))))));
@@ -461,16 +465,39 @@ function apresentar(l) {
   }
   const ir = n => { const a = i; i = Math.max(0, Math.min(s.length - 1, n)); if (i === a + 1 && s[i].tipo === "mesa" && s[i].k) tocarLance(s[i].x.san); desenhar(); };
   // Pula para o começo da próxima parte.
-  const pular = passo => { let n = i + passo; while (n > 0 && n < s.length - 1 && !(s[n].tipo !== "mesa" || s[n].k === 0)) n += passo; ir(n); };
+  const pular = passo => { if (aula) { const alvo = s[i].slide + (passo < 0 && s[i].comeco === false ? 0 : passo), n = s.findIndex(x => x.slide === alvo); ir(n < 0 ? (passo > 0 ? s.length - 1 : 0) : n); return; } let n = i + passo; while (n > 0 && n < s.length - 1 && !(s[n].tipo !== "mesa" || s[n].k === 0)) n += passo; ir(n); };
   function desenhar() {
-    d.replaceChildren(escuro ? criar("div", { classe: "slide" }) : corpo(s[i]), criar("div", { classe: "barra-slide" }, botaoCurso("‹", () => ir(i - 1), "", { "aria-label": "Voltar", disabled: !i }), botaoCurso("›", () => ir(i + 1), "", { "aria-label": "Avançar", disabled: i === s.length - 1 }), botaoCurso("Próxima parte", () => pular(1), "texto"), criar("span", { texto: `${i + 1} de ${s.length}` }), l.notas && botaoCurso("Notas", () => { notas = !notas; desenhar(); }, "texto", { "aria-pressed": String(notas) }), document.fullscreenEnabled && botaoCurso("Tela cheia", cheia, "texto"), botaoCurso("Sair", () => d.close(), "texto")), notas && l.notas ? criar("div", { classe: "notas-slide" }, l.notas.map(t => criar("p", {}, comLances(t)))) : "");
+    if (esperarArrasto(desenhar)) return; const escrito = aula ? s[i].notas : l.notas;
+    d.classList.toggle("com-notas", notas); d.replaceChildren(escuro ? criar("div", { classe: "slide" }) : corpo(s[i]), criar("div", { classe: "barra-slide" }, botaoCurso("‹", () => ir(i - 1), "", { "aria-label": "Voltar", disabled: !i }), botaoCurso("›", () => ir(i + 1), "", { "aria-label": "Avançar", disabled: i === s.length - 1 }), botaoCurso(aula ? "Próximo slide" : "Próxima parte", () => pular(1), "texto pula-slide"), criar("span", { texto: aula ? `${s[i].slide} de ${s.at(-1).slide}` : `${i + 1} de ${s.length}` }), botaoDesenhar(), (aula || l.notas) && botaoCurso("Notas", () => { notas = !notas; desenhar(); }, "texto", { "aria-pressed": String(notas) }), document.fullscreenEnabled && botaoCurso("Tela cheia", cheia, "texto"), botaoCurso("Sair", () => d.close(), "texto")), notas && (aula || l.notas) ? criar("div", { classe: "notas-slide" }, (escrito.length ? escrito : ["Sem nota neste passo."]).map(t => criar("p", {}, comLances(t)))) : "");
   }
   const cheia = () => document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen?.().catch(() => {});
   d.addEventListener("keydown", e => { const f = { ArrowRight: () => ir(i + 1), PageDown: () => ir(i + 1), " ": () => ir(i + 1), ArrowLeft: () => ir(i - 1), PageUp: () => ir(i - 1), ArrowDown: () => pular(1), ArrowUp: () => pular(-1), Home: () => ir(0), End: () => ir(s.length - 1), n: () => { notas = !notas; desenhar(); }, f: cheia, b: () => { escuro = !escuro; desenhar(); } }[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!f || e.key === " " && e.target.closest("button")) return; e.preventDefault(); e.stopPropagation(); f(); d.focus(); });
-  d.addEventListener("close", () => { if (document.fullscreenElement) document.exitFullscreen(); d.remove(); }); d.tabIndex = -1; document.body.append(d); desenhar(); d.showModal(); d.focus();
+  // Clique ou toque no slide avança. Se o clique só apagou um desenho, ou se o modo Desenhar está ligado, não.
+  if (aula) d.addEventListener("click", e => { if (e.target.closest("button:not(.casa), .barra-slide, .notas-slide, a")) return; const t = e.target.closest(".tabuleiro-partida"); if (t?.dataset.apagou) { delete t.dataset.apagou; return; } if (!DESENHO.celular) { ir(i + 1); d.focus(); } });
+  d.addEventListener("close", () => { ligarDesenho(false); if (document.fullscreenElement) document.exitFullscreen(); d.remove(); }); d.tabIndex = -1; document.body.append(d); desenhar(); d.showModal(); d.focus();
 }
 // Na tela grande, a certa não pode estar sempre no mesmo lugar, nem mudar entre a pergunta e a resposta.
 const ordemFixa = q => { const k = [...q.q].reduce((a, c) => a + c.charCodeAt(0), 0) % q.r.length; return q.r.map((_, i) => (i + k) % q.r.length); };
+
+// ---------- 10B. As três apresentações prontas ----------
+// Cada slide vira um ou mais passos: no tabuleiro, um por lance. O texto fica até vir outro.
+function passosDaAula(a) {
+  return a.slides.flatMap((z, j) => {
+    const slide = j + 1, nota = z.n || [];
+    if (z.k === "quiz") { const q = { q: z.q, r: z.r, c: z.c, e: z.e }; return [{ tipo: "pergunta", q, slide, notas: nota }, { tipo: "pergunta", q, resposta: true, slide, notas: nota }]; }
+    if (z.k !== "mesa") return [{ tipo: z.k, t: z.t, x: z.x, l: z.l, slide, notas: nota }];
+    const p = { t: z.t, v: z.v, fen: z.fen, m: z.m, s: z.s }, q = posicoesDaParte(p), de = z.d || 0; let c = z.i || ""; if (de) q[de] = { ...q[de], n: 0, s: z.s || [] };
+    return q.slice(de).map((x, n) => { const k = de + n, novo = !n || Boolean(x.c); if (n && x.c) c = x.c; const dela = z.nn?.[k]; return { tipo: "mesa", p, x, k: n ? k : 0, c, novo, ultimo: k === q.length - 1, slide, comeco: !n, notas: [...nota, ...(dela ? [dela] : [])] }; });
+  });
+}
+async function telaApresentacoes(id) {
+  document.title = "Apresentações — Escola O.C."; const lugar = criar("div", {}, criar("p", { classe: "vazio", texto: "Abrindo…" })), endereco = location.hash;
+  pagina(voltarPara("", "Escola O.C."), criar("h1", { classe: "titulo-licao", texto: "Apresentações" }), criar("p", { classe: "ideia", texto: "Aulas prontas para dar na frente da turma, uma para cada nível. Cada uma leva uns 40 minutos." }), lugar);
+  try { await carregarCurso("apresentacoes"); } catch (e) { lugar.replaceChildren(criar("p", { role: "alert", texto: e.message }), botaoCurso("Tentar de novo", () => telaApresentacoes(id))); return; } if (location.hash !== endereco) return;
+  lugar.replaceChildren(criar("ul", { classe: "aulas-prontas" }, CURSO.apresentacoes.map(a => criar("li", {}, criar("span", { classe: "retrato", "aria-hidden": "true" }, desenharPeca("PNQ"[a.n - 1])), criar("div", {}, criar("h2", { texto: a.t }), criar("p", {}, criar("b", { texto: NOME_NIVEL[a.n] }), ` (${NIVEL_CURSO[a.n].toLowerCase()}), ${a.slides.length} slides`), criar("p", { classe: "apoio", texto: a.s }), criar("p", { classe: "apoio", texto: "Blocos: " + a.slides.filter(z => z.k === "parte").map(z => z.t).join(", ") + "." })), botaoCurso("Apresentar", () => apresentar(a, true), "botao", { "aria-label": `Apresentar: ${a.t}` })))),
+    criar("h2", { classe: "todas-trilhas", texto: "Como usar" }), criar("ul", { classe: "lembretes como-apresentar" }, ["Setas do teclado, espaço, clique ou toque avançam. Os lances andam no tabuleiro.", "Seta para baixo pula para o próximo slide. Seta para cima volta.", "N mostra as notas de quem apresenta, F abre em tela cheia, B escurece e Esc sai.", "Para desenhar setas, arraste com o botão direito. No celular, toque em Desenhar."].map(t => criar("li", { texto: t }))));
+  const a = CURSO.apresentacoes.find(x => x.id === id); if (a) apresentar(a, true);
+}
 
 // ---------- 11. Entrar, endereços e teclado ----------
 // Nesta página não há torneios nem mural: só o nome de quem entrou.
@@ -478,13 +505,13 @@ function depoisDeEntrar() {
   if (EU.membro) { adotarAntigo(); NUVEM.estado = ""; if (nuvemLigada() && EU.codigo) sincronizar().then(nivelDoVisitante); else nivelDoVisitante(); }
   const b = document.getElementById("botao-entrar"); b.replaceChildren(...(EU.membro ? [fotoMembro(EU.membro, "minima"), criar("span", { texto: EU.membro.nome.split(" ")[0] })] : [criar("span", {}, "Entrar", criar("span", { classe: "so-largo", texto: " com ID-OC" }))]));
   b.setAttribute("aria-label", EU.membro ? `Área de ${EU.membro.nome}` : "Entrar com ID-OC"); b.classList.toggle("dentro", Boolean(EU.membro)); aplicarTabuleiro(); document.documentElement.classList.toggle("membro-dentro", Boolean(EU.membro));
-  if (!/^#(licao|aula|prova|revisao)/.test(location.hash)) abrirEndereco(); else CASA.desenhar?.();
+  if (!/^#(licao|aula|prova|revisao|apresentacoes)/.test(location.hash)) abrirEndereco(); else CASA.desenhar?.();
 }
 function abrirArea() {
   const j = document.getElementById("area-membro"); if (EU.membro) { location.href = "./"; return; }
   j.replaceChildren(botaoCurso("×", () => j.close(), "fechar", { "aria-label": "Fechar" }), ...telaDeEntrar(j, () => {})); j.querySelector('a[href="#inscricao"]')?.setAttribute("href", "./#inscricao"); if (!j.open) j.showModal();
 }
-const TELAS_CURSO = { licao: telaLicao, aula: telaAula, nivel: telaDeNivel, modulo: telaInicial, prova: telaProva, revisao: telaRevisao, aberturas: telaAberturas };
+const TELAS_CURSO = { licao: telaLicao, aula: telaAula, nivel: telaDeNivel, modulo: telaInicial, prova: telaProva, revisao: telaRevisao, aberturas: telaAberturas, apresentacoes: telaApresentacoes };
 function abrirEndereco() { const [t, id, k] = decodeURIComponent(location.hash.slice(1)).split("/"); pararMotor(); ++CASA.vez; CASA.teclas = CASA.desenhar = null; (TELAS_CURSO[t] || (() => telaInicial()))(id, k); scrollTo(0, 0); }
 window.addEventListener("hashchange", abrirEndereco);
 window.addEventListener("mesa", () => CASA.desenhar?.());

@@ -1,6 +1,6 @@
 /* ============================================================
    css/curso.css  —  ESCOLA O.C. (página estudo.html)
-   Atualizado em 01/01/2027 às 19:30
+   Atualizado em 01/01/2027 às 22:15
    Cores, fonte e tabuleiro vêm de css/estilo.css.
    ============================================================ */
 
@@ -135,6 +135,11 @@
 .notas-slide { max-height: 26dvh; padding: 16px 28px; overflow-y: auto; background: var(--suave); }
 .notas-slide p + p { margin-top: 8px; }
 
+/* As três aulas prontas */
+.aulas-prontas { margin-top: 28px; border-top: 1px solid var(--linha); } .aulas-prontas li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 28px; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--linha); } .aulas-prontas h2 { margin: 0 0 4px; font-size: 1.5rem; } .aulas-prontas .apoio { max-width: 62ch; margin-top: 4px; }
+.como-apresentar { max-width: 760px; margin-top: 16px; } .como-apresentar li { font-size: 1.0625rem; }
+.com-notas .mesa-slide { width: min(74dvh - 110px, 52vw); } .aula-pronta .slide { cursor: default; } .aula-pronta .tabuleiro-partida .casa { cursor: default; } .slide.parte { border-left: 2vw solid var(--destaque); } .barra-slide .botao-desenhar { font-size: 0.9375rem; min-width: 0; } .barra-slide .botao-desenhar span { margin: 0; color: inherit; }
+
 /* ===== 7. CELULAR ===== */
 @media (max-width: 1000px) { .modulos a { grid-template-columns: 1fr 150px; } .modulos p { grid-column: 1; grid-row: 2; } .pe-modulo { grid-row: 1 / span 2; grid-column: 2; } .biblioteca { gap: 32px; } }
 @media (max-width: 1100px) { .escola { gap: 32px 40px; grid-template-columns: minmax(0, 1fr) 270px; } .licao-trilha { grid-template-columns: minmax(0, 1fr); } }
@@ -148,7 +153,9 @@
   .explica { min-height: 5em; }
   .biblioteca { grid-template-columns: minmax(0, 1fr); } .biblioteca > div:last-child { order: -1; } .achados-abertura { max-height: 420px; }
   .barra-slide { padding: 6px; gap: 0; } .barra-slide button.texto { padding: 0 8px; font-size: 0.875rem; } .barra-slide span { margin-inline: 6px auto; font-size: 0.8125rem; white-space: nowrap; }
+  .aula-pronta .pula-slide, .barra-slide .botao-desenhar span { display: none; } .barra-slide .botao-desenhar { min-width: 44px; margin: 0 !important; padding: 0; justify-content: center; }
+  .aulas-prontas li { grid-template-columns: auto minmax(0, 1fr); gap: 14px 16px; align-items: start; padding: 22px 0; } .aulas-prontas .botao { grid-column: 2; justify-self: start; }
 }
 @media (max-width: 800px) and (orientation: portrait) {
-  .slide { padding: 20px; } .slide.com-mesa { grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; padding: 0 0 20px; } .mesa-slide { width: 100%; } .slide.com-mesa > div:last-child { padding-inline: 20px; }
+  .slide { padding: 20px; } .slide.com-mesa { grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; padding: 0 0 20px; } .mesa-slide, .com-notas .mesa-slide { width: 100%; } .slide.com-mesa > div:last-child { padding-inline: 20px; }
 }

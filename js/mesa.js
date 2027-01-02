@@ -1,6 +1,6 @@
 /* ============================================================
    js/mesa.js  —  O QUE FICA EM VOLTA DO TABULEIRO
-   Atualizado em 01/01/2027 às 18:41
+   Atualizado em 01/01/2027 às 22:15
    Nomes, peças capturadas, coordenadas, notação, gráfico e destaques.
    As partidas dos torneios e as partidas contra o Cavalo usam o mesmo.
    ============================================================ */
@@ -46,7 +46,7 @@ function pecaDoTabuleiro(p) {
   const m = document.createElement("template"); m.innerHTML = `<svg viewBox="0 0 45 45" class="peca ${ehBranca(p) ? "branca" : "preta"} peca-${estilo}" aria-hidden="true">${DESENHO_ESTILO[estilo](p.toUpperCase())}</svg>`; return m.content.firstChild;
 }
 
-const ICONES = { voltar: '<path d="M9 7 4 12l5 5M4.500 12H15a5 5 0 0 1 0 10h-3"/>', dica: '<path d="M9 18h6M10 21.500h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.100 1 1.900V15.500h5v-.2c0-.8.4-1.400 1-1.900A6 6 0 0 0 12 3z"/>', analise: '<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>', desistir: '<path d="M5 21V4M5 4h12l-3 4 3 4H5"/>', antes: '<path d="M15 5l-7 7 7 7"/>', depois: '<path d="M9 5l7 7-7 7"/>',
+const ICONES = { lapis: '<path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19zM14 6.500l3.500 3.500"/>', ameaca: '<path d="M12 3 2.500 20h19zM12 10v4.500M12 17.300v.2"/>', voltar: '<path d="M9 7 4 12l5 5M4.500 12H15a5 5 0 0 1 0 10h-3"/>', dica: '<path d="M9 18h6M10 21.500h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.100 1 1.900V15.500h5v-.2c0-.8.4-1.400 1-1.900A6 6 0 0 0 12 3z"/>', analise: '<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>', desistir: '<path d="M5 21V4M5 4h12l-3 4 3 4H5"/>', antes: '<path d="M15 5l-7 7 7 7"/>', depois: '<path d="M9 5l7 7-7 7"/>',
   som: '<path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>', mudo: '<path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="M17 9.500l5 5M22 9.500l-5 5"/>',
   // Ritmos: bala, raio, cronômetro e tartaruga
   bullet: '<path d="M3.500 8.500h10c4 0 6.500 1.800 7.500 3.500-1 1.700-3.500 3.500-7.500 3.500h-10zM6.500 8.500v7M13.500 8.500v7" fill="none"/>', blitz: '<path d="M13.500 2.500 5 13.500h6l-1.500 8 9-11.500h-6z" fill="currentColor"/>', rapida: '<circle cx="12" cy="14" r="7.500"/><path d="M12 14V9.500M9.500 2.500h5M12 2.500v4M18 7l1.500-1.500"/>',
@@ -94,15 +94,68 @@ const coordenadas = (i, posicao) => [posicao % 8 === 0 && criar("i", { classe: "
 // Nas bordas, o selo fica para dentro do tabuleiro.
 function seloNaCasa(id, posicao) { return desenharSelo(id, `na-casa ${posicao % 8 === 7 ? "na-direita" : ""} ${posicao < 8 ? "no-topo" : ""}`); }
 
-// Setas das sugestões. A primeira é a melhor; as outras ficam mais finas e claras.
-function desenharSetas(setas, brancas) {
-  if (!setas.length) return ""; const meio = i => { const q = brancas ? i : 63 - i; return [q % 8 + 0.5, Math.floor(q / 8) + 0.5]; };
-  const uma = (u, n) => {
-    const [x1, y1] = meio(casaDe(u.slice(0, 2))), [x2, y2] = meio(casaDe(u.slice(2, 4))), d = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, g = n ? 0.055 : 0.09, p = n ? 0.17 : 0.24;
-    return `<path class="${n ? "outra" : ""}" transform="translate(${x1} ${y1}) rotate(${a.toFixed(2)})" d="M0.3 ${-g}H${d - 0.42}V${-p}L${d - 0.06} 0L${d - 0.42} ${p}V${g}H0.3z"/>`;
-  };
-  const m = document.createElement("template"); m.innerHTML = `<svg viewBox="0 0 8 8" class="setas" aria-hidden="true">${setas.map(uma).reverse().join("")}</svg>`; return m.content.firstChild;
+// O desenho de uma seta, do centro de uma casa ao centro da outra. A do cavalo faz o "L".
+function caminhoDaSeta(de, para, brancas) {
+  const meio = i => { const q = brancas ? i : 63 - i; return [q % 8 + 0.5, Math.floor(q / 8) + 0.5]; }, [x1, y1] = meio(de), [x2, y2] = meio(para), dx = x2 - x1, dy = y2 - y1;
+  const g = 0.105, p = 0.27, c = 0.4, sai = 0.34, d = Math.hypot(dx, dy);   // meia grossura, meia largura e comprimento da ponta, e onde a seta começa
+  // Pontos em um sistema próprio: a anda na direção da seta (ou da perna longa do "L"), b para o lado.
+  let pontos, eixo, lado;
+  if (Math.abs(dx * dy) === 2) {
+    if (Math.abs(dx) === 2) { eixo = [dx / 2, 0]; lado = [0, dy]; } else { eixo = [0, dy / 2]; lado = [dx, 0]; }
+    pontos = [[sai, -g], [2 + g, -g], [2 + g, 1 - c], [2 + p, 1 - c], [2, 1], [2 - p, 1 - c], [2 - g, 1 - c], [2 - g, g], [sai, g]];
+  } else { eixo = [dx / d, dy / d]; lado = [-eixo[1], eixo[0]]; pontos = [[sai, -g], [d - c, -g], [d - c, -p], [d, 0], [d - c, p], [d - c, g], [sai, g]]; }
+  return "M" + pontos.map(([a, b]) => `${(x1 + a * eixo[0] + b * lado[0]).toFixed(3)} ${(y1 + a * eixo[1] + b * lado[1]).toFixed(3)}`).join("L") + "z";
 }
+const camadaDeSetas = (classe, dentro) => { const m = document.createElement("template"); m.innerHTML = `<svg viewBox="0 0 8 8" class="${classe}" aria-hidden="true">${dentro}</svg>`; return m.content.firstChild; };
+// Setas das sugestões. A primeira é a melhor; as outras ficam mais claras. iguais: todas valem o mesmo. ameaca: o que o adversário quer jogar.
+function desenharSetas(setas, brancas, { iguais = false, ameaca = "" } = {}) {
+  if (!setas.length && !ameaca) return ""; const uma = (u, classe) => `<path class="${classe}" d="${caminhoDaSeta(casaDe(u.slice(0, 2)), casaDe(u.slice(2, 4)), brancas)}"/>`;
+  return camadaDeSetas("setas", setas.map((u, n) => uma(u, !n || iguais ? "" : n === 1 ? "outra" : "outra terceira")).reverse().join("") + (ameaca ? uma(ameaca, "ameaca") : ""));
+}
+
+// ---------- 3B. Desenhar no tabuleiro ----------
+// Botão direito (ou o botão Desenhar, no celular): arrastar faz uma seta, e soltar na mesma casa marca a casa.
+// Repetir apaga só aquele desenho. Um clique normal apaga tudo. Mudou a posição, o desenho sai.
+const DESENHO = { chave: "", itens: [], celular: false, agora: null };
+const chaveDoDesenho = pos => pos.casas.map(p => p || ".").join("") + (pos.de ?? "") + "," + (pos.para ?? "");
+// Toda tela que redesenha o tabuleiro passa por aqui, para o desenho continuar na mesma posição.
+function comDesenhos(tabuleiro, pos) { const c = chaveDoDesenho(pos); tabuleiro.chaveDesenho = c; if (c !== DESENHO.chave) { DESENHO.chave = c; DESENHO.itens = []; } pintarDesenhos(tabuleiro); return tabuleiro; }
+const mesmoDesenho = (a, b) => a.de === b.de && a.para === b.para;
+function pintarDesenhos(tabuleiro) {
+  const a = DESENHO.agora, novo = a && a.para >= 0 && tabuleiro === a.tabuleiro ? a : null, l = tabuleiro.chaveDesenho === DESENHO.chave ? DESENHO.itens.filter(x => !novo || !mesmoDesenho(x, novo)) : [], todos = novo ? [...l, novo] : l, brancas = tabuleiro.querySelector("[data-casa]")?.dataset.casa === "0";
+  tabuleiro.querySelector(".desenhos")?.remove(); tabuleiro.querySelectorAll(".marcada").forEach(c => c.classList.remove("marcada", "cor-1", "cor-2", "cor-3"));
+  todos.filter(x => x.de === x.para).forEach(x => tabuleiro.querySelector(`[data-casa="${x.de}"]`)?.classList.add("marcada", ...(x.cor ? ["cor-" + x.cor] : [])));
+  const setas = todos.filter(x => x.de !== x.para); if (setas.length) tabuleiro.append(camadaDeSetas("setas desenhos", setas.map(x => `<path class="cor-${x.cor}" d="${caminhoDaSeta(x.de, x.para, brancas)}"/>`).join("")));
+}
+// Devolve se havia algo para apagar.
+function apagarDesenhos() { const havia = DESENHO.itens.length > 0; DESENHO.itens = []; if (havia) document.querySelectorAll(".tabuleiro-partida").forEach(t => { if (t.chaveDesenho) pintarDesenhos(t); }); return havia; }
+const tabuleiroEm = alvo => { const t = alvo?.closest?.(".tabuleiro-partida"); return t?.chaveDesenho ? t : null; };
+document.addEventListener("contextmenu", e => { if (tabuleiroEm(e.target)) e.preventDefault(); });
+document.addEventListener("pointerdown", e => {
+  const t = tabuleiroEm(e.target); if (!t || !e.isPrimary && e.pointerType !== "mouse") return;
+  const direito = e.button === 2 || e.button === 0 && e.ctrlKey, modo = DESENHO.celular && e.button === 0;
+  // Clique normal: apaga tudo. Durante um desenho, qualquer outro botão cancela.
+  if (DESENHO.agora) { DESENHO.agora.cancelar(); e.preventDefault(); e.stopPropagation(); return; }
+  if (!direito && !modo) { if (e.button === 0 && apagarDesenhos()) t.dataset.apagou = "sim"; else delete t.dataset.apagou; return; }
+  if (ARRASTO.ativo) return; e.preventDefault(); e.stopPropagation();
+  const casaEm = ev => { const r = t.getBoundingClientRect(), x = Math.floor(8 * (ev.clientX - r.left) / r.width), y = Math.floor(8 * (ev.clientY - r.top) / r.height); return x < 0 || y < 0 || x > 7 || y > 7 ? -1 : Number(t.querySelectorAll("[data-casa]")[y * 8 + x].dataset.casa); };
+  const corDe = ev => ev.altKey ? 3 : ev.shiftKey ? 1 : ev.ctrlKey && e.button === 2 ? 2 : 0, de = casaEm(e); if (de < 0) return;
+  // Enquanto a pessoa desenha, a tela espera para se redesenhar.
+  ARRASTO.ativo = true; const agora = DESENHO.agora = { tabuleiro: t, de, para: de, cor: corDe(e), cancelar: () => acabar(null) };
+  const mover = ev => { if (ev.pointerId !== e.pointerId) return; const para = casaEm(ev), cor = corDe(ev); if (para !== agora.para || cor !== agora.cor) { Object.assign(agora, { para, cor }); pintarDesenhos(t); } };
+  const soltar = ev => { if (ev.pointerId === e.pointerId) { mover(ev); acabar(agora.para >= 0 ? { de: agora.de, para: agora.para, cor: agora.cor } : null); } }, largar = ev => { if (ev.pointerId === e.pointerId) acabar(null); };
+  function acabar(x) {
+    window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", soltar); window.removeEventListener("pointercancel", largar); DESENHO.agora = null; ARRASTO.ativo = false;
+    if (x) { if (t.chaveDesenho !== DESENHO.chave) { DESENHO.chave = t.chaveDesenho; DESENHO.itens = []; } const igual = DESENHO.itens.find(y => mesmoDesenho(x, y)); DESENHO.itens = DESENHO.itens.filter(y => y !== igual); if (igual?.cor !== x.cor) DESENHO.itens.push(x); }
+    pintarDesenhos(t); const depois = ARRASTO.depois; ARRASTO.depois = null; if (depois) depois();
+    // No modo Desenhar, o toque não joga.
+    if (e.button === 0) { const calar = c => { c.stopPropagation(); c.preventDefault(); }; window.addEventListener("click", calar, { capture: true, once: true }); setTimeout(() => window.removeEventListener("click", calar, { capture: true }), 60); }
+  }
+  window.addEventListener("pointermove", mover); window.addEventListener("pointerup", soltar); window.addEventListener("pointercancel", largar); pintarDesenhos(t);
+}, true);
+// Só aparece em tela de toque. Ligado, o dedo desenha em vez de jogar.
+function ligarDesenho(sim) { DESENHO.celular = sim; document.documentElement.classList.toggle("desenhando", sim); document.querySelectorAll(".botao-desenhar").forEach(b => { b.setAttribute("aria-pressed", String(sim)); b.lastChild.textContent = sim ? "Parar de desenhar" : "Desenhar"; }); }
+const botaoDesenhar = () => criar("button", { type: "button", classe: "botao-desenhar", "aria-pressed": String(DESENHO.celular), "data-foco": "desenhar", aoClicar: () => ligarDesenho(!DESENHO.celular) }, icone("lapis"), criar("span", { texto: DESENHO.celular ? "Parar de desenhar" : "Desenhar" }));
 
 // ---------- 4. Nome, peças capturadas e relógio ----------
 const VALE = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 }, ORDEM_PECAS = "PNBRQ";
@@ -126,7 +179,7 @@ function faixaJogador({ nome, rating = "", bot = false, brancas, material, relog
     relogio !== null && criar("span", { classe: "relogio-jogo " + (brancas ? "das-brancas" : "das-pretas"), role: "timer", "data-relogio": brancas ? 0 : 1, texto: relogio }));
 }
 // Junta as duas faixas e o tabuleiro. Quem joga (ou vê) fica embaixo.
-const montarMesa = (tabuleiro, deCima, deBaixo) => criar("div", { classe: "mesa" }, deCima, tabuleiro, deBaixo);
+const montarMesa = (tabuleiro, deCima, deBaixo) => criar("div", { classe: "mesa" }, deCima, tabuleiro, deBaixo, botaoDesenhar());
 
 // ---------- 5. Gráfico, destaques e resumo ----------
 const DESTAQUES = ["brilhante", "excelente", "traicoeiro", "chancePerdida", "erro", "capivarada"];
@@ -162,7 +215,7 @@ function esperarArrasto(desenhar) { if (!ARRASTO.ativo) return false; ARRASTO.de
 function deixarArrastar(casa, { pode, aoSoltar }) {
   casa.classList.add("arrastavel");
   casa.addEventListener("pointerdown", e => {
-    if (e.button || ARRASTO.ativo || !e.isPrimary) return;
+    if (e.button || ARRASTO.ativo || !e.isPrimary || e.pointerType === "touch" && getComputedStyle(casa).touchAction !== "none") return;
     const de = Number(casa.dataset.casa), x = e.clientX, y = e.clientY, tabuleiro = casa.parentNode; let copia = null, alvo = null;
     const casaEm = ev => { const c = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-casa]"); return c && tabuleiro.contains(c) ? c : null; };
     const mover = ev => {

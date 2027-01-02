@@ -1,6 +1,6 @@
 /* ============================================================
    css/estilo.css  —  APARÊNCIA DO SITE
-   Atualizado em 01/01/2027 às 18:38
+   Atualizado em 01/01/2027 às 22:15
    ÍNDICE
      1. Temas e cores        6. Partida em destaque
      2. Fonte e base         7. Membros, aro e perfil
@@ -185,7 +185,18 @@ html:not(.membro-dentro) #menu .so-membro { display: none; }   /* Treinar só ap
 .relogio-jogo.correndo { background: #fff; color: #000; box-shadow: inset 0 0 0 2px #000; } .relogio-jogo.correndo.acabando { background: #c81e1e; color: #fff; }
 .coord { position: absolute; z-index: 1; font-size: 0.75rem; line-height: 1; font-style: normal; font-weight: 700; color: var(--casa-escura-t, #55524a); pointer-events: none; } .escura .coord { color: var(--casa-clara-t, #e6d9b0); } .coord.fileira { top: 4px; left: 4px; } .coord.coluna { right: 4px; bottom: 4px; }
 .ultima .coord { color: #111; }
-.tabuleiro-partida { position: relative; } .setas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; } .setas path { fill: #3fae2a; stroke: #0b2b06; stroke-width: .02; opacity: .88; } .setas .outra { opacity: .5; }
+.tabuleiro-partida { position: relative; } .setas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; } .setas path { fill: #2f9e1f; opacity: .82; } .setas .outra { opacity: .5; } .setas .terceira { opacity: .32; } .setas .ameaca { fill: #e0322b; opacity: .8; }
+/* O que a pessoa desenha: laranja; com Shift verde, Ctrl vermelho e Alt azul */
+.tabuleiro-partida { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.desenhos path { fill: #f08a1d; opacity: .8; } .desenhos .cor-1 { fill: #2f9e1f; } .desenhos .cor-2 { fill: #e0322b; } .desenhos .cor-3 { fill: #2f80ed; }
+.tabuleiro-partida .casa.marcada { --marca: #f08a1d; background: color-mix(in srgb, var(--marca) 78%, var(--casa-clara-t, #e6d9b0)); } .tabuleiro-partida .casa.escura.marcada { background: color-mix(in srgb, var(--marca) 78%, var(--casa-escura-t, #55524a)); } .tabuleiro-partida .marcada.cor-1 { --marca: #4caf3a; } .tabuleiro-partida .marcada.cor-2 { --marca: #e0322b; } .tabuleiro-partida .marcada.cor-3 { --marca: #2f80ed; }
+.botao-desenhar { display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 0; color: var(--apoio); font-size: 0.9375rem; font-weight: 600; } .botao-desenhar .icone { width: 22px; height: 22px; } .botao-desenhar[aria-pressed="true"] { color: var(--ouro); }
+@media (pointer: coarse) { .botao-desenhar { display: inline-flex; } } @media (max-width: 800px) { .partida > div:first-child .botao-desenhar { margin-left: var(--margem); } #area-membro .botao-desenhar { margin-left: 0 !important; } } .desenhando .tabuleiro-partida:not(.mini), .desenhando .tabuleiro-partida:not(.mini) .casa { touch-action: none; }
+.quadro-teste { margin-top: 16px; padding: 14px 16px; border-left: 4px solid var(--destaque); background: var(--suave); } .quadro-teste .acoes { margin-top: 12px; } .texto-ameaca { margin-top: 14px; font-weight: 600; } .dica-teste { margin-top: 12px; }
+.linha-teste { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 12px; } .linha-teste .ferramenta { flex: none; flex-direction: row; min-height: 44px; margin-left: auto; } .passos-jogo .ferramenta { gap: 8px; }
+.testando :is(#partida-avaliacao, #partida-comentario) { display: none; } @media (max-width: 800px) { #partida-teste { padding-inline: var(--margem); } #area-membro #partida-teste { padding-inline: 0; } }
+@media (min-width: 801px) { .tela-jogo .ferramentas-jogo:not(.passos-jogo) { flex-wrap: nowrap; max-width: 560px; } .tela-jogo .ferramentas-jogo:not(.passos-jogo) .ferramenta { flex: 0 1 124px; min-width: 0; line-height: 1.2; } } .jogar-daqui { margin-top: 24px; } .jogar-daqui .apoio { margin-top: 14px; } .jogar-daqui h3:focus { outline: none; }
+#partida-tabuleiro .arrastavel { touch-action: auto; } .desenhando #partida-tabuleiro .arrastavel { touch-action: none; }
 [data-icones="nao"] :is(.selo.na-casa, .lances .selo, .avaliacao p .selo, .marco) { display: none !important; }
 .peca-nota { display: inline-block; width: 1.15em; height: 1.15em; margin-right: 1px; vertical-align: -0.2em; fill: currentColor; stroke: none; } .peca-nota .traco { fill: var(--fundo); } .lance-escrito { white-space: nowrap; }
 .opcoes-mesa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; max-width: 360px; margin-top: 16px; font-size: 0.9375rem; }
