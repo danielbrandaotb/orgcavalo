@@ -1,6 +1,6 @@
 /* ============================================================
    dados/curso/apresentacoes.js  —  AULAS PRONTAS PARA APRESENTAR
-   Atualizado em 01/01/2027 às 21:43
+   Atualizado em 02/01/2027 às 10:57
    k: tipo do slide. m: lances. i: frase do começo. d: lance em que começa.
    n: notas do slide. nn: notas de cada lance.
    ============================================================ */

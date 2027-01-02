@@ -1,10 +1,10 @@
 /* ============================================================
    js/repertorio.js  —  TREINADOR DE ABERTURAS E GAMBITOS (estudo.html)
-   Atualizado em 02/01/2027 às 07:55
+   Atualizado em 02/01/2027 às 10:57
    As linhas ficam em dados/curso/repertorio.js, baixado só quando alguém abre.
    Endereços: #treinador, #treinador/treinar, #gambitos, #abertura/italiana/com,
    #abertura/italiana/contra, e depois /aprender/linha, /treinar, /treinar/linha
-   ou /jogar/linha.
+   /jogar/linha ou /saiu (lances fora do livro).
    Vem antes de curso.js, que dá o tabuleiro, as rotas e o progresso.
    ============================================================ */
 
@@ -27,7 +27,7 @@ const linhasParaRever = () => { const x = lerCurso(), hoje = hojeTreino(); retur
 // ---------- 2. Peças ----------
 const acharAbertura = id => CURSO.repertorio.find(a => a.id === id), corMinha = (a, lado) => (a.v === "b") === (lado === "com"), ladoDe = (a, lado) => `${a.id}:${lado}`, chaveLinha = (a, lado, l) => `${a.id}:${lado}:${l.id}`;
 const enderecoDe = (a, lado, ...x) => ["abertura", a.id, lado, ...x].join("/"), NOME_LADO = { com: "Jogar com ela", contra: "Jogar contra ela" };
-const nomeDoTipo = (a, l) => l.o ? "Outro caminho" : { p: a.g ? "Linha segura" : "Linha principal", r: "Resposta importante", a: "Armadilha" }[l.k];
+const nomeDoTipo = (a, l) => l.o ? "Outro caminho" : { p: a.g ? "Resposta do Stockfish" : "Linha principal", r: "Resposta importante", a: "Armadilha" }[l.k];
 const SELO_MEU = { l: "livro", m: "melhor", o: "otimo" }, parteDaLinha = l => ({ m: l.m.map(({ u, c, n }) => ({ u, c, n })) });
 const seloDoLance = (l, q, k) => { if (!k) return {}; const x = l.m[k - 1], s = x.s ? SELO_MEU[x.s] : SINAL_SELO[x.n]; return s ? { [q[k].pos.para]: s } : {}; };
 const mesmoComeco = (a, b, k) => a.m.length > k && a.m.slice(0, k).every((x, i) => x.u === b.m[i].u);
@@ -56,7 +56,7 @@ function telaTreinador(acao) {
     pagina(voltarPara("", "Escola O.C."), criar("h1", { classe: "titulo-licao", texto: "Treinador de aberturas" }), criar("p", { classe: "ideia", texto: "Aprenda com a seta e o motivo de cada lance. Depois treine sem ajuda: o Cavalo joga o outro lado e muda as respostas." }),
       criar("section", { classe: "meu-repertorio" }, criar("h2", { texto: "Meu repertório" }), meus.length ? [criar("ul", {}, meus.map(([a, l]) => criar("li", {}, corDaCasa(corMinha(a, l)), " ", criar("a", { href: "#" + enderecoDe(a, l) }, l === "com" ? a.t : `Contra: ${a.t}`), criar("span", { classe: "apoio", texto: ` ${sabidas(a, l, x)} de ${a.lados[l].linhas.length}` })))), criar("div", { classe: "acoes" }, botaoCurso(hoje ? `Treinar (${hoje} para hoje)` : "Treinar o repertório", () => irPara("treinador/treinar")))]
         : criar("p", { classe: "apoio", texto: "Ainda vazio. Abra uma abertura e toque em Pôr no meu repertório. Uma de brancas e duas de pretas já bastam para começar." })),
-      grupo("De brancas", "b"), grupo("De pretas", "p"), criar("p", { classe: "aviso-curso" }, "Tem medo de gambito? ", criar("a", { classe: "seguir", href: "#gambitos" }, "Aprenda a refutar ou a sair bem"), "."), semEntrar());
+      criar("details", { classe: "principios" }, criar("summary", { texto: "Os seis princípios da abertura" }), criar("ol", {}, PRINCIPIOS.map(([t, x]) => criar("li", {}, criar("b", { texto: t + ". " }), x))), criar("a", { classe: "seguir", href: "#licao/abertura-principios" }, "Ver a lição completa")), grupo("De brancas", "b"), grupo("De pretas", "p"), criar("p", { classe: "aviso-curso" }, "Tem medo de gambito? ", criar("a", { classe: "seguir", href: "#gambitos" }, "Aprenda a refutar ou a sair bem"), "."), semEntrar());
   });
 }
 const telaGambitos = () => comRepertorio("Refutar gambitos", () => {
@@ -86,10 +86,11 @@ function telaAbertura(id, lado, acao, linha) {
     if (acao === "aprender" && l) { telaDeLinha(a, lado, casa, e => aprenderLinha(e, a, lado, l)); return; }
     if (acao === "jogar" && l) { telaDeLinha(a, lado, casa, e => continuarPartida(e, a, lado, l)); return; }
     if (acao === "treinar") { sessaoDeTreino(a.t, casa, (l ? [l] : L.filter(y => !y.o)).map(y => [a, lado, y])); return; }
+    if (acao === "saiu" && dados.saiu) { telaDeLinha(a, lado, casa, e => saiuDaLinha(e, a, lado)); return; }
     if (acao) { irPara(casa); return; }
     const posicoes = L.map(y => posicoesDaParte(parteDaLinha(y))), nova = () => { const x = lerCurso(); return L.find(y => !x.a[chaveLinha(a, lado, y)]); }, eu = corMinha(a, lado), quadro = criar("div", { classe: "quadro-abertura" }), arvore = criar("div", {}), botoes = criar("div", { classe: "acoes" }); let virado = false;
     // Abre já na posição que dá nome à abertura: onde as linhas se separam.
-    let k0 = 0; while (L.filter(y => !y.o).every(y => y.m[k0]?.u === L[0].m[k0]?.u) && L[0].m[k0]) k0++; const atual = { i: 0, k: Math.max(k0, 2) };
+    let k0 = 0; while (L.filter(y => !y.o).every(y => y.m[k0]?.u === L[0].m[k0]?.u) && L[0].m[k0]) k0++; const atual = { i: 0, k: k0 < 2 ? 3 : k0 };
     const ir = (i, k) => { if (k < 0 || k > L[i].m.length) return; const frente = k === atual.k + 1; atual.i = i; atual.k = k; if (frente) tocarLance(posicoes[i][k].san); desenhar(); };
     function desenhar() {
       const { i, k } = atual, q = posicoes[i], x = lerCurso(), fim = k === L[i].m.length, meu = x.o[ladoDe(a, lado)] > 0, falta = nova();
@@ -102,10 +103,30 @@ function telaAbertura(id, lado, acao, linha) {
     const caixa = (t, forte, x) => criar("section", { classe: "recomendada" }, criar("h2", { texto: t }), criar("p", {}, criar("strong", {}, comLances(forte)), ". ", comLances(x)));
     pagina(a.g ? voltarPara("gambitos", "Refutar gambitos") : voltarPara("treinador", "Treinador de aberturas"), criar("h1", { classe: "titulo-licao", texto: a.t }), criar("p", { classe: "ideia", texto: a.s }),
       !a.g && criar("nav", { classe: "lados", "aria-label": "Lado" }, ["com", "contra"].map(y => criar("a", { href: "#" + enderecoDe(a, y), "aria-current": y === lado && "page" }, corDaCasa(corMinha(a, y)), " ", NOME_LADO[y]))),
-      criar("div", { classe: "abertura" }, quadro, criar("div", {}, a.g ? [caixa("Aceitar ou recusar?", a.vale[0], a.vale[1]), caixa("Tem refutação?", a.verdade[0], a.verdade[1])] : dados.r && caixa("Resposta recomendada", dados.r[0], dados.r[1]), lado === "contra" && !a.g && planosDe(L[0]), botoes, criar("h2", { texto: "Árvore de linhas" }), arvore, a.l && criar("p", { classe: "aviso-curso" }, criar("a", { classe: "seguir", href: "#licao/" + a.l }, "Ver a lição desta abertura")), semEntrar())));
+      criar("div", { classe: "abertura" }, quadro, criar("div", {}, a.g ? [caixa("Aceitar ou recusar?", a.vale[0], a.vale[1]), caixa("Tem refutação?", a.verdade[0], a.verdade[1])] : dados.r && caixa("Resposta recomendada", dados.r[0], dados.r[1]), lado === "contra" && !a.g && planosDe(L[0]), botoes, a.g ? momentosDe(a) : [ideiaDe(a, lado), convitePraSair(a, lado)], meioDestaAbertura(a, lado), criar("h2", { texto: "Árvore de linhas" }), arvore, a.l && criar("p", { classe: "aviso-curso" }, criar("a", { classe: "seguir", href: "#licao/" + a.l }, "Ver a lição desta abertura")), semEntrar())));
     CASA.teclas = { ArrowRight: () => ir(atual.i, atual.k + 1), ArrowLeft: () => ir(atual.i, atual.k - 1) }; CASA.desenhar = desenhar; desenhar();
   });
 }
+
+// Quando as linhas acabam: as lições de meio-jogo que nascem daqui (o vem: de curso/licoes/meio.txt).
+function meioDestaAbertura(a, lado) {
+  const l = meioDaAbertura(`${a.id}/${lado}`); return l.length > 0 && criar("section", { classe: "recomendada" }, criar("h2", { texto: "E depois da abertura?" }), criar("ul", { classe: "depois-dela" }, l.map(x => criar("li", {}, criar("a", { classe: "seguir", href: "#licao/" + x.id }, x.t)))));
+}
+
+// Gambito: a resposta do Stockfish em cada momento, com a avaliação, e as alternativas mais fáceis.
+const avaliacaoEscrita = v => typeof v === "string" ? textoAvaliacao({ mate: Number(v.slice(1)), valor: null }) : Math.abs(v) < 0.05 ? "0,0" : textoAvaliacao({ mate: null, valor: v });
+const inicioEscrito = us => posicoesDaParte({ m: us.map(u => ({ u })) }).slice(1).flatMap((x, i) => [i % 2 ? " " : `${i ? " " : ""}${i / 2 + 1}.`, ...[escreverLance(x.san)].flat()]);
+function momentosDe(a) {
+  return criar("section", { classe: "momentos" }, criar("h2", { texto: "O que o Stockfish responde" }), criar("p", { classe: "apoio", texto: "Nota positiva é boa para as brancas. Negativa, para as pretas." }), ...(a.mom || []).map(m => { const pos = posicoesDaParte({ m: m.m.map(u => ({ u })) }).at(-1).pos;
+    return criar("div", {}, criar("h3", {}, "Depois de\u00a0", ...[inicioEscrito(m.m)].flat()), criar("ul", {}, m.o.map(([u, v, rotulo, linha], i) => criar("li", { classe: i ? "" : "melhor" }, criar("b", {}, escreverLance(emSan(pos, u))), criar("span", { classe: "nota-motor", texto: avaliacaoEscrita(v) }), criar("span", {}, rotulo[0].toUpperCase() + rotulo.slice(1)), linha && criar("a", { classe: "seguir", href: "#" + enderecoDe(a, "contra", "aprender", linha), "aria-label": `Aprender: ${rotulo}` }, "Aprender"))))); }));
+}
+// A ideia: só os peões no tabuleiro, com a seta da quebra.
+function ideiaDe(a, lado) {
+  if (!a.ideia) return null; const q = posicoesDaParte(parteDaLinha(a.lados.com.linhas[0])).at(-1).pos, pos = { ...q, de: -1, para: -1, casas: q.casas.map(p => "pP".includes(p) ? p : "") };
+  return criar("section", { classe: "ideia-abertura" }, criar("h2", { texto: lado === "com" ? "A ideia" : "A ideia de quem joga com ela" }), criar("div", {}, criar("div", { "aria-hidden": "true", inert: true }, tabuleiroParado({ pos, s: [a.ideia.seta], n: 0 }, a.v === "b")), criar("dl", {}, [["Estrutura de peões", "estrutura"], ["Onde vai cada peça", "pecas"], ["A quebra", "quebra"], ["Erro comum", "erro"]].map(([t, k]) => criar("div", {}, criar("dt", { texto: t }), criar("dd", {}, comLances(a.ideia[k])))))));
+}
+const convitePraSair = (a, lado) => a.lados[lado].saiu && criar("section", { classe: "convite-saiu" }, criar("h2", { texto: "Saiu da linha, e agora?" }), criar("p", {}, "O Cavalo joga um lance comum que não está no livro. Ache uma boa resposta."), criar("a", { classe: "botao contorno", href: "#" + enderecoDe(a, lado, "saiu") }, "Responder"));
+const PRINCIPIOS = [["Centro primeiro", "Um peão em e4 ou d4, ou o que impede o outro de ter os dois."], ["Uma peça por lance", "Cavalos e bispos antes da dama. Não mova a mesma peça duas vezes sem motivo."], ["Rei seguro cedo", "Roque até o lance 8 ou 9. Com o centro aberto, antes ainda."], ["Todo lance do outro tem uma pergunta", "O que ele ameaça? Se não ameaça nada, continue o seu plano."], ["Perdeu tempo? Abra", "Se o outro gastou lances, abra o centro. Se foi você, feche."], ["Ligue as torres", "Quando não há mais peças entre elas, a abertura acabou."]];
 
 // ---------- 5. Aprender: seta, motivo e o que evitar ----------
 function telaDeLinha(a, lado, casa, f) {
@@ -178,8 +199,30 @@ function treinarAbertura(lugar, a, lado, l, { seguir, repetir, aoFim, rotulo = "
 
 // ---------- 7. Continuar a partida contra o Cavalo ----------
 const RATINGS_TREINO = [400, 600, 900, 1200, 1600, 2000, 2400, 2800, 3200]; let eloDoTreino = 0;
-function continuarPartida(lugar, a, lado, l) {
-  eloDoTreino ||= (r => RATINGS_TREINO.reduce((x, y) => Math.abs(y - r) < Math.abs(x - r) ? y : x))(nivelDoAluno()?.r || [900, 600, 1200, 1600][meuNivel()]); const fim = posicoesDaParte(parteDaLinha(l)).at(-1).pos;
-  const g = { t: l.t, fen: fenDe(fim), v: corMinha(a, lado) ? "b" : "p", meta: "", elo: eloDoTreino, plano: () => planosDe(l) }; g.escolha = () => { const s = criar("select", { id: "rating-cavalo" }, RATINGS_TREINO.map(n => criar("option", { value: n, selected: n === g.elo }, String(n)))); s.addEventListener("change", () => { g.elo = eloDoTreino = Number(s.value); }); return criar("p", { classe: "rating-cavalo" }, criar("label", { for: "rating-cavalo", texto: "Rating aproximado do Cavalo" }), s); };
+// ---------- 8. Saiu da linha, e agora? ----------
+// Os lances que servem já vêm conferidos no fundo 20. Fora deles, o Stockfish olha na hora e mostra o castigo.
+function saiuDaLinha(lugar, a, lado) {
+  const eu = corMinha(a, lado), fila = a.lados[lado].saiu, conta = { certos: 0 }; let i = 0;
+  const um = () => {
+    if (i >= fila.length) { mudarCurso(marcarDia); CASA.desenhar = null; lugar.replaceChildren(criar("div", { classe: "fim-licao" }, criar("h2", { texto: `${conta.certos} de ${fila.length} de primeira` }), criar("p", { texto: "Fora do livro, a pergunta é sempre a mesma: o que esse lance deixou de fazer?" }), criar("div", { classe: "acoes" }, criar("a", { classe: "botao", id: "curso-seguir", href: "#" + enderecoDe(a, lado) }, "Voltar à árvore"), botaoCurso("Repetir", () => { i = conta.certos = 0; um(); }, "botao contorno")), semEntrar())); return; }
+    const e = fila[i], q = posicoesDaParte({ m: e.m.map(u => ({ u })) }), ultimo = q.length - 1, vez = ++CASA.vez, chave = `saiu-${a.id}-${lado}-${i}`; let k = ultimo - 1, tent = null, fim = false, errou = false, dica = false, recado = "", tipo = "";
+    const desenhar = mesaViva({ lugar, brancas: eu, tentar, estado: () => tent ? { pos: tent.pos, parado: true, selos: tent.selo ? { [tent.pos.para]: tent.selo } : {}, ameaca: tent.castigo } : { pos: q[k].pos, parado: k < ultimo }, lado: () => [criar("h2", { tabindex: "-1", texto: "Saiu da linha, e agora?" }), criar("p", { classe: "apoio", texto: `${i + 1} de ${fila.length}` }), k === ultimo && criar("p", {}, "O Cavalo jogou ", criar("b", {}, escreverLance(q[ultimo].san)), ", que não está nas suas linhas. Ache uma boa resposta."), recadoDe(recado, tipo), (fim || dica) && criar("p", {}, comLances(e.c)), fim && criar("p", { classe: "apoio" }, "O melhor do Stockfish: ", escreverLance(emSan(q[ultimo].pos, e.b)), ` (${avaliacaoEscrita(e.n)}).`),
+      criar("div", { classe: "acoes" }, fim ? [botaoCurso(i + 1 < fila.length ? "Próxima" : "Terminar", () => { i++; um(); }, "botao", { id: "curso-seguir" }), botaoCurso("Continuar contra o Cavalo", () => partidaDaqui(lugar, a, lado, a.t, tent.pos), "botao contorno")] : tent ? !tent.lendo && botaoCurso("Tentar de novo", () => { tent = null; recado = ""; desenhar(); }, "botao", { id: "curso-seguir" }) : k === ultimo && [!dica && botaoCurso("Dica", () => { dica = errou = true; desenhar(); }, "botao contorno"), botaoCurso("Ver a resposta", () => { errou = true; acertou(e.b, "Veja a resposta."); }, "seguir")]), listaDeLances({ m: q.slice(1) }, q.slice(0, k + 1), k, () => {}), opcoesDaMesa()] });
+    const aFoco = () => document.getElementById("curso-seguir")?.focus({ preventScroll: true });
+    function acertou(u, texto) { const pos = q[ultimo].pos, melhor = u === e.b; tocarLance(emSan(pos, u)); tent = { pos: jogarUci(pos, u), selo: melhor ? "melhor" : "otimo" }; fim = true; recado = texto || (melhor ? "Isso! É o lance do Stockfish." : `${emSan(pos, u)} resolve bem.`); tipo = texto ? "" : "bom"; if (!errou) { conta.certos++; mudarCurso(x => { x.x[chave] = 1; }); } desenhar(); aFoco(); }
+    async function tentar(u) {
+      if (e.s.includes(u)) { acertou(u); return; } const d = jogarUci(q[ultimo].pos, u), san = emSan(q[ultimo].pos, u); tocarLance(san); tent = { pos: d, lendo: true }; recado = "Conferindo com o Stockfish…"; tipo = ""; desenhar();
+      try {
+        const r = semSaida(d) ? [] : await olharPosicao(fenDe(d), 13, 1); if (vez !== CASA.vez) return; const perda = e.v - (r[0] ? 100 - r[0].chance : ehMate(d) ? 100 : 50); if (perda < 5) { acertou(u); return; }
+        errou = true; tent = { pos: d, selo: seloDaPerda(perda), castigo: r[0]?.uci }; recado = `${san}: ${SELOS[tent.selo].nome.toLowerCase()}.${r[0] ? ` A resposta que castiga é ${emSan(d, r[0].uci)}.` : ""}`; tipo = "ruim"; desenhar(); aFoco();
+      } catch (x) { if (x === PARADO || vez !== CASA.vez) return; tent = { pos: d }; recado = `${san} não está entre as respostas que já conferimos, e não consegui olhar agora.`; desenhar(); aFoco(); }
+    }
+    desenhar(); setTimeout(() => { if (vez !== CASA.vez) return; k = ultimo; tocarLance(q[k].san); desenhar(); }, 800);
+  }; um();
+}
+const continuarPartida = (lugar, a, lado, l) => partidaDaqui(lugar, a, lado, l.t, posicoesDaParte(parteDaLinha(l)).at(-1).pos, () => planosDe(l));
+function partidaDaqui(lugar, a, lado, titulo, fim, plano) {
+  eloDoTreino ||= (r => RATINGS_TREINO.reduce((x, y) => Math.abs(y - r) < Math.abs(x - r) ? y : x))(nivelDoAluno()?.r || [900, 600, 1200, 1600][meuNivel()]);
+  const g = { t: titulo, fen: fenDe(fim), v: corMinha(a, lado) ? "b" : "p", meta: "", elo: eloDoTreino, plano }; g.escolha = () => { const s = criar("select", { id: "rating-cavalo" }, RATINGS_TREINO.map(n => criar("option", { value: n, selected: n === g.elo }, String(n)))); s.addEventListener("change", () => { g.elo = eloDoTreino = Number(s.value); }); return criar("p", { classe: "rating-cavalo" }, criar("label", { for: "rating-cavalo", texto: "Rating aproximado do Cavalo" }), s); };
   jogarPosicao(lugar, { id: a.id, jogar: [g] }, 0, () => irPara(enderecoDe(a, lado)));
 }

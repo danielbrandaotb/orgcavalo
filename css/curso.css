@@ -1,6 +1,6 @@
 /* ============================================================
    css/curso.css  —  ESCOLA O.C. (página estudo.html)
-   Atualizado em 02/01/2027 às 07:55
+   Atualizado em 02/01/2027 às 10:57
    Cores, fonte e tabuleiro vêm de css/estilo.css.
    ============================================================ */
 
@@ -122,6 +122,9 @@
 .folha .estado-linha { display: flex; align-items: center; gap: 10px; margin-top: 4px; } .passos-linha { display: inline-flex; gap: 3px; } .passos-linha i { width: 14px; height: 6px; border-radius: 3px; background: var(--borda); } .passos-linha .cheio { background: var(--destaque); }
 .topo-aula .cor-peca, .meu-repertorio .cor-peca, .lado-abertura .cor-peca { display: inline-block; margin-right: 4px; vertical-align: -2px; } .topo-aula .nome-aula { flex: 1; margin: 0; } .lugar-aula { margin-top: 12px; } .nome-variante { margin: -6px 0 12px; font-weight: 600; }
 .cuidado { max-width: 62ch; margin: 4px 0 18px; padding: 12px 16px; border-left: 4px solid var(--derrota); background: var(--suave); } .cuidado .seguir { min-height: 40px; }
+.ideia-abertura, .convite-saiu, .momentos { margin-bottom: 32px; } .ideia-abertura > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: start; } .ideia-abertura dl { display: grid; gap: 10px; } .ideia-abertura dt { font-weight: 700; } .ideia-abertura dd { color: var(--apoio); } .convite-saiu .botao { margin-top: 12px; }
+.momentos h3 { margin: 18px 0 6px; font-size: 1.0625rem; font-weight: 600; } .momentos li { display: grid; grid-template-columns: 76px 64px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; min-height: 48px; padding: 6px 12px; border-top: 1px solid var(--linha); } .momentos .melhor { border-left: 4px solid var(--destaque); background: var(--suave); } .nota-motor { font-weight: 700; font-variant-numeric: tabular-nums; }
+.principios { margin-top: 24px; border-top: 1px solid var(--linha); } .principios summary { padding: 16px 0; font-weight: 600; cursor: pointer; } .principios ol { display: grid; gap: 10px; max-width: 68ch; padding-left: 24px; margin-bottom: 14px; list-style: decimal; }
 .rating-cavalo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 14px 0; } .rating-cavalo select { min-height: 44px; padding: 0 12px; border: 2px solid var(--borda); border-radius: 4px; background: var(--fundo); color: var(--texto); font: inherit; }
 
 /* ===== 6. APRESENTAÇÃO ===== */
@@ -171,9 +174,11 @@
   .biblioteca { grid-template-columns: minmax(0, 1fr); } .biblioteca > div:last-child { order: -1; } .achados-abertura { max-height: 420px; }
   .barra-slide { padding: 6px; gap: 0; } .barra-slide button.texto { padding: 0 8px; font-size: 0.875rem; } .barra-slide span { margin-inline: 6px auto; font-size: 0.8125rem; white-space: nowrap; }
   .aula-pronta .pula-slide, .barra-slide .botao-desenhar span { display: none; } .barra-slide .botao-desenhar { min-width: 44px; margin: 0 !important; padding: 0; justify-content: center; }
-  .lista-aberturas > li { grid-template-columns: minmax(0, 1fr); } .abertura { grid-template-columns: minmax(0, 1fr); gap: 20px; } .quadro-abertura { position: static; } .lados a { flex: 1; justify-content: center; padding: 0 8px; } .arvore ul { margin-left: 2px; } .arvore li { padding-left: 12px; } .arvore li::before { width: 7px; }
+  .lista-aberturas > li { grid-template-columns: minmax(0, 1fr); } .abertura { grid-template-columns: minmax(0, 1fr); gap: 20px; } .quadro-abertura { position: static; } .ideia-abertura > div { grid-template-columns: minmax(0, 1fr); } .ideia-abertura .tabuleiro-partida { max-width: 240px; } .momentos li { grid-template-columns: 64px 56px minmax(0, 1fr); padding: 8px 10px; } .momentos li a { grid-column: 3; justify-self: start; } .lados a { flex: 1; justify-content: center; padding: 0 8px; } .arvore ul { margin-left: 2px; } .arvore li { padding-left: 12px; } .arvore li::before { width: 7px; }
   .aulas-prontas li { grid-template-columns: auto minmax(0, 1fr); gap: 14px 16px; align-items: start; padding: 22px 0; } .aulas-prontas .botao { grid-column: 2; justify-self: start; }
 }
 @media (max-width: 800px) and (orientation: portrait) {
   .slide { padding: 20px; } .slide.com-mesa { grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; padding: 0 0 20px; } .mesa-slide, .com-notas .mesa-slide { width: 100%; } .slide.com-mesa > div:last-child { padding-inline: 20px; }
 }
+/* Meio-jogo: de que aberturas a lição nasce, e o caminho de volta na página da abertura. */
+.de-onde { margin-top: 6px; } .depois-dela { margin: 0; padding: 0; list-style: none; } .depois-dela li { margin: 0; }

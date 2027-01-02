@@ -1,6 +1,6 @@
 /* ============================================================
    js/treino.js  —  ESCOLA DO CLUBE
-   Atualizado em 01/01/2027 às 22:15
+   Atualizado em 02/01/2027 às 09:10
    Exercícios em um tabuleiro que joga. Vêm de dois lugares:
      dados/escola.js       erros das partidas do clube, já conferidos
      dados/exercicios.js   exercícios prontos, por tema e nível
@@ -13,7 +13,7 @@ const TEMAS = { mate: "Dar mate", peca: "Peça de graça", garfo: "Ataque duplo"
 const NIVEL_TREINO = ["", "Iniciante", "Intermediário", "Avançado"];
 const DICA_TEMA = { mate: "Há um mate. Comece pelos lances que dão xeque.", peca: "Uma peça do adversário está sem defesa.", garfo: "Um lance ataca duas coisas ao mesmo tempo.", sacrificio: "Entregar material agora rende mais depois.", promocao: "Um peão está perto de virar dama.", final: "Poucas peças: conte os lances antes de jogar.", tatica: "Procure xeques, capturas e ameaças, nesta ordem." };
 const EXERCICIOS = (typeof PRONTOS !== "undefined" ? PRONTOS : "").trim().split("\n").filter(Boolean).map(l => { const [id, fen, lances, tema, nivel, dif] = l.split("|"); return { id, fen, lances: lances.split(" "), tema, nivel: Number(nivel), dif: Number(dif) || 0 }; });
-const acharExercicio = id => DADOS_ESCOLA.exercicios.find(x => x.id === id) || EXERCICIOS.find(x => x.id === id) || (String(id).startsWith("eu-") ? lerProgresso().proprios.find(x => x.id === id) : undefined);
+const acharExercicio = id => DADOS_ESCOLA.exercicios.find(x => x.id === id) || EXERCICIOS.find(x => x.id === id) || (String(id).startsWith("eu-") ? meusProprios().find(x => x.id === id) : undefined);
 
 // ---------- 1. Regras: posição, lances possíveis e notação ----------
 function lerFen(fen) {
@@ -55,13 +55,16 @@ function linhaEmSan(fen, lances) { let pos = lerFen(fen); return lances.map(u =>
 
 // ---------- 2. Progresso, neste aparelho ----------
 const CHAVE_TREINO = "orgcavalo-treino", ESPERAS = [1, 3, 7, 21], TREINO_VAZIO = { forca: 1000, certos: 0, tentados: 0, dias: [], feitos: {}, revisar: {}, proprios: [], placar: {}, testes: [], finais: {} };
+const MAXIMO_PROPRIOS = 120;
+// Em um aparelho com mais de um membro, cada um só vê os exercícios das próprias partidas.
+const meusProprios = () => lerProgresso().proprios.filter(e => e.quem === "Você" || !EU.membro || mesmaPessoa(e.quem, EU.membro.nome));
 const hojeTreino = () => escreverData(new Date()).slice(0, 10).split("/").reverse().join("-");
 const somarDias = (dia, n) => new Date(Date.parse(dia + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 function limparProgresso(x) {
   const numero = (v, padrao) => Number.isFinite(v) ? v : padrao, dia = d => /^\d{4}-\d{2}-\d{2}$/.test(d), pares = (o, serve) => Object.fromEntries(Object.entries(o && typeof o === "object" ? o : {}).filter(([k, v]) => /^[\w-]{1,120}$/.test(k) && serve(v)));
   return { forca: Math.min(2400, Math.max(400, numero(x?.forca, 1000))), certos: Math.max(0, numero(x?.certos, 0)), tentados: Math.max(0, numero(x?.tentados, 0)), dias: [...new Set((Array.isArray(x?.dias) ? x.dias : []).filter(dia))].sort(), feitos: pares(x?.feitos, v => v === 0 || v === 1), revisar: pares(x?.revisar, v => dia(v?.em) && v.passo >= 0 && v.passo < ESPERAS.length),
     // Exercícios das partidas contra o Cavalo, placar por rating, testes e finais vencidos.
-    proprios: (Array.isArray(x?.proprios) ? x.proprios : []).filter(exercicioServe).slice(0, 60), finais: pares(x?.finais, dia),
+    proprios: (Array.isArray(x?.proprios) ? x.proprios : []).filter(exercicioServe).slice(0, MAXIMO_PROPRIOS), finais: pares(x?.finais, dia),
     placar: pares(x?.placar, v => Array.isArray(v) && v.length === 3 && v.every(n => Number.isInteger(n) && n >= 0)), testes: (Array.isArray(x?.testes) ? x.testes : []).filter(t => dia(t?.em) && [t.r, t.de, t.ate, t.certos].every(Number.isFinite)).slice(-20) };
 }
 // Um código trazido de outro aparelho pode vir estragado: confere antes de usar.
@@ -91,8 +94,8 @@ function registrar(ex, limpo) {
 
 // ---------- 3. Escolher o que treinar ----------
 const TREINO = { modo: "", tema: "", nivel: 0, ex: null, pos: null, passo: 0, errou: false, dica: 0, de: -1, fim: false, vez: 0, recentes: [] };
-// Os erros dos torneios, e depois os das partidas contra o Cavalo.
-const errosDe = nome => [...DADOS_ESCOLA.exercicios.filter(x => mesmaPessoa(x.quem, nome)), ...lerProgresso().proprios];
+// Os erros dos torneios, e depois os das partidas do Chess.com e contra o Cavalo.
+const errosDe = nome => [...DADOS_ESCOLA.exercicios.filter(x => mesmaPessoa(x.quem, nome)), ...meusProprios()];
 function listaDoModo(modo) {
   if (modo === "semana") return [acharExercicio(DADOS_ESCOLA.semana?.id)].filter(Boolean);
   if (modo === "meus") return EU.membro ? errosDe(EU.membro.nome) : [];
@@ -125,7 +128,7 @@ function mostrarTreino(vazio = "") {
   const x = lerProgresso(), rev = paraRevisar(x), semana = acharExercicio(DADOS_ESCOLA.semana?.id), meus = EU.membro ? errosDe(EU.membro.nome) : [], outros = listaDoModo("clube"), seguidos = diasSeguidos(x), partida = jogoAberto(), teste = x.testes.at(-1), temas = acertosPorTema(x);
   const falta = l => l.filter(e => x.feitos[e.id] !== 1).length, dado = (r, v) => criar("div", {}, criar("dt", { texto: r }), criar("dd", { texto: v }));
   const linha = (titulo, texto, botao, fazer, forte, figura) => criar("li", {}, figura, criar("div", {}, criar("h3", { texto: titulo }), criar("p", { classe: "apoio", texto })), botao && criar("button", { type: "button", classe: forte ? "botao destaque-botao" : "botao contorno", aoClicar: fazer }, botao));
-  const aviso = { meus: "Você já resolveu todos os seus. Jogue contra o Cavalo para achar mais.", clube: "Você já resolveu todos os do clube.", revisar: "Nada para revisar hoje.", semana: "O desafio da semana já foi resolvido.", prontos: "Não há exercícios com esse tema neste nível. Escolha outro." }[vazio];
+  const aviso = { meus: "Você já resolveu todos os seus. Busque partidas novas em Meus erros.", clube: "Você já resolveu todos os do clube.", revisar: "Nada para revisar hoje.", semana: "O desafio da semana já foi resolvido.", prontos: "Não há exercícios com esse tema neste nível. Escolha outro." }[vazio];
   const escolher = (id, rotulo, itens, valor, gravar) => { const s = criar("select", { id }, itens.map(([v, r]) => criar("option", { value: v, selected: String(v) === String(valor), texto: r }))); s.addEventListener("change", () => gravar(s.value)); return campoForm(id, rotulo, s); };
   preencher("treino", aviso && criar("p", { classe: "nota-aprovacao", role: "status", texto: aviso }),
     criar("dl", { classe: "dados-perfil placar-treino" }, dado("Força no treino", x.tentados ? x.forca : "—"), dado("Nível", NIVEL_TREINO[nivelPela(x.forca)]), dado("Resolvidos de primeira", x.tentados ? `${x.certos} de ${x.tentados}` : "—"), dado("Dias seguidos", seguidos)),
@@ -136,7 +139,7 @@ function mostrarTreino(vazio = "") {
       linha("Análise", "Mexa as peças dos dois lados ou cole uma partida. O computador mostra os melhores lances.", "Abrir", abrirAnalise),
       linha("Estimar meu rating", testeAberto() ? `Você parou na posição ${TESTE.n} de ${TAMANHO_TESTE}.` : teste ? `Último: ${teste.r}, entre ${teste.de} e ${teste.ate}.` : "Um teste de 15 posições, em uns 10 minutos.", testeAberto() ? "Continuar" : teste ? "Refazer" : "Fazer", abrirTeste),
       rev.length > 0 && linha("Revisão", rev.length === 1 ? "1 exercício que você errou voltou hoje." : `${rev.length} exercícios que você errou voltaram hoje.`, "Revisar", () => treinar("revisar")),
-      linha("Meus erros", meus.length ? (falta(meus) ? `${falta(meus)} de ${meus.length} para resolver, tirados dos torneios e das partidas contra o Cavalo.` : "Todos resolvidos. Jogue contra o Cavalo para achar mais.") : "Jogue contra o Cavalo: os seus erros viram exercícios aqui.", falta(meus) > 0 && "Treinar", () => treinar("meus")),
+      linha("Meus erros", temTorneioAgora() ? "Fechado durante o torneio do clube." : `${resumoDeMeusErros() || "Traga as suas últimas partidas do Chess.com e veja onde você mais erra."}${falta(meus) ? ` ${falta(meus)} de ${meus.length} exercícios para resolver.` : ""}`, !temTorneioAgora() && "Abrir", abrirMeusErros),
       outros.length > 0 && linha("Erros do clube", falta(outros) ? `${falta(outros)} de ${outros.length} para resolver, das partidas ${EU.membro ? "dos outros membros" : "dos torneios"}.` : "Todos resolvidos.", falta(outros) > 0 && "Treinar", () => treinar("clube")),
       linha("Finais essenciais", `${Object.keys(x.finais).filter(acharFinal).length} de ${FINAIS.length} conseguidos, contra o Cavalo na força máxima.`, "Abrir", mostrarFinais)),
     EXERCICIOS.length > 0 && [criar("h2", { texto: "Exercícios por tema" }), criar("p", { classe: "apoio", texto: `São ${EXERCICIOS.length}. No nível automático, a dificuldade acompanha os seus acertos.` }),
@@ -154,7 +157,7 @@ function blocoLevar() {
       let novo; try { novo = JSON.parse(atob(texto.value.trim())); if (!novo.feitos) throw new Error(); } catch { recado.textContent = "Esse código não serve. Copie inteiro no outro aparelho."; return; }
       // Junta os dois: nada do que já foi feito aqui se perde.
       const a = lerProgresso(), b = limparProgresso(novo), maior = b.tentados > a.tentados ? b : a;
-      gravarProgresso({ ...maior, dias: [...new Set([...a.dias, ...b.dias])].sort(), feitos: { ...a.feitos, ...b.feitos }, revisar: { ...b.revisar, ...a.revisar }, finais: { ...a.finais, ...b.finais }, proprios: [...a.proprios, ...b.proprios.filter(e => !a.proprios.some(y => y.id === e.id))].slice(0, 60),
+      gravarProgresso({ ...maior, dias: [...new Set([...a.dias, ...b.dias])].sort(), feitos: { ...a.feitos, ...b.feitos }, revisar: { ...b.revisar, ...a.revisar }, finais: { ...a.finais, ...b.finais }, proprios: [...a.proprios, ...b.proprios.filter(e => !a.proprios.some(y => y.id === e.id))].slice(0, MAXIMO_PROPRIOS),
         testes: [...a.testes, ...b.testes.filter(t => !a.testes.some(y => y.em === t.em))].sort((s, t) => s.em < t.em ? -1 : 1), placar: Object.fromEntries([...new Set([...Object.keys(a.placar), ...Object.keys(b.placar)])].map(n => { const soma = l => l ? l[0] + l[1] + l[2] : -1; return [n, soma(b.placar[n]) > soma(a.placar[n]) ? b.placar[n] : a.placar[n]]; })) }); mostrarTreino(); document.querySelector("#treino .formulario:last-child [role=status]").textContent = "Progresso trazido.";
     } }, "Usar código")), recado);
 }

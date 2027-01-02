@@ -1,6 +1,6 @@
 /* ============================================================
    js/jogar.js  —  JOGAR CONTRA O CAVALO
-   Atualizado em 01/01/2027 às 22:15
+   Atualizado em 02/01/2027 às 09:10
    Dois modos:
      Treino      volta lance, dá dica, mostra análise e aponta os erros
      Pra valer   sem ajuda; o resultado entra no placar deste aparelho
@@ -238,7 +238,7 @@ function lerErros() {
       const fen = fenDe(JOGO.pos[k - 1]), e = await criarExercicio(JOGO.pos[k - 1], 12); if (JOGO.p !== p) return;
       if (e && e.lances[0] !== p.lances[k - 1] && e.tambem !== p.lances[k - 1]) novos.push({ id: "eu-" + resumoDe(fen), fen, ...e, quem: EU.membro?.nome || "Você", jogado: emSan(JOGO.pos[k - 1], p.lances[k - 1]), origem: `Da sua partida contra o Cavalo ${nomeRating(p.elo)}, lance ${Math.ceil(k / 2)}` });
     }
-    const x = lerProgresso(), ineditos = novos.filter(n => !x.proprios.some(y => y.id === n.id)); x.proprios = [...ineditos, ...x.proprios].slice(0, 60); ineditos.forEach(n => { x.revisar[n.id] = { passo: 0, em: somarDias(hojeTreino(), 1) }; }); gravarProgresso(x);
+    const x = lerProgresso(), ineditos = novos.filter(n => !x.proprios.some(y => y.id === n.id)); x.proprios = [...ineditos, ...x.proprios].slice(0, MAXIMO_PROPRIOS); ineditos.forEach(n => { x.revisar[n.id] = { passo: 0, em: somarDias(hojeTreino(), 1) }; }); gravarProgresso(x);
     JOGO.lendo = 0; p.lida = true; JOGO.ver = meus[0] || -1; JOGO.resumo = true; JOGO.fala = !meus.length ? "Nenhum erro grande. Jogou muito bem!" : `${meus.length === 1 ? "Achei 1 erro" : `Achei ${meus.length} erros`}.${ineditos.length ? ` ${ineditos.length === 1 ? "Um virou exercício" : `${ineditos.length} viraram exercícios`} em Meus erros.` : ""}`; guardarJogo(); mostrarJogo();
   });
 }

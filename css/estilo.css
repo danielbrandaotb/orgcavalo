@@ -1,6 +1,6 @@
 /* ============================================================
    css/estilo.css  —  APARÊNCIA DO SITE
-   Atualizado em 01/01/2027 às 22:15
+   Atualizado em 02/01/2027 às 09:10
    ÍNDICE
      1. Temas e cores        6. Partida em destaque
      2. Fonte e base         7. Membros, aro e perfil
@@ -545,6 +545,7 @@ td.pontos { font-size: 1.25rem; font-weight: 700; }
 .resultado-teste { margin-top: 28px; padding-left: 18px; border-left: 6px solid var(--destaque); } .resultado-teste b { display: block; font-size: 4rem; line-height: 1; font-weight: 800; font-stretch: 118%; } .resultado-teste p { margin-top: 4px; font-size: 1.125rem; }
 .lista-finais { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 32px; margin-top: 28px; } .lista-finais li { display: flex; align-items: center; gap: 20px; } .lista-finais .tabuleiro-partida.mini { width: 132px; } .lista-finais .botao { margin-top: 10px; min-height: 42px; }
 .temas { max-width: 620px; } .temas li { display: grid; grid-template-columns: 130px 1fr 52px; align-items: center; gap: 14px; padding: 6px 0; } .temas .faixa-nivel i { background: var(--destaque); } .temas b { text-align: right; }
+.tela-erros h3 { margin: 36px 0 8px; font-size: 1.25rem; } .tela-erros h4 { font-size: 1.0625rem; } .tela-erros .modos { margin-top: 12px; } .tela-erros .resultado-teste h3 { margin-top: 0; } .andamento-erros { max-width: 620px; margin: 20px 0 28px; } .andamento-erros progress { width: 100%; height: 12px; margin: 10px 0; accent-color: var(--destaque); } .partidas-lidas { margin-top: 32px; } .partidas-lidas summary { padding: 12px 0; font-weight: 600; cursor: pointer; } .tela-erros .opcao-jogo { margin: 16px 0; }
 .explicacao { padding: 14px 18px; background: var(--suave); border-left: 6px solid var(--destaque); }
 .atalhos-clube { margin-top: 24px; border-bottom: 1px solid var(--linha); }
 .atalhos-clube a { display: block; padding: 16px 0; border-top: 1px solid var(--linha); text-decoration: none; }

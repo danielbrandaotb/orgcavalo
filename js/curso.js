@@ -1,6 +1,6 @@
 /* ============================================================
    js/curso.js  —  ESCOLA O.C. (página estudo.html)
-   Atualizado em 02/01/2027 às 07:55
+   Atualizado em 02/01/2027 às 10:57
    As lições ficam em dados/curso/, uma lista por módulo, e só são
    baixadas quando alguém abre o módulo.
    Endereços: estudo.html#aula/garfo/0, #licao/garfo, #modulo/taticas, #revisao, #nivel,
@@ -320,7 +320,7 @@ function jogarPosicao(lugar, licao, i, seguir) {
     if (ehMate(p)) acaba(p.brancas === eu ? "Você levou mate." : "Xeque-mate. Você conseguiu!", p.brancas !== eu);
     else if (semSaida(p)) acaba("Afogado: empate.", g.meta !== "vencer"); else if (semForca(p.casas)) acaba("Não há peças para dar mate: empate.", g.meta !== "vencer");
     else if (h.filter(x => chaveDa(x) === chaveDa(p)).length >= 3) acaba("A posição se repetiu três vezes: empate.", g.meta !== "vencer");
-    else if (g.meta === "empatar" && meus() >= 30) acaba("Você segurou 30 lances. Posição defendida!", true); else if (g.meta === "vencer" && meus() >= 70) acaba("Passaram 70 lances sem decidir. Tente um caminho mais curto.", false);
+    else if (g.meta === "seguir" && meus() >= 15) acaba("Quinze lances jogados. Compare a posição com a do começo: o que melhorou?", true); else if (g.meta === "empatar" && meus() >= 30) acaba("Você segurou 30 lances. Posição defendida!", true); else if (g.meta === "vencer" && meus() >= 70) acaba("Passaram 70 lances sem decidir. Tente um caminho mais curto.", false);
     else if (g.meta === "vencer" && !sozinho && soRei(p.casas, !eu) && p.casas.some(x => x && ehBranca(x) === eu && /q/i.test(x)) && p.brancas !== eu && !p.casas.some((x, c) => x && ehBranca(x) === eu && /q/i.test(x) && atacada(p.casas, c, !eu))) acaba("O peão virou dama e o rei dele está sozinho. Posição ganha!", true);
     if (fim && ok && g.meta) mudarCurso(x => { x.x[`jogo-${licao.id}-${i}`] = 1; });
   }
@@ -331,12 +331,15 @@ function jogarPosicao(lugar, licao, i, seguir) {
   }
   const tentar = u => { aplicar(u); desenhar(); cavalo(); };
   const desenhar = mesaViva({ lugar, brancas: eu, estado: () => ({ pos: pos(), parado: Boolean(fim) || pensando || pos().brancas !== eu }), tentar,
-    lado: () => [criar("h2", { tabindex: "-1", texto: g.t }), criar("p", {}, corDaCasa(eu), ` Você joga de ${eu ? "brancas" : "pretas"}. ${g.meta ? `Objetivo: ${g.meta}. O Cavalo joga com rating aproximado de ${g.elo}.` : "A abertura acabou. Agora é com você."}`), g.escolha?.(), recadoDe(falha || fim || (pensando ? "O Cavalo está pensando…" : reiEmXeque(pos().casas, pos().brancas) ? "Xeque." : ""), falha || fim && !ok ? "ruim" : fim ? "bom" : ""), uci.length > 0 && criar("p", { classe: "apoio", texto: `${meus()} ${meus() === 1 ? "lance" : "lances"}` }), !fim && g.plano?.(),
+    lado: () => [criar("h2", { tabindex: "-1", texto: g.t }), criar("p", {}, corDaCasa(eu), ` Você joga de ${eu ? "brancas" : "pretas"}. ${g.meta ? `Objetivo: ${g.meta === "seguir" ? "jogar 15 lances com o plano da lição" : g.meta}. O Cavalo joga com rating aproximado de ${g.elo}.` : "A abertura acabou. Agora é com você."}`), g.escolha?.(), recadoDe(falha || fim || (pensando ? "O Cavalo está pensando…" : reiEmXeque(pos().casas, pos().brancas) ? "Xeque." : ""), falha || fim && !ok ? "ruim" : fim ? "bom" : ""), uci.length > 0 && criar("p", { classe: "apoio", texto: `${meus()} ${meus() === 1 ? "lance" : "lances"}` }), !fim && g.plano?.(),
       criar("div", { classe: "acoes" }, falha && botaoCurso("Tentar de novo", cavalo), fim && ok && botaoCurso("Continuar", seguir, "botao", { id: "curso-seguir" }), (fim && !ok || uci.length > 1) && botaoCurso("Recomeçar", () => { pararMotor(); jogarPosicao(lugar, licao, i, seguir); }, fim && !ok ? "botao" : "botao contorno"), !fim && !pensando && uci.length > 1 && botaoCurso("Voltar um lance", () => { const n = pos().brancas === eu ? 2 : 1; h.splice(-n); uci.splice(-n); desenhar(); }, "botao contorno"), !(fim && ok) && botaoCurso(g.meta ? "Pular" : "Voltar à árvore", () => { pararMotor(); seguir(); }, "seguir")), opcoesDaMesa()] });
   desenhar(); cavalo();
 }
 
 // ---------- 7. A lição inteira ----------
+// Lição de meio-jogo: as aberturas de onde ela nasce. A página da abertura mostra o caminho de volta.
+const deOndeVem = l => l.vem && criar("p", { classe: "apoio de-onde" }, "Nasce destas aberturas: ", l.vem.flatMap(([e, t], i) => [i ? ", " : "", criar("a", { classe: "seguir", href: "#abertura/" + e }, t)]), ".");
+const meioDaAbertura = e => LICOES.filter(l => l.vem?.some(x => x[0] === e));
 function passosDa(l) {
   const x = l.partes.flatMap((p, i) => [{ r: p.t, f: (a, s) => mostrarParte(a, l, i, s) }, ...(p.d ? [{ r: "De memória", f: (a, s) => treinarLinha(a, l, i, s) }] : [])]);
   if (l.quiz) x.push({ r: "Perguntas", f: (a, s) => serieDePerguntas(a, l, s) }); if (l.ex || doClube(l.id).length) x.push({ r: "Exercícios", f: (a, s) => serieDeExercicios(a, l, s) });
@@ -349,7 +352,7 @@ async function telaLicao(id) {
   if (location.hash !== endereco) return; mudarCurso(x => { x.u = id; });
   const passos = passosDa(l), lugar = criar("div", { classe: "lugar-aula" }), trilho = criar("ol", { classe: "trilho", "aria-label": "Partes da lição" }); let atual = 0;
   const ir = n => { pararMotor(); ++CASA.vez; atual = n; CASA.teclas = null; trilho.replaceChildren(...passos.map((p, i) => criar("li", {}, criar("button", { type: "button", classe: i < n ? "passou" : "", "aria-current": i === n && "step", aoClicar: () => ir(i) }, criar("span", {}, comLances(p.r)))))); passos[n].f(lugar, () => ir(Math.min(passos.length - 1, n + 1))); trilho.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); const y = trilho.getBoundingClientRect().top + scrollY - 76; if (n && Math.abs(scrollY - y) > 40) scrollTo(0, y); };
-  pagina(criar("div", { classe: "topo-licao" }, voltarPara("modulo/" + m.id, m.t), botaoCurso("Apresentar", () => apresentar(l), "botao contorno")), criar("h1", { classe: "titulo-licao", texto: l.t }), criar("p", { classe: "ideia", texto: l.ideia }), trilho, lugar); ir(0);
+  pagina(criar("div", { classe: "topo-licao" }, voltarPara("modulo/" + m.id, m.t), botaoCurso("Apresentar", () => apresentar(l), "botao contorno")), criar("h1", { classe: "titulo-licao", texto: l.t }), criar("p", { classe: "ideia", texto: l.ideia }), deOndeVem(l), trilho, lugar); ir(0);
 }
 function fimDaLicao(lugar, l) {
   mudarCurso(x => { x.l[l.id] = hojeTreino(); if (x.u === l.id) x.u = ""; marcarDia(x); }); const i = LICOES.findIndex(x => x.id === l.id), prox = LICOES.slice(i + 1).find(noNivel); CASA.desenhar = null;
@@ -384,7 +387,7 @@ async function telaAula(id, k) {
   function fim() {
     const antes = minhaOfensiva(); marcarAula(info, k); const o = minhaOfensiva(), x = lerCurso(), toda = licaoFeita(x, info), prox = proximaAula(info.m) || proximaAula();
     lugar.replaceChildren(criar("div", { classe: "fim-licao fim-aula" }, criar("h2", { tabindex: "-1", texto: toda ? `Lição completa: ${l.t}` : "Aula completa" }), total > 1 && criar("p", { texto: primeira === total ? "Tudo certo de primeira." : `${primeira} de ${total} de primeira.${casa[0] === "t" ? " O que você errou volta também na revisão." : ""}` }),
-      criar("p", { classe: "ganho-ofensiva" }, criar("strong", { texto: o.n }), ` ${o.n === 1 ? "dia" : "dias"} de ofensiva${antes.hoje ? "" : o.n > 1 && o.n === o.recorde ? ", o seu recorde" : ""}`), casa[0] === "e" && criar("div", {}, criar("h3", { texto: "Para lembrar" }), criar("ul", { classe: "lembretes" }, l.lembre.map(t => criar("li", {}, comLances(t))))),
+      criar("p", { classe: "ganho-ofensiva" }, criar("strong", { texto: o.n }), ` ${o.n === 1 ? "dia" : "dias"} de ofensiva${antes.hoje ? "" : o.n > 1 && o.n === o.recorde ? ", o seu recorde" : ""}`), casa[0] === "e" && criar("div", {}, criar("h3", { texto: "Para lembrar" }), criar("ul", { classe: "lembretes" }, l.lembre.map(t => criar("li", {}, comLances(t)))), deOndeVem(l)),
       criar("div", { classe: "acoes" }, prox ? botaoCurso(prox.l.id === id ? `Próxima: ${nomeDaAula(prox.l, prox.k)}` : `Próxima: ${prox.l.t}`, () => irPara(`aula/${prox.l.id}/${prox.k}`), "botao", { id: "curso-seguir" }) : criar("a", { classe: "botao", href: "#prova/" + info.m }, "Fazer a prova da trilha"), criar("a", { classe: "botao contorno", href: "#modulo/" + info.m }, "Ver a trilha")), semEntrar())); lugar.querySelector("h2").focus({ preventScroll: true });
   }
   um();
